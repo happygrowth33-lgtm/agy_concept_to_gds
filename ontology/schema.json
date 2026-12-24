@@ -1,8 +1,15 @@
 {
   "ontology_name": "OpenHBF-NPU Concept-to-GDS Ontology",
-  "version": "1.0.0",
-  "methodology": "Palantir Foundry-inspired Semantic + Kinetic + Operational Digital Twin",
+  "version": "1.1.0",
+  "methodology": "Palantir Foundry-inspired Semantic + Kinetic + Operational Digital Twin (with ReferenceSpec -> Requirement -> VCRM -> Roofline Lineage)",
   "object_types": {
+    "ReferenceSpec": {
+      "prefix": "REF-",
+      "file": "reference_specs.json",
+      "layer": "Reference",
+      "required_fields": ["id", "title", "category", "authority", "date", "status", "source_url", "extracted_clauses"],
+      "status_enum": ["active", "excluded"]
+    },
     "ProgramMilestone": {
       "prefix": "MS-",
       "file": "milestones.json",
@@ -14,7 +21,7 @@
       "prefix": "REQ-",
       "file": "requirements.json",
       "layer": "Specification",
-      "required_fields": ["id", "title", "category", "status", "target", "unit", "verification_method"],
+      "required_fields": ["id", "title", "category", "status", "priority", "source_spec_id", "source_clause", "extraction_rationale", "target", "unit", "verification_method", "verification_methods"],
       "status_enum": ["proposed", "verified_sim", "verified_rtl", "verified_gds", "waived"]
     },
     "Chiplet": {
@@ -69,6 +76,11 @@
     }
   },
   "link_types": {
+    "derived_from_spec": {
+      "description": "Traces a Requirement, InterfaceContract, or DecisionOrRisk back to an authoritative ReferenceSpec.",
+      "from_types": ["Requirement", "InterfaceContract", "DecisionOrRisk"],
+      "to_types": ["ReferenceSpec"]
+    },
     "belongs_to_milestone": {
       "description": "Assigns a WorkItem or VerificationGate to a ProgramMilestone.",
       "from_types": ["WorkItem", "VerificationGate"],
@@ -139,8 +151,8 @@
       "parameters": ["dry_run", "apply"]
     },
     "IngestSimMetrics": {
-      "description": "Reads docs/reports/m0_baseline_sim_report.json and attaches live-verified telemetry to Requirements and Chiplets.",
-      "parameters": ["report_path"]
+      "description": "Reads m0_baseline_sim_report.json and m0_roofline_report.json and evaluates live VCRM margins.",
+      "parameters": ["report_path", "roofline_path"]
     }
   }
 }

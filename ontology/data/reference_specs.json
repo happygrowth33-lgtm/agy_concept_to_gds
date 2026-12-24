@@ -1,0 +1,182 @@
+[
+  {
+    "id": "REF-MINIMAX-M4",
+    "title": "MiniMax-M4: Scaling Model Intelligence Under Compute Constraints",
+    "category": "AI Model",
+    "authority": "primary_paper",
+    "author_or_org": "MiniMax Team (arXiv:2612.11484v1)",
+    "date": "2026-12-07",
+    "status": "active",
+    "source_url": "https://arxiv.org/html/2612.11484v1",
+    "extracted_clauses": [
+      {"clause": "§1 Abstract & Overview", "fact": "2.74T total / 66B active native multimodal MoE, 1M-token context window, 68 attention layers."},
+      {"clause": "§2.1 MSA2 Integration", "fact": "All 68 attention layers adopt MSA2 with 2-layer indexer lookahead (m=2); layers 0-1 omit lookahead."},
+      {"clause": "§2.2 Vision Encoder", "fact": "MiniMax ViT-H backbone (~631M params), dynamic-resolution 3D RoPE."},
+      {"clause": "§2.4.2 QAT", "fact": "Routed MoE experts use 1D block-scaled FP4; attention & shared experts use FP8 E4M3; indexer Q/K use block-scaled FP4."},
+      {"clause": "§2.4.3 Draft Model", "fact": "5-layer dense DSpark speculative draft model trained jointly with detached gradients."}
+    ]
+  },
+  {
+    "id": "REF-MSA2",
+    "title": "MiniMax Sparse Attention 2 (MSA2) Specification & Roofline Equations",
+    "category": "AI Model",
+    "authority": "primary_paper",
+    "author_or_org": "MiniMax (Lai et al., arXiv:2612.07395 / M4 §2.1, §3.1)",
+    "date": "2026-12-04",
+    "status": "active",
+    "source_url": "https://arxiv.org/html/2612.11484v1",
+    "extracted_clauses": [
+      {"clause": "§2.1 Eq.(1)-(2)", "fact": "Shared-KV MQA: H_q=128, H_kv=1, d_h=256 (64 RoPE + 192 rotary-free V), B_k=16 tokens, k=128 blocks (2,048 tokens) -> 4,096 B FP8 block."},
+      {"clause": "§2.1 Eq.(3)-(6)", "fact": "Compressed multi-head indexer: H_I=16, d_I=128, 4x key pooling, max-dot scoring (no exp()), lookahead taps x'_{n-2}."},
+      {"clause": "§3.1 Eq.(11)-(12)", "fact": "G = H_q / H_kv = 128 yields F_MMA/IO = 2*G*(d_k+d_v)/s_KV (~404 FLOP/B exact with Q/O terms)."},
+      {"clause": "§3.1 Eq.(13)", "fact": "Head dimension 256 (d_k=256, d_v=192) yields F_MMA/N_exp = 2*(256+192) = 896 FLOP/exp to amortize SFU softmax."}
+    ]
+  },
+  {
+    "id": "REF-MFLASHKV",
+    "title": "MFlashKV: LLM Model and Storage Infrastructure Co-Design",
+    "category": "Memory System",
+    "authority": "primary_paper",
+    "author_or_org": "MiniMax-AI/MFlashKV (arXiv:2612.09588)",
+    "date": "2026-12-05",
+    "status": "active",
+    "source_url": "https://github.com/MiniMax-AI/MFlashKV",
+    "extracted_clauses": [
+      {"clause": "§2 Page-Aligned KV", "fact": "Compressed index stays in HBM; each missing 16-token KV block maps to one exact 4 KiB flash read."},
+      {"clause": "§3 Exact-LRU & Async I/O", "fact": "Shared exact-LRU HBM hot KV pool per accelerator + batched asynchronous flash reads without per-I/O CPU work."},
+      {"clause": "§4 Latency Target", "fact": "48-52% lower TPOT and 1.5-1.8x throughput vs speculative prefetching baseline (Janus)."}
+    ]
+  },
+  {
+    "id": "REF-GLM-5-3",
+    "title": "GLM-5.2 / GLM-5.3 Open-Weight MoE Architecture Reference",
+    "category": "AI Model",
+    "authority": "vendor_disclosure",
+    "author_or_org": "Z.ai / Zhipu AI & SemiAnalysis InferenceX",
+    "date": "2026-08-14",
+    "status": "active",
+    "source_url": "https://inferencex.semianalysis.com/model/glm-5-3",
+    "extracted_clauses": [
+      {"clause": "Config Backbone", "fact": "744B total / ~40B active MoE, 78 layers (3 dense + 75 MoE), hidden_size=6144, vocab=154880."},
+      {"clause": "Attention MLA+DSA", "fact": "H_q=64, kv_lora=512 + rope=64 (576-dim latent), top-2048 sparse attention, IndexShare 4-layer reuse, no KV lookahead (m=0)."},
+      {"clause": "MoE & MTP", "fact": "256 routed + 1 shared expert (top-8, FFN=2048), dense FFN=12288, MTP acceptance ~5 tokens."}
+    ]
+  },
+  {
+    "id": "REF-OCP-HBF",
+    "title": "OCP High Bandwidth Flash (HBF) v1.0 Technical Specification",
+    "category": "Memory Spec",
+    "authority": "industry_spec",
+    "author_or_org": "SK hynix, Sandisk, OCP (FMS 2026)",
+    "date": "2026-08-04",
+    "status": "active",
+    "source_url": "https://news.skhynix.com/en/hbf-at-fms-2026/",
+    "extracted_clauses": [
+      {"clause": "Stack Capacity", "fact": "8-Hi / 16-Hi specialized HBF core die stacks delivering up to 512 GB per package."},
+      {"clause": "Bandwidth Grades", "fact": "Three performance grades spanning ~0.4 TB/s to 3.0 TB/s (Grade-2 ~1.6 TB/s, Grade-3 3.0 TB/s)."},
+      {"clause": "Host Interconnect", "fact": "Adopts UCIe standard interface for heterogeneous xPU-to-HBF integration."},
+      {"clause": "Reliability & I/O", "fact": "Defines electrical rules, stacked-die packaging reliability, and software read/write I/O guidelines."}
+    ]
+  },
+  {
+    "id": "REF-SKH-NAND",
+    "title": "SK hynix V9 (321-Layer) & V10 (375-Layer) 4D NAND CBA Disclosures",
+    "category": "Memory Spec",
+    "authority": "vendor_disclosure",
+    "author_or_org": "SK hynix Newsroom / FMS 2026 / Pascari X201P Teardown",
+    "date": "2026-12-01",
+    "status": "active",
+    "source_url": "https://news.skhynix.com/en/hbf-at-fms-2026/",
+    "extracted_clauses": [
+      {"clause": "V9 321L 4D TLC", "fact": "16 KB page, 4-plane baseline, tR reduced 45 us -> 34 us via PDS/APR/PLRR, program BW 194 MB/s."},
+      {"clause": "V10 375L 4D NAND", "fact": "Unveiled at FMS 2026; 2.5x performance-per-watt improvement optimized for AI data center efficiency."},
+      {"clause": "HBF Core Die Mode", "fact": "Dual-zone adaptation: pSLC KV zone (~12 us 4 KiB read, 50k P/E) + TLC weight zone (~20 us cache-read pipelined)."}
+    ]
+  },
+  {
+    "id": "REF-UCIE-4",
+    "title": "UCIe 4.0 Specification (UCIe.mem & 64 GT/s Co-Optimized Profile)",
+    "category": "Interconnect Spec",
+    "authority": "industry_spec",
+    "author_or_org": "UCIe Consortium",
+    "date": "2026-11-12",
+    "status": "active",
+    "source_url": "https://www.uciexpress.org/specifications",
+    "extracted_clauses": [
+      {"clause": "Physical Layer", "fact": "Mainband 4-64 GT/s (x64 + 4 redundant data lanes, CKP/CKN/TRACK/VALID), Sideband 800 MT/s always-on."},
+      {"clause": "UCIe.mem Protocol", "fact": "Standardized on-package memory link between SoCs and memory logic dies targeting up to 2.5 TB/s/mm shoreline density."},
+      {"clause": "Co-Optimized Profile", "fact": "Streamlines link init/negotiation for co-designed chiplets with CRC/retry reliability and health monitoring."}
+    ]
+  },
+  {
+    "id": "REF-PDK-ASAP7",
+    "title": "ASAP7 7nm FinFET Predictive PDK & OpenROAD-flow-scripts Platform",
+    "category": "Open PDK",
+    "authority": "open_pdk_repo",
+    "author_or_org": "Arizona State Univ. / The-OpenROAD-Project (BSD-3-Clause)",
+    "date": "2026-10-26",
+    "status": "active",
+    "source_url": "https://github.com/The-OpenROAD-Project/asap7",
+    "extracted_clauses": [
+      {"clause": "Cell Libraries", "fact": "~200 7.5-track std cells (RVT/LVT/SLVT) + FakeRAM SRAM wrappers supported in ORFS."},
+      {"clause": "DRC Deck", "fact": "KLayout asap7.lydrc verification available; ORFS issue #4742 notes 0.5 nm FILLERxp5 edge-gate GATE.S.1 quirk."},
+      {"clause": "Project Role", "fact": "Signoff PDK for 7nm HBF Base Logic Die and initial validation baseline for NPU Tile macro."}
+    ]
+  },
+  {
+    "id": "REF-PDK-GT2N",
+    "title": "GT2N: Open-Source 2nm GAA Nanosheet PDK with BPR/BSPDN",
+    "category": "Open PDK",
+    "authority": "open_pdk_repo",
+    "author_or_org": "Georgia Tech Naeemi Group (ISCAS 2026) / LambdaPDK",
+    "date": "2026-10-01",
+    "status": "active",
+    "source_url": "https://github.com/siliconcompiler/lambdapdk",
+    "extracted_clauses": [
+      {"clause": "Device & Metal Stack", "fact": "3-stack GAA nanosheet, 2 widths (13/31 nm) x 5 Vt, 14 frontside metals (M0-M13) + 4 backside metals (BM1-BM4)."},
+      {"clause": "Library Coverage", "fact": "72 standard cells per width/Vt flavor at single TT corner (0.7V, 25C); OpenROAD BSPDN routing supported."},
+      {"clause": "Project Role", "fact": "Target advanced-node PDK for NPU Compute Tile macro (M2 Stage 2B)."}
+    ]
+  },
+  {
+    "id": "REF-PDK-INTERPOSER",
+    "title": "ZeroASIC Open Interposer PDK (Multi-Layer Bump Assembly)",
+    "category": "Open PDK",
+    "authority": "open_pdk_repo",
+    "author_or_org": "ZeroASIC / SiliconCompiler LambdaPDK (Apache-2.0)",
+    "date": "2024-06-01",
+    "status": "active",
+    "source_url": "https://github.com/siliconcompiler/lambdapdk",
+    "extracted_clauses": [
+      {"clause": "Stackup & Bumps", "fact": "3ML/4ML/5ML interposer stackups for chiplet integration; paired with KLayout script for 25-38 um UCIe-A micro-bumps."}
+    ]
+  },
+  {
+    "id": "REF-PDK-FREEPDK3",
+    "title": "FreePDK3 3nm Predictive PDK (Excluded)",
+    "category": "Open PDK",
+    "authority": "academic_reference",
+    "author_or_org": "NC State University",
+    "date": "2023-01-01",
+    "status": "excluded",
+    "source_url": "https://github.com/BekiryY/all_free_pdks",
+    "excluded_reason": "Does not include standard cell Liberty/LEF/GDS libraries; cannot run OpenROAD/Yosys RTL-to-GDSII.",
+    "extracted_clauses": [
+      {"clause": "Exclusion Audit", "fact": "Confirmed in all_free_pdks catalog: omitted due to missing standard cell library."}
+    ]
+  },
+  {
+    "id": "REF-PDK-PROBE3",
+    "title": "PROBE3.0 3nm FinFET DTCO Framework (Excluded)",
+    "category": "Open PDK",
+    "authority": "academic_reference",
+    "author_or_org": "UCSD / IEEE TCAD (arXiv:2304.13215)",
+    "date": "2024-03-21",
+    "status": "excluded",
+    "source_url": "https://arxiv.org/html/2304.13215v1",
+    "excluded_reason": "Academic DTCO pathfinding framework relying on commercial tools (e.g., Calibre LVS/PEX), not a turnkey open-source OpenROAD PDK.",
+    "extracted_clauses": [
+      {"clause": "Exclusion Audit", "fact": "Generates 41 cells primarily for commercial P&R/Calibre evaluation flows rather than OSS OpenROAD."}
+    ]
+  }
+]

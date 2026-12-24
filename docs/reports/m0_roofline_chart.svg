@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" font-family="Inter, ui-sans-serif, system-ui, sans-serif">
+<rect width="100%" height="100%" fill="#0f172a" rx="12"/>
+<text x="480.0" y="26" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700">OpenHBF-NPU SiP v1 — Hierarchical Multi-Tier Roofline (Log-Log)</text>
+<text x="480.0" y="44" text-anchor="middle" fill="#94a3b8" font-size="11.5">MiniMax-M4 (MSA2 FP4/FP8) vs GLM-5.3 (MLA/DSA FP8) · 2nm GT2N NPU · 2x HBM4 · 4x SK hynix HBF 16-Hi</text>
+<line x1="76.0" y1="54" x2="76.0" y2="472" stroke="#1e293b" stroke-width="0.7"/>
+<text x="76.0" y="490" text-anchor="middle" fill="#94a3b8" font-size="11">0.5</text>
+<line x1="134.9" y1="54" x2="134.9" y2="472" stroke="#334155" stroke-width="1"/>
+<text x="134.9" y="490" text-anchor="middle" fill="#94a3b8" font-size="11">1</text>
+<line x1="193.9" y1="54" x2="193.9" y2="472" stroke="#1e293b" stroke-width="0.7"/>
+<line x1="271.8" y1="54" x2="271.8" y2="472" stroke="#1e293b" stroke-width="0.7"/>
+<text x="271.8" y="490" text-anchor="middle" fill="#94a3b8" font-size="11">5</text>
+<line x1="330.7" y1="54" x2="330.7" y2="472" stroke="#334155" stroke-width="1"/>
+<text x="330.7" y="490" text-anchor="middle" fill="#94a3b8" font-size="11">10</text>
+<line x1="389.6" y1="54" x2="389.6" y2="472" stroke="#1e293b" stroke-width="0.7"/>
+<line x1="467.5" y1="54" x2="467.5" y2="472" stroke="#1e293b" stroke-width="0.7"/>
+<text x="467.5" y="490" text-anchor="middle" fill="#94a3b8" font-size="11">50</text>
+<line x1="526.5" y1="54" x2="526.5" y2="472" stroke="#334155" stroke-width="1"/>
+<text x="526.5" y="490" text-anchor="middle" fill="#94a3b8" font-size="11">100</text>
+<line x1="585.4" y1="54" x2="585.4" y2="472" stroke="#1e293b" stroke-width="0.7"/>
+<line x1="663.3" y1="54" x2="663.3" y2="472" stroke="#1e293b" stroke-width="0.7"/>
+<text x="663.3" y="490" text-anchor="middle" fill="#94a3b8" font-size="11">500</text>
+<line x1="722.2" y1="54" x2="722.2" y2="472" stroke="#334155" stroke-width="1"/>
+<text x="722.2" y="490" text-anchor="middle" fill="#94a3b8" font-size="11">1000</text>
+<line x1="781.2" y1="54" x2="781.2" y2="472" stroke="#1e293b" stroke-width="0.7"/>
+<line x1="859.1" y1="54" x2="859.1" y2="472" stroke="#1e293b" stroke-width="0.7"/>
+<text x="859.1" y="490" text-anchor="middle" fill="#94a3b8" font-size="11">5000</text>
+<line x1="918.0" y1="54" x2="918.0" y2="472" stroke="#334155" stroke-width="1"/>
+<text x="918.0" y="490" text-anchor="middle" fill="#94a3b8" font-size="11">10000</text>
+<line x1="76" y1="472.0" x2="918" y2="472.0" stroke="#334155" stroke-width="1"/>
+<text x="68" y="476.0" text-anchor="end" fill="#94a3b8" font-size="11">1</text>
+<line x1="76" y1="438.0" x2="918" y2="438.0" stroke="#1e293b" stroke-width="0.7"/>
+<line x1="76" y1="393.0" x2="918" y2="393.0" stroke="#1e293b" stroke-width="0.7"/>
+<text x="68" y="397.0" text-anchor="end" fill="#94a3b8" font-size="11">5</text>
+<line x1="76" y1="359.0" x2="918" y2="359.0" stroke="#334155" stroke-width="1"/>
+<text x="68" y="363.0" text-anchor="end" fill="#94a3b8" font-size="11">10</text>
+<line x1="76" y1="325.0" x2="918" y2="325.0" stroke="#1e293b" stroke-width="0.7"/>
+<line x1="76" y1="280.0" x2="918" y2="280.0" stroke="#1e293b" stroke-width="0.7"/>
+<text x="68" y="284.0" text-anchor="end" fill="#94a3b8" font-size="11">50</text>
+<line x1="76" y1="246.0" x2="918" y2="246.0" stroke="#334155" stroke-width="1"/>
+<text x="68" y="250.0" text-anchor="end" fill="#94a3b8" font-size="11">100</text>
+<line x1="76" y1="212.0" x2="918" y2="212.0" stroke="#1e293b" stroke-width="0.7"/>
+<line x1="76" y1="167.0" x2="918" y2="167.0" stroke="#1e293b" stroke-width="0.7"/>
+<text x="68" y="171.0" text-anchor="end" fill="#94a3b8" font-size="11">500</text>
+<line x1="76" y1="133.0" x2="918" y2="133.0" stroke="#334155" stroke-width="1"/>
+<text x="68" y="137.0" text-anchor="end" fill="#94a3b8" font-size="11">1000</text>
+<line x1="76" y1="99.0" x2="918" y2="99.0" stroke="#1e293b" stroke-width="0.7"/>
+<text x="68" y="103.0" text-anchor="end" fill="#94a3b8" font-size="11">2000</text>
+<line x1="76" y1="54.0" x2="918" y2="54.0" stroke="#1e293b" stroke-width="0.7"/>
+<text x="68" y="58.0" text-anchor="end" fill="#94a3b8" font-size="11">5000</text>
+<rect x="76" y="54" width="842" height="418" fill="none" stroke="#475569" stroke-width="1.2"/>
+<text x="497.0" y="520" text-anchor="middle" fill="#e2e8f0" font-size="12.5" font-weight="600">Operational Intensity (FLOP / Byte, Log Scale)</text>
+<text x="22" y="263.0" text-anchor="middle" fill="#e2e8f0" font-size="12.5" font-weight="600" transform="rotate(-90 22 263.0)">Attainable Performance (TFLOPS, Log Scale)</text>
+<polyline points="76.0,301.9 86.7,295.8 97.3,289.6 108.0,283.5 118.6,277.3 129.3,271.1 139.9,265.0 150.6,258.8 161.3,252.7 171.9,246.5 182.6,240.4 193.2,234.2 203.9,228.1 214.6,221.9 225.2,215.8 235.9,209.6 246.5,203.5 257.2,197.3 267.8,191.2 278.5,185.0 289.2,178.9 299.8,172.7 310.5,166.6 321.1,160.4 331.8,154.3 342.5,148.1 353.1,142.0 363.8,135.8 374.4,129.6 385.1,123.5 395.7,117.3 406.4,111.2 417.1,105.0 427.7,98.9 438.4,92.7 449.0,86.6 459.7,86.1 470.4,86.1 481.0,86.1 491.7,86.1 502.3,86.1 513.0,86.1 523.6,86.1 534.3,86.1 545.0,86.1 555.6,86.1 566.3,86.1 576.9,86.1 587.6,86.1 598.3,86.1 608.9,86.1 619.6,86.1 630.2,86.1 640.9,86.1 651.5,86.1 662.2,86.1 672.9,86.1 683.5,86.1 694.2,86.1 704.8,86.1 715.5,86.1 726.2,86.1 736.8,86.1 747.5,86.1 758.1,86.1 768.8,86.1 779.4,86.1 790.1,86.1 800.8,86.1 811.4,86.1 822.1,86.1 832.7,86.1 843.4,86.1 854.1,86.1 864.7,86.1 875.4,86.1 886.0,86.1 896.7,86.1 907.3,86.1 918.0,86.1" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-dasharray="4,4"/>
+<polyline points="76.0,384.1 86.7,377.9 97.3,371.8 108.0,365.6 118.6,359.5 129.3,353.3 139.9,347.2 150.6,341.0 161.3,334.8 171.9,328.7 182.6,322.5 193.2,316.4 203.9,310.2 214.6,304.1 225.2,297.9 235.9,291.8 246.5,285.6 257.2,279.5 267.8,273.3 278.5,267.2 289.2,261.0 299.8,254.9 310.5,248.7 321.1,242.6 331.8,236.4 342.5,230.3 353.1,224.1 363.8,218.0 374.4,211.8 385.1,205.6 395.7,199.5 406.4,193.3 417.1,187.2 427.7,181.0 438.4,174.9 449.0,168.7 459.7,162.6 470.4,156.4 481.0,150.3 491.7,144.1 502.3,138.0 513.0,131.8 523.6,125.7 534.3,119.5 545.0,113.4 555.6,107.2 566.3,101.1 576.9,94.9 587.6,88.8 598.3,86.1 608.9,86.1 619.6,86.1 630.2,86.1 640.9,86.1 651.5,86.1 662.2,86.1 672.9,86.1 683.5,86.1 694.2,86.1 704.8,86.1 715.5,86.1 726.2,86.1 736.8,86.1 747.5,86.1 758.1,86.1 768.8,86.1 779.4,86.1 790.1,86.1 800.8,86.1 811.4,86.1 822.1,86.1 832.7,86.1 843.4,86.1 854.1,86.1 864.7,86.1 875.4,86.1 886.0,86.1 896.7,86.1 907.3,86.1 918.0,86.1" fill="none" stroke="#34d399" stroke-width="2.1"/>
+<polyline points="76.0,414.9 86.7,408.8 97.3,402.6 108.0,396.5 118.6,390.3 129.3,384.2 139.9,378.0 150.6,371.8 161.3,365.7 171.9,359.5 182.6,353.4 193.2,347.2 203.9,341.1 214.6,334.9 225.2,328.8 235.9,322.6 246.5,316.5 257.2,310.3 267.8,304.2 278.5,298.0 289.2,291.9 299.8,285.7 310.5,279.6 321.1,273.4 331.8,267.3 342.5,261.1 353.1,255.0 363.8,248.8 374.4,242.7 385.1,236.5 395.7,230.3 406.4,224.2 417.1,218.0 427.7,211.9 438.4,205.7 449.0,199.6 459.7,193.4 470.4,187.3 481.0,181.1 491.7,175.0 502.3,168.8 513.0,162.7 523.6,156.5 534.3,150.4 545.0,144.2 555.6,138.1 566.3,131.9 576.9,125.8 587.6,119.6 598.3,113.5 608.9,107.3 619.6,101.1 630.2,95.0 640.9,88.8 651.5,86.1 662.2,86.1 672.9,86.1 683.5,86.1 694.2,86.1 704.8,86.1 715.5,86.1 726.2,86.1 736.8,86.1 747.5,86.1 758.1,86.1 768.8,86.1 779.4,86.1 790.1,86.1 800.8,86.1 811.4,86.1 822.1,86.1 832.7,86.1 843.4,86.1 854.1,86.1 864.7,86.1 875.4,86.1 886.0,86.1 896.7,86.1 907.3,86.1 918.0,86.1" fill="none" stroke="#10b981" stroke-width="2.1" stroke-dasharray="6,3"/>
+<polyline points="76.0,446.0 86.7,439.8 97.3,433.7 108.0,427.5 118.6,421.3 129.3,415.2 139.9,409.0 150.6,402.9 161.3,396.7 171.9,390.6 182.6,384.4 193.2,378.3 203.9,372.1 214.6,366.0 225.2,359.8 235.9,353.7 246.5,347.5 257.2,341.4 267.8,335.2 278.5,329.1 289.2,322.9 299.8,316.8 310.5,310.6 321.1,304.5 331.8,298.3 342.5,292.1 353.1,286.0 363.8,279.8 374.4,273.7 385.1,267.5 395.7,261.4 406.4,255.2 417.1,249.1 427.7,242.9 438.4,236.8 449.0,230.6 459.7,224.5 470.4,218.3 481.0,212.2 491.7,206.0 502.3,199.9 513.0,193.7 523.6,187.6 534.3,181.4 545.0,175.3 555.6,169.1 566.3,163.0 576.9,156.8 587.6,150.6 598.3,144.5 608.9,138.3 619.6,132.2 630.2,126.0 640.9,120.1 651.5,120.1 662.2,120.1 672.9,120.1 683.5,120.1 694.2,120.1 704.8,120.1 715.5,120.1 726.2,120.1 736.8,120.1 747.5,120.1 758.1,120.1 768.8,120.1 779.4,120.1 790.1,120.1 800.8,120.1 811.4,120.1 822.1,120.1 832.7,120.1 843.4,120.1 854.1,120.1 864.7,120.1 875.4,120.1 886.0,120.1 896.7,120.1 907.3,120.1 918.0,120.1" fill="none" stroke="#fbbf24" stroke-width="2.1"/>
+<polyline points="395.7,472.0 406.4,466.5 417.1,460.3 427.7,454.2 438.4,448.0 449.0,441.9 459.7,435.7 470.4,429.6 481.0,423.4 491.7,417.3 502.3,411.1 513.0,405.0 523.6,398.8 534.3,392.7 545.0,386.5 555.6,380.4 566.3,374.2 576.9,368.1 587.6,361.9 598.3,355.8 608.9,349.6 619.6,343.4 630.2,337.3 640.9,331.1 651.5,325.0 662.2,318.8 672.9,312.7 683.5,306.5 694.2,300.4 704.8,294.2 715.5,288.1 726.2,281.9 736.8,275.8 747.5,269.6 758.1,263.5 768.8,257.3 779.4,251.2 790.1,245.0 800.8,238.9 811.4,232.7 822.1,226.6 832.7,220.4 843.4,214.2 854.1,208.1 864.7,201.9 875.4,195.8 886.0,189.6 896.7,183.5 907.3,177.3 918.0,171.2" fill="none" stroke="#f87171" stroke-width="2.1" stroke-dasharray="5,4"/>
+<text x="910" y="79.1" text-anchor="end" fill="#34d399" font-size="11" font-weight="600">Eff. FP4 Compute Roof: 2,600 TFLOPS (65%)</text>
+<text x="910" y="113.1" text-anchor="end" fill="#fbbf24" font-size="11" font-weight="600">Eff. FP8 Compute Roof: 1,300 TFLOPS (65%)</text>
+<line x1="76" y1="65.0" x2="918" y2="65.0" stroke="#64748b" stroke-width="1" stroke-dasharray="2,4"/>
+<text x="84" y="60.0" fill="#94a3b8" font-size="10">Peak FP4: 4,000 TFLOPS</text>
+<text x="262.8" y="175.8" fill="#38bdf8" font-size="10.5" font-weight="600" transform="rotate(-24 262.8 175.8)">L0 SRAM 64 TB/s</text>
+<text x="370.7" y="195.7" fill="#34d399" font-size="10.5" font-weight="600" transform="rotate(-24 370.7 195.7)">HBF G3 12 TB/s</text>
+<text x="365.2" y="266.9" fill="#10b981" font-size="10.5" font-weight="600" transform="rotate(-24 365.2 266.9)">HBF G2 6.4 TB/s</text>
+<text x="434.7" y="260.0" fill="#fbbf24" font-size="10.5" font-weight="600" transform="rotate(-24 434.7 260.0)">HBM4 3.4 TB/s</text>
+<text x="593.5" y="337.0" fill="#f87171" font-size="10.5" font-weight="600" transform="rotate(-24 593.5 337.0)">NVMe 46 GB/s</text>
+<circle cx="645.1" cy="120.1" r="5.5" fill="#22c55e" stroke="#0f172a" stroke-width="1.4"/>
+<text x="633.1" y="108.1" text-anchor="end" fill="#f1f5f9" font-size="10.2" font-weight="500">M4 MSA2 Core B=1 (OI=404)</text>
+<circle cx="311.7" cy="309.9" r="5.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.4"/>
+<text x="297.7" y="323.9" text-anchor="end" fill="#f1f5f9" font-size="10.2" font-weight="500">M4 QKV/O B=1</text>
+<circle cx="606.0" cy="140.0" r="5.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.4"/>
+<text x="614.0" y="132.0" text-anchor="start" fill="#f1f5f9" font-size="10.2" font-weight="500">M4 QKV/O B=32</text>
+<circle cx="244.3" cy="286.9" r="5.5" fill="#a78bfa" stroke="#0f172a" stroke-width="1.4"/>
+<text x="252.3" y="290.9" text-anchor="start" fill="#f1f5f9" font-size="10.2" font-weight="500">M4 MoE B=1</text>
+<circle cx="298.5" cy="255.6" r="5.5" fill="#a78bfa" stroke="#0f172a" stroke-width="1.4"/>
+<text x="306.5" y="249.6" text-anchor="start" fill="#f1f5f9" font-size="10.2" font-weight="500">M4 MoE B=32</text>
+<circle cx="747.7" cy="86.1" r="5.5" fill="#c084fc" stroke="#0f172a" stroke-width="1.4"/>
+<text x="737.7" y="74.1" text-anchor="end" fill="#f1f5f9" font-size="10.2" font-weight="500">M4 MoE Prefill 32K</text>
+<circle cx="596.4" cy="145.6" r="5.5" fill="#f472b6" stroke="#0f172a" stroke-width="1.4"/>
+<text x="604.4" y="157.6" text-anchor="start" fill="#f1f5f9" font-size="10.2" font-weight="500">M4 Indexer B=32</text>
+<rect x="530.1" y="175.9" width="10" height="10" fill="#fb923c" stroke="#0f172a" stroke-width="1.4"/>
+<text x="527.1" y="168.9" text-anchor="end" fill="#f1f5f9" font-size="10.2" font-weight="500">GLM MLA Core B=1 (OI=111)</text>
+<rect x="326.2" y="231.7" width="10" height="10" fill="#fbbf24" stroke="#0f172a" stroke-width="1.4"/>
+<text x="339.2" y="248.7" text-anchor="start" fill="#f1f5f9" font-size="10.2" font-weight="500">GLM MoE B=32</text>
+<polygon points="298.5,466.0 304.5,472.0 298.5,478.0 292.5,472.0" fill="#f87171" stroke="#0f172a" stroke-width="1.4"/>
+<text x="306.5" y="466.0" text-anchor="start" fill="#f1f5f9" font-size="10.2" font-weight="500">M4 MoE NVMe B=32</text>
+<circle cx="90" cy="498" r="4.5" fill="#22c55e"/><text x="100" y="502" fill="#cbd5e1" font-size="10.5">MiniMax-M4 (SiP-v1-G3)</text>
+<rect x="255" y="493.5" width="9" height="9" fill="#fb923c"/><text x="270" y="502" fill="#cbd5e1" font-size="10.5">GLM-5.3 (SiP-v1-G3)</text>
+<polygon points="415,493 420,498 415,503 410,498" fill="#f87171"/><text x="426" y="502" fill="#cbd5e1" font-size="10.5">MiniMax-M4 (NVMe-Ref)</text>
+</svg>

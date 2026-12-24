@@ -1,8 +1,8 @@
 {
   "meta": {
     "ontology_name": "OpenHBF-NPU Concept-to-GDS Ontology",
-    "version": "1.0.0",
-    "methodology": "Palantir Foundry-inspired Semantic + Kinetic + Operational Digital Twin",
+    "version": "1.1.0",
+    "methodology": "Palantir Foundry-inspired Semantic + Kinetic + Operational Digital Twin (with ReferenceSpec -> Requirement -> VCRM -> Roofline Lineage)",
     "repo_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds"
   },
   "schema_summary": {
@@ -13,6 +13,7 @@
       "HardwareBlock",
       "InterfaceContract",
       "ProgramMilestone",
+      "ReferenceSpec",
       "Requirement",
       "VerificationGate",
       "WorkItem"
@@ -21,6 +22,7 @@
       "belongs_to_milestone",
       "connects_via",
       "depends_on",
+      "derived_from_spec",
       "governed_by_contract",
       "impacts_object",
       "implements_requirement",
@@ -38,6 +40,10 @@
     ]
   },
   "live_metrics": {
+    "g2_b16_fits_all": true,
+    "g2_b16_hbf_kv_gb": 283.5,
+    "g2_b16_hbf_weight_gb": 1509.3,
+    "g2_b16_hbm_fixed_gb": 68.5,
     "g2_b1_tps": 190.2,
     "g2_b32_fits_kv_zone": false,
     "g2_b32_fits_weights": true,
@@ -50,9 +56,23 @@
     "g3_b32_tps": 1151.6,
     "glm_5_3_active_params_b": 40.5,
     "glm_5_3_total_params_t": 0.745,
+    "glm_mla_core_oi": 110.7,
+    "glm_sfu_flops_per_exp": 1024.0,
     "hbf_base_g2_mm2": 32.9,
     "hbf_base_g3_mm2": 38.4,
+    "hbf_g2_bw_tbs": 6.4,
+    "hbf_g3_bw_tbs": 12.0,
     "interposer_g2_mm2": 2684.0,
+    "m4_moe_b32_g3_oi": 6.85,
+    "m4_moe_b32_g3_tflops": 82.2,
+    "m4_moe_b32_nvme_tflops": 0.31,
+    "m4_moe_b32_vs_nvme_x": 261.3,
+    "m4_moe_prefill_oi": 1349.27,
+    "m4_msa2_core_oi": 403.83,
+    "m4_qkv_b1_pct_peak": 2.1,
+    "m4_qkv_b1_tflops": 27.2,
+    "m4_sfu_flops_per_exp": 896.0,
+    "m4_vs_glm_oi_ratio": 3.65,
     "minimax_m4_active_params_b": 67.26,
     "minimax_m4_kv_1m_gib": 17.0,
     "minimax_m4_kv_block_bytes": 4096,
@@ -64,18 +84,22 @@
     "pslc_lifetime_years": 7.01,
     "pure_hbf_b1_kv_stall_ms": 0.127,
     "pure_hbf_b1_tps": 330.8,
-    "tlc_lifetime_years": 0.22
+    "tlc_lifetime_years": 0.22,
+    "ucie_g2_edge_mm": 8.8,
+    "ucie_g3_edge_mm": 17.6
   },
   "rollups": {
-    "total_objects": 100,
-    "total_links": 192,
+    "total_objects": 127,
+    "total_links": 266,
+    "reference_specs_active": 10,
+    "reference_specs_excluded": 2,
     "overall_work_items_total": 18,
     "overall_work_items_verified": 6,
     "overall_completion_pct": 33.3,
-    "requirements_total": 10,
-    "requirements_verified": 5,
-    "gates_total": 9,
-    "gates_passing": 3,
+    "requirements_total": 18,
+    "requirements_verified": 11,
+    "gates_total": 10,
+    "gates_passing": 4,
     "open_risks_total": 4,
     "open_risks_by_severity": {
       "high": 1,
@@ -83,6 +107,53 @@
       "low": 1
     },
     "adrs_accepted": 5,
+    "vcrm_summary": {
+      "total": 18,
+      "evaluated_m0": 11,
+      "passed_m0": 11,
+      "failed_m0": 0,
+      "pending_m1_m3": 7,
+      "spec_grounded": 18,
+      "spec_coverage_pct": 100.0,
+      "by_method": {
+        "A": {
+          "pass": 12,
+          "planned": 0,
+          "fail": 0,
+          "na": 6
+        },
+        "S": {
+          "pass": 0,
+          "planned": 5,
+          "fail": 0,
+          "na": 13
+        },
+        "I": {
+          "pass": 0,
+          "planned": 6,
+          "fail": 0,
+          "na": 12
+        },
+        "T": {
+          "pass": 0,
+          "planned": 4,
+          "fail": 0,
+          "na": 14
+        }
+      }
+    },
+    "roofline_summary": {
+      "m4_msa2_core_oi": 403.83,
+      "glm_mla_core_oi": 110.7,
+      "m4_vs_glm_oi_ratio": 3.65,
+      "m4_moe_prefill_oi": 1349.27,
+      "m4_moe_b32_g3_tflops": 82.2,
+      "m4_moe_b32_nvme_tflops": 0.31,
+      "m4_moe_b32_vs_nvme_x": 261.3,
+      "m4_sfu_flops_per_exp": 896.0,
+      "m4_qkv_b1_tflops": 27.2,
+      "m4_qkv_b1_pct_peak": 2.1
+    },
     "milestone_progress": [
       {
         "id": "MS-M0",
@@ -206,6 +277,3388 @@
       }
     }
   },
+  "vcrm": {
+    "summary": {
+      "total": 18,
+      "evaluated_m0": 11,
+      "passed_m0": 11,
+      "failed_m0": 0,
+      "pending_m1_m3": 7,
+      "spec_grounded": 18,
+      "spec_coverage_pct": 100.0,
+      "by_method": {
+        "A": {
+          "pass": 12,
+          "planned": 0,
+          "fail": 0,
+          "na": 6
+        },
+        "S": {
+          "pass": 0,
+          "planned": 5,
+          "fail": 0,
+          "na": 13
+        },
+        "I": {
+          "pass": 0,
+          "planned": 6,
+          "fail": 0,
+          "na": 12
+        },
+        "T": {
+          "pass": 0,
+          "planned": 4,
+          "fail": 0,
+          "na": 14
+        }
+      }
+    },
+    "rows": [
+      {
+        "id": "REQ-END-001",
+        "title": "HBF pSLC KV Zone Endurance >= 3 Years @ 5,000 tok/s",
+        "category": "Reliability",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-SKH-NAND",
+        "source_clause": "V9/V10 Dual-Zone pSLC Mode",
+        "extraction_rationale": "Continuous decode KV appends wear out direct TLC in <0.5 yr; pSLC partition + append-only ring is mandatory.",
+        "spec_links": [
+          "REF-OCP-HBF",
+          "REF-SKH-NAND"
+        ],
+        "target": ">= 3.0 years lifetime (50k P/E, WAF 1.3, 500 GB pSLC)",
+        "unit": "years",
+        "measured_value": "7.01 yrs pSLC (vs 0.22 yrs TLC direct)",
+        "observed_raw": 7.01,
+        "rule": {
+          "metric": "pslc_lifetime_years",
+          "op": ">=",
+          "threshold": 3.0
+        },
+        "rule_detail": "7.01 >= 3",
+        "margin_pct": 133.67,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-SIM-UNIT"
+        ],
+        "implementing": [
+          "BLK-HBF-SCHED",
+          "WI-M0-03",
+          "WI-M1-02"
+        ]
+      },
+      {
+        "id": "REQ-GDS-001",
+        "title": "ASAP7 7nm HBF Base Die & NPU Reference GDSII Closure",
+        "category": "Physical",
+        "priority": "P0",
+        "status": "proposed",
+        "source_spec_id": "REF-PDK-ASAP7",
+        "source_clause": "Cell Libraries & asap7.lydrc",
+        "extraction_rationale": "Hardens 7nm HBF Base Logic Die and provides mature reference flow prior to 2nm GT2N.",
+        "spec_links": [
+          "REF-PDK-ASAP7"
+        ],
+        "target": "ORFS Synthesize->CTS->Route complete + KLayout asap7.lydrc report",
+        "unit": "GDS / DRC",
+        "measured_value": "-",
+        "observed_raw": null,
+        "rule": null,
+        "rule_detail": "Pending M1-M3 evidence",
+        "margin_pct": null,
+        "verdict": "PENDING",
+        "verification_methods": {
+          "A": "na",
+          "S": "na",
+          "I": "planned",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M2-ASAP7-GDS"
+        ],
+        "implementing": [
+          "WI-M2-01",
+          "WI-M2-02"
+        ]
+      },
+      {
+        "id": "REQ-GDS-002",
+        "title": "GT2N 2nm GAAFET + BSPDN NPU Tile GDSII Closure",
+        "category": "Physical",
+        "priority": "P0",
+        "status": "proposed",
+        "source_spec_id": "REF-PDK-GT2N",
+        "source_clause": "Device & Metal Stack (M0-M13, BM1-BM4)",
+        "extraction_rationale": "Demonstrates real 2nm GAA nanosheet + backside power delivery implementation for NPU Compute Tile.",
+        "spec_links": [
+          "REF-PDK-GT2N"
+        ],
+        "target": "OpenROAD/LambdaPDK GT2N M0-M13 + BM1-BM4 flow complete",
+        "unit": "GDS",
+        "measured_value": "-",
+        "observed_raw": null,
+        "rule": null,
+        "rule_detail": "Pending M1-M3 evidence",
+        "margin_pct": null,
+        "verdict": "PENDING",
+        "verification_methods": {
+          "A": "na",
+          "S": "na",
+          "I": "planned",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M2-GT2N-GDS"
+        ],
+        "implementing": [
+          "WI-M2-03"
+        ]
+      },
+      {
+        "id": "REQ-HBF-001",
+        "title": "SK hynix 16-Hi HBF Capacity, Planes & Bandwidth Grades",
+        "category": "Memory",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-OCP-HBF",
+        "source_clause": "Stack Capacity & Bandwidth Grades",
+        "extraction_rationale": "4x 512 GB stacks deliver 2,048 GB capacity and 1,024 concurrent planes supporting Grade-2 (6.4 TB/s) & Grade-3 (12.0 TB/s).",
+        "spec_links": [
+          "REF-OCP-HBF",
+          "REF-SKH-NAND"
+        ],
+        "target": "G2 >= 6.4 TB/s & G3 >= 12.0 TB/s aggregate sustained BW (4 stacks)",
+        "unit": "TB/s",
+        "measured_value": "G2 6.4 TB/s, G3 12.0 TB/s (4x 512 GB, 1024 planes)",
+        "observed_raw": 12.0,
+        "rule": {
+          "metric": "hbf_g3_bw_tbs",
+          "op": ">=",
+          "threshold": 12.0
+        },
+        "rule_detail": "12 >= 12",
+        "margin_pct": 0.0,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "planned",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-SIM-SUITE"
+        ],
+        "implementing": [
+          "WI-M0-02",
+          "WI-M1-02"
+        ]
+      },
+      {
+        "id": "REQ-LAT-001",
+        "title": "Zero Exposed KV Stall via MSA2 2-Layer Lookahead",
+        "category": "Performance",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-MFLASHKV",
+        "source_clause": "§3 Exact-LRU & Async I/O",
+        "extraction_rationale": "2-layer lookahead window hides 12 us SK hynix pSLC 4 KiB read latency behind prior MoE/Attention compute.",
+        "spec_links": [
+          "REF-MFLASHKV",
+          "REF-MINIMAX-M4"
+        ],
+        "target": "KV stall <= 0.05 ms at Batch=32, 1M ctx on HBF pSLC tR=12 us",
+        "unit": "ms",
+        "measured_value": "G2/G3: 0.00 ms / 0.00 ms (vs NVMe-Ref 1.91 ms)",
+        "observed_raw": 0.0,
+        "rule": {
+          "metric": "g2_b32_kv_stall_ms",
+          "op": "<=",
+          "threshold": 0.05
+        },
+        "rule_detail": "0 <= 0.05",
+        "margin_pct": 100.0,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "planned",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-SIM-SUITE"
+        ],
+        "implementing": [
+          "BLK-HBF-COAL",
+          "BLK-NPU-IDX",
+          "WI-M0-03",
+          "WI-M0-04",
+          "WI-M1-02"
+        ]
+      },
+      {
+        "id": "REQ-MEM-001",
+        "title": "Tiered Memory Capacity Fit (1M Context, Batch=16)",
+        "category": "Memory",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-OCP-HBF",
+        "source_clause": "Stack Capacity & MFlashKV §2",
+        "extraction_rationale": "HBM4 must fit non-routed weights+index+pinned KV; HBF must fit 1.5 TB FP4 MoE experts and cold 1M KV pool.",
+        "spec_links": [
+          "REF-MFLASHKV",
+          "REF-OCP-HBF"
+        ],
+        "target": "Batch=16 fits HBM4 (<=128 GB), Weight Zone (<=1548 GB), KV Zone (<=500 GB)",
+        "unit": "boolean / GB",
+        "measured_value": "Batch=16 PASS (HBM 68.5/128 GB, HBF Wt 1509.3/1548 GB, KV 283.5/500 GB); Batch=32 KV overflow",
+        "observed_raw": true,
+        "rule": {
+          "metric": "g2_b16_fits_all",
+          "op": "bool_true",
+          "threshold": true
+        },
+        "rule_detail": "g2_b16_fits_all=True",
+        "margin_pct": 100.0,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-SIM-UNIT"
+        ],
+        "implementing": [
+          "WI-M0-03",
+          "WI-M1-06"
+        ]
+      },
+      {
+        "id": "REQ-MOD-001",
+        "title": "MiniMax-M4 Parameter & 4 KiB KV Block Alignment",
+        "category": "Model",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-MINIMAX-M4",
+        "source_clause": "§1, §2.1 Eq.(1)-(2)",
+        "extraction_rationale": "Exact model scale and 4 KiB FP8 KV block alignment define NPU buffer sizes, HBF sub-page granularity, and UCIe flit beat count.",
+        "spec_links": [
+          "REF-MINIMAX-M4",
+          "REF-MSA2"
+        ],
+        "target": "Total 2.68-2.78T, Active 64-68B, KV block = 4096 B, 1M KV = 17.0 GiB",
+        "unit": "params / bytes",
+        "measured_value": "2.723T / 67.26B, 4096 B block, 17.00 GiB @ 1M",
+        "observed_raw": 4096,
+        "rule": {
+          "metric": "minimax_m4_kv_block_bytes",
+          "op": "==",
+          "threshold": 4096,
+          "also_check": "minimax_m4_total_params_t"
+        },
+        "rule_detail": "4096 == 4096; minimax_m4_total_params_t=2.723 in [2.68, 2.78]",
+        "margin_pct": 1.58,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-SIM-UNIT"
+        ],
+        "implementing": [
+          "WI-M0-01",
+          "WI-M0-02",
+          "WI-M1-03"
+        ]
+      },
+      {
+        "id": "REQ-MOD-002",
+        "title": "GLM-5.3 Secondary Benchmark Model Fidelity",
+        "category": "Model",
+        "priority": "P2",
+        "status": "verified_sim",
+        "source_spec_id": "REF-GLM-5-3",
+        "source_clause": "Config Backbone / MLA+DSA",
+        "extraction_rationale": "Secondary non-lookahead model (m=0) ensures hardware evaluation is not over-fitted to MiniMax-M4.",
+        "spec_links": [
+          "REF-GLM-5-3"
+        ],
+        "target": "Total 0.72-0.77T, Active 38-43B",
+        "unit": "params",
+        "measured_value": "0.745T / 40.50B",
+        "observed_raw": 0.745,
+        "rule": {
+          "metric": "glm_5_3_total_params_t",
+          "op": "range",
+          "low": 0.72,
+          "high": 0.77
+        },
+        "rule_detail": "0.745 in [0.72, 0.77]",
+        "margin_pct": 3.36,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-SIM-UNIT"
+        ],
+        "implementing": [
+          "WI-M0-02"
+        ]
+      },
+      {
+        "id": "REQ-MOD-003",
+        "title": "Native QAT FP4 1D Block-Scaled & FP8 E4M3 Numeric Support",
+        "category": "Model",
+        "priority": "P0",
+        "status": "proposed",
+        "source_spec_id": "REF-MINIMAX-M4",
+        "source_clause": "§2.4.2 QAT",
+        "extraction_rationale": "Routed MoE experts require 1D block-scaled FP4; attention/shared experts require FP8 E4M3 with FP32 accumulation.",
+        "spec_links": [
+          "REF-MINIMAX-M4"
+        ],
+        "target": "FP4 E2M1 + 16-elem shared scale & FP8 E4M3 MAC match Python golden",
+        "unit": "bit-exact / ULP",
+        "measured_value": "-",
+        "observed_raw": null,
+        "rule": null,
+        "rule_detail": "Pending M1-M3 evidence",
+        "margin_pct": null,
+        "verdict": "PENDING",
+        "verification_methods": {
+          "A": "na",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "gates": [
+          "GATE-M1-COSIM"
+        ],
+        "implementing": [
+          "BLK-NPU-SA",
+          "WI-M1-03",
+          "WI-M1-04"
+        ]
+      },
+      {
+        "id": "REQ-PHY-001",
+        "title": "Track ASAP7 FILLERxp5 0.5 nm GATE.S.1 DRC Quirk",
+        "category": "Physical",
+        "priority": "P2",
+        "status": "proposed",
+        "source_spec_id": "REF-PDK-ASAP7",
+        "source_clause": "DRC Deck (ORFS #4742)",
+        "extraction_rationale": "Prevents false-positive or unexplained GATE.S.1 markers caused by 0.5 nm shorter gate in FILLERxp5.",
+        "spec_links": [
+          "REF-PDK-ASAP7"
+        ],
+        "target": "Avoid one-site filler gaps or document waived markers in M2 DRC report",
+        "unit": "DRC count",
+        "measured_value": "-",
+        "observed_raw": null,
+        "rule": null,
+        "rule_detail": "Pending M1-M3 evidence",
+        "margin_pct": null,
+        "verdict": "PENDING",
+        "verification_methods": {
+          "A": "na",
+          "S": "na",
+          "I": "planned",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M2-ASAP7-GDS"
+        ],
+        "implementing": [
+          "WI-M2-01"
+        ]
+      },
+      {
+        "id": "REQ-PKG-001",
+        "title": "2.5D Interposer SiP Assembly & Final Back-Annotated Signoff",
+        "category": "Package",
+        "priority": "P0",
+        "status": "proposed",
+        "source_spec_id": "REF-PDK-INTERPOSER",
+        "source_clause": "Stackup & UCIe-A Micro-Bumps",
+        "extraction_rationale": "Integrates 2nm NPU + 4x 7nm HBF + 2x HBM4 into unified SiP GDSII and closes M3 PPA back-annotation.",
+        "spec_links": [
+          "REF-PDK-INTERPOSER",
+          "REF-UCIE-4"
+        ],
+        "target": "Unified NPU + 4x HBF + 2x HBM4 GDSII + updated M3 PPA report",
+        "unit": "GDS / Report",
+        "measured_value": "-",
+        "observed_raw": null,
+        "rule": null,
+        "rule_detail": "Pending M1-M3 evidence",
+        "margin_pct": null,
+        "verdict": "PENDING",
+        "verification_methods": {
+          "A": "na",
+          "S": "na",
+          "I": "planned",
+          "T": "planned"
+        },
+        "gates": [
+          "GATE-M2-INTERPOSER"
+        ],
+        "implementing": [
+          "WI-M2-04",
+          "WI-M3-02"
+        ]
+      },
+      {
+        "id": "REQ-PPA-001",
+        "title": "Reticle & Base-Die Footprint Envelope",
+        "category": "Physical",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-PDK-GT2N",
+        "source_clause": "2nm GAA Die & ASAP7 Footprint",
+        "extraction_rationale": "NPU chiplet must stay below 858 mm2 EUV reticle limit; HBF base die must fit under 11x14 mm NAND stack.",
+        "spec_links": [
+          "REF-PDK-ASAP7",
+          "REF-PDK-GT2N"
+        ],
+        "target": "NPU <= 858 mm2 (2nm GT2N); HBF Base Die <= 154 mm2; Pkg <= 750 W",
+        "unit": "mm2 / W",
+        "measured_value": "NPU 390.6-400.8 mm2; HBF Base 32.9-38.4 mm2/ea; Pkg 211.5-270.8 W",
+        "observed_raw": 400.8,
+        "rule": {
+          "metric": "npu_g3_mm2",
+          "op": "<=",
+          "threshold": 858.0
+        },
+        "rule_detail": "400.8 <= 858",
+        "margin_pct": 53.29,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "planned",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-SIM-SUITE"
+        ],
+        "implementing": [
+          "WI-M0-03",
+          "WI-M3-01"
+        ]
+      },
+      {
+        "id": "REQ-ROOF-001",
+        "title": "MSA2 Sparse Attention Core Compute-Bound on HBM4 (B=1)",
+        "category": "Roofline",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-MSA2",
+        "source_clause": "§3.1 Eq.(11)-(12)",
+        "extraction_rationale": "Shared-KV MQA (G=128) must push Sparse Attention OI above HBM4 FP8 ridge (382.35 FLOP/B) even at batch=1.",
+        "spec_links": [
+          "REF-MSA2"
+        ],
+        "target": "OI >= 382.4 FLOP/B (>= 3.5x GLM-5.3 MLA_DSA_Core OI)",
+        "unit": "FLOP/B",
+        "measured_value": "403.83 FLOP/B vs GLM 110.70 (3.65x), HBM4 ridge 382.35",
+        "observed_raw": 403.83,
+        "rule": {
+          "metric": "m4_msa2_core_oi",
+          "op": ">=",
+          "threshold": 382.35
+        },
+        "rule_detail": "403.83 >= 382.35",
+        "margin_pct": 5.62,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-ROOFLINE"
+        ],
+        "implementing": [
+          "WI-M0-03"
+        ]
+      },
+      {
+        "id": "REQ-ROOF-002",
+        "title": "MoE FP4 Prefill 32K Compute-Bound & Decode >100x NVMe",
+        "category": "Roofline",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-MSA2",
+        "source_clause": "§2.4.2 & OCP HBF BW Scaling",
+        "extraction_rationale": "Confirms FP4 MoE streaming transitions from HBF memory-bound decode to compute-bound prefill and beats NVMe by >100x.",
+        "spec_links": [
+          "REF-MSA2",
+          "REF-OCP-HBF"
+        ],
+        "target": "Prefill 32K OI >= 216.7 FLOP/B (G3 FP4 ridge)",
+        "unit": "FLOP/B",
+        "measured_value": "Prefill 32K OI=1349.27 FLOP/B (2600 TFLOPS); Decode B=32 G3 82.2 vs NVMe 0.31 TFLOPS (261.3x)",
+        "observed_raw": 1349.27,
+        "rule": {
+          "metric": "m4_moe_prefill_oi",
+          "op": ">=",
+          "threshold": 216.67
+        },
+        "rule_detail": "1349.27 >= 216.67",
+        "margin_pct": 522.73,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-ROOFLINE"
+        ],
+        "implementing": [
+          "WI-M0-03"
+        ]
+      },
+      {
+        "id": "REQ-ROOF-003",
+        "title": "SFU Softmax Arithmetic Ratio (F_MMA / N_exp >= 896)",
+        "category": "Roofline",
+        "priority": "P1",
+        "status": "verified_sim",
+        "source_spec_id": "REF-MSA2",
+        "source_clause": "§3.1 Eq.(13)",
+        "extraction_rationale": "Enlarged head dims (d_k=256, d_v=192) amortize non-matrix exponential SFU cost under low-precision MMA.",
+        "spec_links": [
+          "REF-MSA2"
+        ],
+        "target": ">= 896 FLOP/exp",
+        "unit": "FLOP/exp",
+        "measured_value": "896 FLOP/exp (vs GLM-5.3 1024 FLOP/exp)",
+        "observed_raw": 896.0,
+        "rule": {
+          "metric": "m4_sfu_flops_per_exp",
+          "op": ">=",
+          "threshold": 896.0
+        },
+        "rule_detail": "896 >= 896",
+        "margin_pct": 0.0,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-ROOFLINE"
+        ],
+        "implementing": [
+          "BLK-NPU-VPU",
+          "WI-M0-03"
+        ]
+      },
+      {
+        "id": "REQ-RTL-001",
+        "title": "Bit-Exact Chiplet Co-Sim (KV Prefetch + FP4 Expert Burst)",
+        "category": "RTL",
+        "priority": "P0",
+        "status": "proposed",
+        "source_spec_id": "REF-MFLASHKV",
+        "source_clause": "§3 GPU-Driven Async Transport",
+        "extraction_rationale": "Confirms zero-CPU autonomous prefetch and multi-plane NAND read semantics before physical tapeout.",
+        "spec_links": [
+          "REF-MFLASHKV",
+          "REF-OCP-HBF"
+        ],
+        "target": "100% golden match across npu_tile <-> ucie_adapter <-> hbf_base_die <-> NAND model",
+        "unit": "pass rate",
+        "measured_value": "-",
+        "observed_raw": null,
+        "rule": null,
+        "rule_detail": "Pending M1-M3 evidence",
+        "margin_pct": null,
+        "verdict": "PENDING",
+        "verification_methods": {
+          "A": "na",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "gates": [
+          "GATE-M1-COSIM"
+        ],
+        "implementing": [
+          "WI-M1-04"
+        ]
+      },
+      {
+        "id": "REQ-UCI-001",
+        "title": "UCIe 4.0 UCIe.mem 256B Flit & Retry Protocol Compliance",
+        "category": "Interconnect",
+        "priority": "P0",
+        "status": "proposed",
+        "source_spec_id": "REF-UCIE-4",
+        "source_clause": "Physical Layer & UCIe.mem",
+        "extraction_rationale": "16 beats x 256B = 4 KiB exact KV block; VC priority prevents head-of-line blocking during MoE bursts.",
+        "spec_links": [
+          "REF-UCIE-4"
+        ],
+        "target": "256B Flit pack/unpack, CRC-32C, VC0>VC1>VC2>VC3 arbitration, lossless retry",
+        "unit": "boolean",
+        "measured_value": "-",
+        "observed_raw": null,
+        "rule": null,
+        "rule_detail": "Pending M1-M3 evidence",
+        "margin_pct": null,
+        "verdict": "PENDING",
+        "verification_methods": {
+          "A": "pass",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "gates": [
+          "GATE-M1-RTL-LINT"
+        ],
+        "implementing": [
+          "BLK-UCIE-ADAPT",
+          "BLK-UCIE-EP",
+          "WI-M1-01"
+        ]
+      },
+      {
+        "id": "REQ-UCI-002",
+        "title": "UCIe-A 64 GT/s Shoreline Fits 26 mm NPU Die Edge",
+        "category": "Interconnect",
+        "priority": "P1",
+        "status": "verified_sim",
+        "source_spec_id": "REF-UCIE-4",
+        "source_clause": "UCIe.mem Density (2.5 TB/s/mm)",
+        "extraction_rationale": "Ensures 16x (G2) to 32x (G3) x64 modules fit physically on West/East edges of 22x26 mm NPU die.",
+        "spec_links": [
+          "REF-UCIE-4"
+        ],
+        "target": "Shoreline per side <= 26.0 mm (G3: 16x x64 @ 1.1 mm = 17.6 mm)",
+        "unit": "mm",
+        "measured_value": "G3: 17.6 mm/side (16x x64 @ 1.1 mm); G2: 8.8 mm/side",
+        "observed_raw": 17.6,
+        "rule": {
+          "metric": "ucie_g3_edge_mm",
+          "op": "<=",
+          "threshold": 26.0
+        },
+        "rule_detail": "17.6 <= 26",
+        "margin_pct": 32.31,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "planned",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-SIM-SUITE"
+        ],
+        "implementing": [
+          "WI-M0-01"
+        ]
+      }
+    ]
+  },
+  "roofline": {
+    "context_len": 1048576,
+    "l0_sram_bw_tbs": 64.0,
+    "analyses": [
+      {
+        "model_name": "MiniMax-M4",
+        "hw_name": "SiP-v1-G2",
+        "peak_fp4_tflops": 4000.0,
+        "peak_fp8_tflops": 2000.0,
+        "eff_fp4_tflops": 2600.0,
+        "eff_fp8_tflops": 1300.0,
+        "ceilings": [
+          {
+            "tier": "L0_SRAM",
+            "bw_tbs": 64.0,
+            "ridge_fp4_flop_per_byte": 40.625,
+            "ridge_fp8_flop_per_byte": 20.3125
+          },
+          {
+            "tier": "L1_HBM4",
+            "bw_tbs": 3.4,
+            "ridge_fp4_flop_per_byte": 764.7058823529412,
+            "ridge_fp8_flop_per_byte": 382.3529411764706
+          },
+          {
+            "tier": "L2_HBF",
+            "bw_tbs": 6.4,
+            "ridge_fp4_flop_per_byte": 406.25,
+            "ridge_fp8_flop_per_byte": 203.125
+          }
+        ],
+        "points": [
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 3427794944.0,
+            "bytes_moved": 428531712.0,
+            "oi_flop_per_byte": 7.998929479459387,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 27.196360230161915,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 2.092027710012455,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 939524096.0,
+            "bytes_moved": 2326528.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 4294967296.0,
+            "bytes_moved": 18878976.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 764.7058823529412,
+            "attainable_tflops": 773.5000461041955,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 29.75000177323829,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 616562688.0,
+            "bytes_moved": 77127680.0,
+            "oi_flop_per_byte": 7.994052044609665,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 27.17977695167286,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 2.090752073205605,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_HBF",
+            "flops": 3699376128.0,
+            "bytes_moved": 1022335105.3945312,
+            "oi_flop_per_byte": 3.6185553136927315,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 6.4,
+            "ridge_point": 406.25,
+            "attainable_tflops": 23.158754007633483,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 0.8907213079859031,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 27422359552.0,
+            "bytes_moved": 428933120.0,
+            "oi_flop_per_byte": 63.931550802139036,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 217.3672727272727,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 16.720559440559438,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 7516192768.0,
+            "bytes_moved": 18612224.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 34359738368.0,
+            "bytes_moved": 151031808.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 764.7058823529412,
+            "attainable_tflops": 773.5000461041955,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 29.75000177323829,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 4932501504.0,
+            "bytes_moved": 77529088.0,
+            "oi_flop_per_byte": 63.62130177514793,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 216.31242603550294,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 16.63941738734638,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_HBF",
+            "flops": 29595009024.0,
+            "bytes_moved": 6975012160.898136,
+            "oi_flop_per_byte": 4.243004648781746,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 6.4,
+            "ridge_point": 406.25,
+            "attainable_tflops": 27.155229752203173,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 1.0444319135462758,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 109689438208.0,
+            "bytes_moved": 430309376.0,
+            "oi_flop_per_byte": 254.90831556503198,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 866.6882729211087,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 66.66832868623914,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 30064771072.0,
+            "bytes_moved": 74448896.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 137438953472.0,
+            "bytes_moved": 604127232.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 764.7058823529412,
+            "attainable_tflops": 773.5000461041955,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 29.75000177323829,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 19730006016.0,
+            "bytes_moved": 78905344.0,
+            "oi_flop_per_byte": 250.04651162790697,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 850.1581395348836,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 65.39677996422182,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_HBF",
+            "flops": 118380036096.0,
+            "bytes_moved": 17288313164.894337,
+            "oi_flop_per_byte": 6.847402344398909,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 6.4,
+            "ridge_point": 406.25,
+            "attainable_tflops": 43.82337500415302,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 1.6855144232366546,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 219378876416.0,
+            "bytes_moved": 432144384.0,
+            "oi_flop_per_byte": 507.65180467091295,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 60129542144.0,
+            "bytes_moved": 148897792.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 274877906944.0,
+            "bytes_moved": 1208254464.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 764.7058823529412,
+            "attainable_tflops": 773.5000461041955,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 29.75000177323829,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 39460012032.0,
+            "bytes_moved": 80740352.0,
+            "oi_flop_per_byte": 488.72727272727275,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_HBF",
+            "flops": 236760072192.0,
+            "bytes_moved": 21112640642.49738,
+            "oi_flop_per_byte": 11.214138307049499,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 6.4,
+            "ridge_point": 406.25,
+            "attainable_tflops": 71.7704851651168,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 2.760403275581415,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 438757752832.0,
+            "bytes_moved": 435814400.0,
+            "oi_flop_per_byte": 1006.7536842105263,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 120259084288.0,
+            "bytes_moved": 297795584.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 549755813888.0,
+            "bytes_moved": 2416508928.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 764.7058823529412,
+            "attainable_tflops": 773.5000461041955,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 29.75000177323829,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 78920024064.0,
+            "bytes_moved": 84410368.0,
+            "oi_flop_per_byte": 934.9565217391304,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_HBF",
+            "flops": 473520144384.0,
+            "bytes_moved": 22147281889.694504,
+            "oi_flop_per_byte": 21.380508305370725,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 6.4,
+            "ridge_point": 406.25,
+            "attainable_tflops": 136.83525315437265,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 5.262894352091256,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 28080496181248.0,
+            "bytes_moved": 898236416.0,
+            "oi_flop_per_byte": 31261.810010214504,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 7696581394432.0,
+            "bytes_moved": 19058917376.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 35184372088832.0,
+            "bytes_moved": 56623104.0,
+            "oi_flop_per_byte": 621378.3703703703,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 764.7058823529412,
+            "attainable_tflops": 2600.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 5050881540096.0,
+            "bytes_moved": 546832384.0,
+            "oi_flop_per_byte": 9236.617449664429,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_HBF",
+            "flops": 30305289240576.0,
+            "bytes_moved": 22460497920.0,
+            "oi_flop_per_byte": 1349.270588235294,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 6.4,
+            "ridge_point": 406.25,
+            "attainable_tflops": 2600.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          }
+        ]
+      },
+      {
+        "model_name": "MiniMax-M4",
+        "hw_name": "SiP-v1-G3",
+        "peak_fp4_tflops": 4000.0,
+        "peak_fp8_tflops": 2000.0,
+        "eff_fp4_tflops": 2600.0,
+        "eff_fp8_tflops": 1300.0,
+        "ceilings": [
+          {
+            "tier": "L0_SRAM",
+            "bw_tbs": 64.0,
+            "ridge_fp4_flop_per_byte": 40.625,
+            "ridge_fp8_flop_per_byte": 20.3125
+          },
+          {
+            "tier": "L1_HBM4",
+            "bw_tbs": 3.4,
+            "ridge_fp4_flop_per_byte": 764.7058823529412,
+            "ridge_fp8_flop_per_byte": 382.3529411764706
+          },
+          {
+            "tier": "L2_HBF",
+            "bw_tbs": 12.0,
+            "ridge_fp4_flop_per_byte": 216.66666666666666,
+            "ridge_fp8_flop_per_byte": 108.33333333333333
+          }
+        ],
+        "points": [
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 3427794944.0,
+            "bytes_moved": 428531712.0,
+            "oi_flop_per_byte": 7.998929479459387,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 27.196360230161915,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 2.092027710012455,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 939524096.0,
+            "bytes_moved": 2326528.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 4294967296.0,
+            "bytes_moved": 18878976.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 764.7058823529412,
+            "attainable_tflops": 773.5000461041955,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 29.75000177323829,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 616562688.0,
+            "bytes_moved": 77127680.0,
+            "oi_flop_per_byte": 7.994052044609665,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 27.17977695167286,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 2.090752073205605,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_HBF",
+            "flops": 3699376128.0,
+            "bytes_moved": 1022335105.3945312,
+            "oi_flop_per_byte": 3.6185553136927315,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 12.0,
+            "ridge_point": 216.66666666666666,
+            "attainable_tflops": 43.42266376431278,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 1.6701024524735684,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 27422359552.0,
+            "bytes_moved": 428933120.0,
+            "oi_flop_per_byte": 63.931550802139036,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 217.3672727272727,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 16.720559440559438,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 7516192768.0,
+            "bytes_moved": 18612224.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 34359738368.0,
+            "bytes_moved": 151031808.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 764.7058823529412,
+            "attainable_tflops": 773.5000461041955,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 29.75000177323829,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 4932501504.0,
+            "bytes_moved": 77529088.0,
+            "oi_flop_per_byte": 63.62130177514793,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 216.31242603550294,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 16.63941738734638,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_HBF",
+            "flops": 29595009024.0,
+            "bytes_moved": 6975012160.898136,
+            "oi_flop_per_byte": 4.243004648781746,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 12.0,
+            "ridge_point": 216.66666666666666,
+            "attainable_tflops": 50.91605578538095,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 1.9583098378992672,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 109689438208.0,
+            "bytes_moved": 430309376.0,
+            "oi_flop_per_byte": 254.90831556503198,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 866.6882729211087,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 66.66832868623914,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 30064771072.0,
+            "bytes_moved": 74448896.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 137438953472.0,
+            "bytes_moved": 604127232.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 764.7058823529412,
+            "attainable_tflops": 773.5000461041955,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 29.75000177323829,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 19730006016.0,
+            "bytes_moved": 78905344.0,
+            "oi_flop_per_byte": 250.04651162790697,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 850.1581395348836,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 65.39677996422182,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_HBF",
+            "flops": 118380036096.0,
+            "bytes_moved": 17288313164.894337,
+            "oi_flop_per_byte": 6.847402344398909,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 12.0,
+            "ridge_point": 216.66666666666666,
+            "attainable_tflops": 82.16882813278691,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 3.160339543568728,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 219378876416.0,
+            "bytes_moved": 432144384.0,
+            "oi_flop_per_byte": 507.65180467091295,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 60129542144.0,
+            "bytes_moved": 148897792.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 274877906944.0,
+            "bytes_moved": 1208254464.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 764.7058823529412,
+            "attainable_tflops": 773.5000461041955,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 29.75000177323829,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 39460012032.0,
+            "bytes_moved": 80740352.0,
+            "oi_flop_per_byte": 488.72727272727275,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_HBF",
+            "flops": 236760072192.0,
+            "bytes_moved": 21112640642.49738,
+            "oi_flop_per_byte": 11.214138307049499,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 12.0,
+            "ridge_point": 216.66666666666666,
+            "attainable_tflops": 134.569659684594,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 5.175756141715153,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 438757752832.0,
+            "bytes_moved": 435814400.0,
+            "oi_flop_per_byte": 1006.7536842105263,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 120259084288.0,
+            "bytes_moved": 297795584.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 549755813888.0,
+            "bytes_moved": 2416508928.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 764.7058823529412,
+            "attainable_tflops": 773.5000461041955,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 29.75000177323829,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 78920024064.0,
+            "bytes_moved": 84410368.0,
+            "oi_flop_per_byte": 934.9565217391304,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_HBF",
+            "flops": 473520144384.0,
+            "bytes_moved": 22147281889.694504,
+            "oi_flop_per_byte": 21.380508305370725,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 12.0,
+            "ridge_point": 216.66666666666666,
+            "attainable_tflops": 256.5660996644487,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 9.867926910171104,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 28080496181248.0,
+            "bytes_moved": 898236416.0,
+            "oi_flop_per_byte": 31261.810010214504,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 7696581394432.0,
+            "bytes_moved": 19058917376.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 35184372088832.0,
+            "bytes_moved": 56623104.0,
+            "oi_flop_per_byte": 621378.3703703703,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 764.7058823529412,
+            "attainable_tflops": 2600.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 5050881540096.0,
+            "bytes_moved": 546832384.0,
+            "oi_flop_per_byte": 9236.617449664429,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_HBF",
+            "flops": 30305289240576.0,
+            "bytes_moved": 22460497920.0,
+            "oi_flop_per_byte": 1349.270588235294,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 12.0,
+            "ridge_point": 216.66666666666666,
+            "attainable_tflops": 2600.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          }
+        ]
+      },
+      {
+        "model_name": "MiniMax-M4",
+        "hw_name": "NVMe-Ref",
+        "peak_fp4_tflops": 4000.0,
+        "peak_fp8_tflops": 2000.0,
+        "eff_fp4_tflops": 2600.0,
+        "eff_fp8_tflops": 1300.0,
+        "ceilings": [
+          {
+            "tier": "L0_SRAM",
+            "bw_tbs": 64.0,
+            "ridge_fp4_flop_per_byte": 40.625,
+            "ridge_fp8_flop_per_byte": 20.3125
+          },
+          {
+            "tier": "L1_HBM4",
+            "bw_tbs": 6.8,
+            "ridge_fp4_flop_per_byte": 382.3529411764706,
+            "ridge_fp8_flop_per_byte": 191.1764705882353
+          },
+          {
+            "tier": "L2_NVMe",
+            "bw_tbs": 0.045919999999999996,
+            "ridge_fp4_flop_per_byte": 56620.20905923346,
+            "ridge_fp8_flop_per_byte": 28310.10452961673
+          }
+        ],
+        "points": [
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 3427794944.0,
+            "bytes_moved": 428531712.0,
+            "oi_flop_per_byte": 7.998929479459387,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 54.39272046032383,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 4.18405542002491,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 939524096.0,
+            "bytes_moved": 2326528.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 4294967296.0,
+            "bytes_moved": 18878976.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1547.000092208391,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 59.50000354647658,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 616562688.0,
+            "bytes_moved": 77127680.0,
+            "oi_flop_per_byte": 7.994052044609665,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 54.35955390334572,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 4.18150414641121,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 4.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_NVMe",
+            "flops": 3699376128.0,
+            "bytes_moved": 1022335105.3945312,
+            "oi_flop_per_byte": 3.6185553136927315,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 0.045919999999999996,
+            "ridge_point": 56620.20905923346,
+            "attainable_tflops": 0.16616406000477021,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 0.006390925384798855,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 27422359552.0,
+            "bytes_moved": 428933120.0,
+            "oi_flop_per_byte": 63.931550802139036,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 434.7345454545454,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 33.441118881118875,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 7516192768.0,
+            "bytes_moved": 18612224.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 34359738368.0,
+            "bytes_moved": 151031808.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1547.000092208391,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 59.50000354647658,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 4932501504.0,
+            "bytes_moved": 77529088.0,
+            "oi_flop_per_byte": 63.62130177514793,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 432.6248520710059,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 33.27883477469276,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 32.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_NVMe",
+            "flops": 29595009024.0,
+            "bytes_moved": 6975012160.898136,
+            "oi_flop_per_byte": 4.243004648781746,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 0.045919999999999996,
+            "ridge_point": 56620.20905923346,
+            "attainable_tflops": 0.19483877347205775,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 0.007493798979694528,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 109689438208.0,
+            "bytes_moved": 430309376.0,
+            "oi_flop_per_byte": 254.90831556503198,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 30064771072.0,
+            "bytes_moved": 74448896.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 137438953472.0,
+            "bytes_moved": 604127232.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1547.000092208391,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 59.50000354647658,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 19730006016.0,
+            "bytes_moved": 78905344.0,
+            "oi_flop_per_byte": 250.04651162790697,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 128.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_NVMe",
+            "flops": 118380036096.0,
+            "bytes_moved": 17288313164.894337,
+            "oi_flop_per_byte": 6.847402344398909,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 0.045919999999999996,
+            "ridge_point": 56620.20905923346,
+            "attainable_tflops": 0.31443271565479786,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 0.012093565986722994,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 219378876416.0,
+            "bytes_moved": 432144384.0,
+            "oi_flop_per_byte": 507.65180467091295,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 60129542144.0,
+            "bytes_moved": 148897792.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 274877906944.0,
+            "bytes_moved": 1208254464.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1547.000092208391,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 59.50000354647658,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 39460012032.0,
+            "bytes_moved": 80740352.0,
+            "oi_flop_per_byte": 488.72727272727275,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 256.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_NVMe",
+            "flops": 236760072192.0,
+            "bytes_moved": 21112640642.49738,
+            "oi_flop_per_byte": 11.214138307049499,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 0.045919999999999996,
+            "ridge_point": 56620.20905923346,
+            "attainable_tflops": 0.5149532310597129,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 0.01980589350229665,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 438757752832.0,
+            "bytes_moved": 435814400.0,
+            "oi_flop_per_byte": 1006.7536842105263,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 120259084288.0,
+            "bytes_moved": 297795584.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 549755813888.0,
+            "bytes_moved": 2416508928.0,
+            "oi_flop_per_byte": 227.50001356005748,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1547.000092208391,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 59.50000354647658,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 78920024064.0,
+            "bytes_moved": 84410368.0,
+            "oi_flop_per_byte": 934.9565217391304,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 512.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_NVMe",
+            "flops": 473520144384.0,
+            "bytes_moved": 22147281889.694504,
+            "oi_flop_per_byte": 21.380508305370725,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 0.045919999999999996,
+            "ridge_point": 56620.20905923346,
+            "attainable_tflops": 0.9817929413826236,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 0.03776126697625475,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MSA2_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 28080496181248.0,
+            "bytes_moved": 898236416.0,
+            "oi_flop_per_byte": 31261.810010214504,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MSA2_Sparse_Attn_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 7696581394432.0,
+            "bytes_moved": 19058917376.0,
+            "oi_flop_per_byte": 403.83098591549293,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": 896.0
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MSA2_Compressed_Indexer",
+            "precision": "FP4",
+            "memory_tier": "L1_HBM4",
+            "flops": 35184372088832.0,
+            "bytes_moved": 56623104.0,
+            "oi_flop_per_byte": 621378.3703703703,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 2600.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MoE_Shared_Expert",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 5050881540096.0,
+            "bytes_moved": 546832384.0,
+            "oi_flop_per_byte": 9236.617449664429,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.8,
+            "ridge_point": 191.1764705882353,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "MiniMax-M4",
+            "hw_name": "NVMe-Ref",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MoE_Routed_Experts_FP4",
+            "precision": "FP4",
+            "memory_tier": "L2_NVMe",
+            "flops": 30305289240576.0,
+            "bytes_moved": 22460497920.0,
+            "oi_flop_per_byte": 1349.270588235294,
+            "compute_roof_tflops": 2600.0,
+            "bw_roof_tbs": 0.045919999999999996,
+            "ridge_point": 56620.20905923346,
+            "attainable_tflops": 61.9585054117647,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 2.383019438914027,
+            "sfu_flops_per_exp": null
+          }
+        ]
+      },
+      {
+        "model_name": "GLM-5.3",
+        "hw_name": "SiP-v1-G2",
+        "peak_fp4_tflops": 4000.0,
+        "peak_fp8_tflops": 2000.0,
+        "eff_fp4_tflops": 2600.0,
+        "eff_fp8_tflops": 1300.0,
+        "ceilings": [
+          {
+            "tier": "L0_SRAM",
+            "bw_tbs": 64.0,
+            "ridge_fp4_flop_per_byte": 40.625,
+            "ridge_fp8_flop_per_byte": 20.3125
+          },
+          {
+            "tier": "L1_HBM4",
+            "bw_tbs": 3.4,
+            "ridge_fp4_flop_per_byte": 764.7058823529412,
+            "ridge_fp8_flop_per_byte": 382.3529411764706
+          },
+          {
+            "tier": "L2_HBF",
+            "bw_tbs": 6.4,
+            "ridge_fp4_flop_per_byte": 406.25,
+            "ridge_fp8_flop_per_byte": 203.125
+          }
+        ],
+        "points": [
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 5.0,
+            "kernel": "MLA_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 1716740726.153846,
+            "bytes_moved": 171735512.6153846,
+            "oi_flop_per_byte": 9.996422405647829,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 33.98783617920262,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 2.6144489368617396,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 5.0,
+            "kernel": "MLA_DSA_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 671088640.0,
+            "bytes_moved": 6062080.0,
+            "oi_flop_per_byte": 110.70270270270271,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 376.3891891891892,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 28.953014553014555,
+            "sfu_flops_per_exp": 1024.0
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 5.0,
+            "kernel": "MoE_Routed_Experts_FP8",
+            "precision": "FP8",
+            "memory_tier": "L2_HBF",
+            "flops": 3019898880.0,
+            "bytes_moved": 1418542368.0,
+            "oi_flop_per_byte": 2.128874644934116,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.4,
+            "ridge_point": 203.125,
+            "attainable_tflops": 13.624797727578343,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 1.0480613636598726,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 40.0,
+            "kernel": "MLA_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 13733925809.230768,
+            "bytes_moved": 172165592.6153846,
+            "oi_flop_per_byte": 79.77160593238949,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 271.22346017012427,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 20.863343090009558,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 40.0,
+            "kernel": "MLA_DSA_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 5368709120.0,
+            "bytes_moved": 48496640.0,
+            "oi_flop_per_byte": 110.70270270270271,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 376.3891891891892,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 28.953014553014555,
+            "sfu_flops_per_exp": 1024.0
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 40.0,
+            "kernel": "MoE_Routed_Experts_FP8",
+            "precision": "FP8",
+            "memory_tier": "L2_HBF",
+            "flops": 24159191040.0,
+            "bytes_moved": 6950160708.086533,
+            "oi_flop_per_byte": 3.476062217078047,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.4,
+            "ridge_point": 203.125,
+            "attainable_tflops": 22.2467981892995,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 1.7112921684076539,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 160.0,
+            "kernel": "MLA_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 54935703236.92307,
+            "bytes_moved": 173640152.6153846,
+            "oi_flop_per_byte": 316.3767274416444,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1075.680873301591,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 82.74468256166084,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 160.0,
+            "kernel": "MLA_DSA_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 21474836480.0,
+            "bytes_moved": 193986560.0,
+            "oi_flop_per_byte": 110.70270270270271,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 376.3891891891892,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 28.953014553014555,
+            "sfu_flops_per_exp": 1024.0
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 160.0,
+            "kernel": "MoE_Routed_Experts_FP8",
+            "precision": "FP8",
+            "memory_tier": "L2_HBF",
+            "flops": 96636764160.0,
+            "bytes_moved": 9605522788.125216,
+            "oi_flop_per_byte": 10.06054186654648,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.4,
+            "ridge_point": 203.125,
+            "attainable_tflops": 64.38746794589747,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 4.95288214968442,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 320.0,
+            "kernel": "MLA_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 109871406473.84615,
+            "bytes_moved": 175606232.6153846,
+            "oi_flop_per_byte": 625.6691737957168,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 320.0,
+            "kernel": "MLA_DSA_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 42949672960.0,
+            "bytes_moved": 387973120.0,
+            "oi_flop_per_byte": 110.70270270270271,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 376.3891891891892,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 28.953014553014555,
+            "sfu_flops_per_exp": 1024.0
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 320.0,
+            "kernel": "MoE_Routed_Experts_FP8",
+            "precision": "FP8",
+            "memory_tier": "L2_HBF",
+            "flops": 193273528320.0,
+            "bytes_moved": 9667234558.998669,
+            "oi_flop_per_byte": 19.99263875728482,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.4,
+            "ridge_point": 203.125,
+            "attainable_tflops": 127.95288804662285,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 9.842529849740218,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 640.0,
+            "kernel": "MLA_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 219742812947.6923,
+            "bytes_moved": 179538392.6153846,
+            "oi_flop_per_byte": 1223.9321615095187,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 640.0,
+            "kernel": "MLA_DSA_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 85899345920.0,
+            "bytes_moved": 775946240.0,
+            "oi_flop_per_byte": 110.70270270270271,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 376.3891891891892,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 28.953014553014555,
+            "sfu_flops_per_exp": 1024.0
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 640.0,
+            "kernel": "MoE_Routed_Experts_FP8",
+            "precision": "FP8",
+            "memory_tier": "L2_HBF",
+            "flops": 386547056640.0,
+            "bytes_moved": 9671540721.524275,
+            "oi_flop_per_byte": 39.96747444589972,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.4,
+            "ridge_point": 203.125,
+            "attainable_tflops": 255.7918364537582,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 19.676295111827553,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MLA_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 11250832022921.846,
+            "bytes_moved": 574327256.6153846,
+            "oi_flop_per_byte": 19589.583975563084,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MLA_DSA_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 4398046511104.0,
+            "bytes_moved": 39728447488.0,
+            "oi_flop_per_byte": 110.70270270270271,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 376.3891891891892,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 28.953014553014555,
+            "sfu_flops_per_exp": 1024.0
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G2",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MoE_Routed_Experts_FP8",
+            "precision": "FP8",
+            "memory_tier": "L2_HBF",
+            "flops": 19791209299968.0,
+            "bytes_moved": 10066329600.0,
+            "oi_flop_per_byte": 1966.08,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 6.4,
+            "ridge_point": 203.125,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          }
+        ]
+      },
+      {
+        "model_name": "GLM-5.3",
+        "hw_name": "SiP-v1-G3",
+        "peak_fp4_tflops": 4000.0,
+        "peak_fp8_tflops": 2000.0,
+        "eff_fp4_tflops": 2600.0,
+        "eff_fp8_tflops": 1300.0,
+        "ceilings": [
+          {
+            "tier": "L0_SRAM",
+            "bw_tbs": 64.0,
+            "ridge_fp4_flop_per_byte": 40.625,
+            "ridge_fp8_flop_per_byte": 20.3125
+          },
+          {
+            "tier": "L1_HBM4",
+            "bw_tbs": 3.4,
+            "ridge_fp4_flop_per_byte": 764.7058823529412,
+            "ridge_fp8_flop_per_byte": 382.3529411764706
+          },
+          {
+            "tier": "L2_HBF",
+            "bw_tbs": 12.0,
+            "ridge_fp4_flop_per_byte": 216.66666666666666,
+            "ridge_fp8_flop_per_byte": 108.33333333333333
+          }
+        ],
+        "points": [
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 5.0,
+            "kernel": "MLA_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 1716740726.153846,
+            "bytes_moved": 171735512.6153846,
+            "oi_flop_per_byte": 9.996422405647829,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 33.98783617920262,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 2.6144489368617396,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 5.0,
+            "kernel": "MLA_DSA_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 671088640.0,
+            "bytes_moved": 6062080.0,
+            "oi_flop_per_byte": 110.70270270270271,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 376.3891891891892,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 28.953014553014555,
+            "sfu_flops_per_exp": 1024.0
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=1",
+            "batch_size": 1,
+            "effective_tokens": 5.0,
+            "kernel": "MoE_Routed_Experts_FP8",
+            "precision": "FP8",
+            "memory_tier": "L2_HBF",
+            "flops": 3019898880.0,
+            "bytes_moved": 1418542368.0,
+            "oi_flop_per_byte": 2.128874644934116,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 12.0,
+            "ridge_point": 108.33333333333333,
+            "attainable_tflops": 25.54649573920939,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 1.965115056862261,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 40.0,
+            "kernel": "MLA_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 13733925809.230768,
+            "bytes_moved": 172165592.6153846,
+            "oi_flop_per_byte": 79.77160593238949,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 271.22346017012427,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 20.863343090009558,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 40.0,
+            "kernel": "MLA_DSA_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 5368709120.0,
+            "bytes_moved": 48496640.0,
+            "oi_flop_per_byte": 110.70270270270271,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 376.3891891891892,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 28.953014553014555,
+            "sfu_flops_per_exp": 1024.0
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=8",
+            "batch_size": 8,
+            "effective_tokens": 40.0,
+            "kernel": "MoE_Routed_Experts_FP8",
+            "precision": "FP8",
+            "memory_tier": "L2_HBF",
+            "flops": 24159191040.0,
+            "bytes_moved": 6950160708.086533,
+            "oi_flop_per_byte": 3.476062217078047,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 12.0,
+            "ridge_point": 108.33333333333333,
+            "attainable_tflops": 41.71274660493656,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 3.208672815764351,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 160.0,
+            "kernel": "MLA_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 54935703236.92307,
+            "bytes_moved": 173640152.6153846,
+            "oi_flop_per_byte": 316.3767274416444,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1075.680873301591,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 82.74468256166084,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 160.0,
+            "kernel": "MLA_DSA_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 21474836480.0,
+            "bytes_moved": 193986560.0,
+            "oi_flop_per_byte": 110.70270270270271,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 376.3891891891892,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 28.953014553014555,
+            "sfu_flops_per_exp": 1024.0
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=32",
+            "batch_size": 32,
+            "effective_tokens": 160.0,
+            "kernel": "MoE_Routed_Experts_FP8",
+            "precision": "FP8",
+            "memory_tier": "L2_HBF",
+            "flops": 96636764160.0,
+            "bytes_moved": 9605522788.125216,
+            "oi_flop_per_byte": 10.06054186654648,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 12.0,
+            "ridge_point": 108.33333333333333,
+            "attainable_tflops": 120.72650239855776,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 9.286654030658289,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 320.0,
+            "kernel": "MLA_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 109871406473.84615,
+            "bytes_moved": 175606232.6153846,
+            "oi_flop_per_byte": 625.6691737957168,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 320.0,
+            "kernel": "MLA_DSA_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 42949672960.0,
+            "bytes_moved": 387973120.0,
+            "oi_flop_per_byte": 110.70270270270271,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 376.3891891891892,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 28.953014553014555,
+            "sfu_flops_per_exp": 1024.0
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=64",
+            "batch_size": 64,
+            "effective_tokens": 320.0,
+            "kernel": "MoE_Routed_Experts_FP8",
+            "precision": "FP8",
+            "memory_tier": "L2_HBF",
+            "flops": 193273528320.0,
+            "bytes_moved": 9667234558.998669,
+            "oi_flop_per_byte": 19.99263875728482,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 12.0,
+            "ridge_point": 108.33333333333333,
+            "attainable_tflops": 239.91166508741782,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 18.45474346826291,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 640.0,
+            "kernel": "MLA_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 219742812947.6923,
+            "bytes_moved": 179538392.6153846,
+            "oi_flop_per_byte": 1223.9321615095187,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 640.0,
+            "kernel": "MLA_DSA_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 85899345920.0,
+            "bytes_moved": 775946240.0,
+            "oi_flop_per_byte": 110.70270270270271,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 376.3891891891892,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 28.953014553014555,
+            "sfu_flops_per_exp": 1024.0
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Decode B=128",
+            "batch_size": 128,
+            "effective_tokens": 640.0,
+            "kernel": "MoE_Routed_Experts_FP8",
+            "precision": "FP8",
+            "memory_tier": "L2_HBF",
+            "flops": 386547056640.0,
+            "bytes_moved": 9671540721.524275,
+            "oi_flop_per_byte": 39.96747444589972,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 12.0,
+            "ridge_point": 108.33333333333333,
+            "attainable_tflops": 479.60969335079665,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 36.893053334676665,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MLA_QKV_O_Proj",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 11250832022921.846,
+            "bytes_moved": 574327256.6153846,
+            "oi_flop_per_byte": 19589.583975563084,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MLA_DSA_Core",
+            "precision": "FP8",
+            "memory_tier": "L1_HBM4",
+            "flops": 4398046511104.0,
+            "bytes_moved": 39728447488.0,
+            "oi_flop_per_byte": 110.70270270270271,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 3.4,
+            "ridge_point": 382.3529411764706,
+            "attainable_tflops": 376.3891891891892,
+            "bound_type": "memory_bound",
+            "pct_of_compute_peak": 28.953014553014555,
+            "sfu_flops_per_exp": 1024.0
+          },
+          {
+            "model_name": "GLM-5.3",
+            "hw_name": "SiP-v1-G3",
+            "mode": "Prefill 32K",
+            "batch_size": 32768,
+            "effective_tokens": 32768.0,
+            "kernel": "MoE_Routed_Experts_FP8",
+            "precision": "FP8",
+            "memory_tier": "L2_HBF",
+            "flops": 19791209299968.0,
+            "bytes_moved": 10066329600.0,
+            "oi_flop_per_byte": 1966.08,
+            "compute_roof_tflops": 1300.0,
+            "bw_roof_tbs": 12.0,
+            "ridge_point": 108.33333333333333,
+            "attainable_tflops": 1300.0,
+            "bound_type": "compute_bound",
+            "pct_of_compute_peak": 100.0,
+            "sfu_flops_per_exp": null
+          }
+        ]
+      }
+    ]
+  },
   "objects": {
     "Artifact": [
       {
@@ -307,6 +3760,20 @@
         "repo_path": "ontology/sync_github.py"
       },
       {
+        "id": "ART-REF-CATALOG",
+        "title": "Reference Spec Catalog (Auto-Generated)",
+        "artifact_type": "report_md",
+        "status": "verified",
+        "repo_path": "docs/references/SPEC_CATALOG.md"
+      },
+      {
+        "id": "ART-ROOF-PY",
+        "title": "Hierarchical Multi-Tier Roofline Analyzer",
+        "artifact_type": "python_pkg",
+        "status": "verified",
+        "repo_path": "sim/arch_model/roofline.py"
+      },
+      {
         "id": "ART-RPT-M0-JSON",
         "title": "M0 Baseline Sim Report (JSON)",
         "artifact_type": "report_json",
@@ -326,6 +3793,27 @@
         "artifact_type": "report_md",
         "status": "planned",
         "repo_path": "docs/reports/m3_final_signoff_report.md"
+      },
+      {
+        "id": "ART-RPT-ROOF-JSON",
+        "title": "M0 Roofline Report (JSON)",
+        "artifact_type": "report_json",
+        "status": "verified",
+        "repo_path": "docs/reports/m0_roofline_report.json"
+      },
+      {
+        "id": "ART-RPT-ROOF-MD",
+        "title": "M0 Roofline Report (MD)",
+        "artifact_type": "report_md",
+        "status": "verified",
+        "repo_path": "docs/reports/m0_roofline_report.md"
+      },
+      {
+        "id": "ART-RPT-ROOF-SVG",
+        "title": "M0 Log-Log Roofline Chart (SVG)",
+        "artifact_type": "chart_svg",
+        "status": "verified",
+        "repo_path": "docs/reports/m0_roofline_chart.svg"
       },
       {
         "id": "ART-RTL-HBF",
@@ -403,6 +3891,13 @@
         "artifact_type": "report_md",
         "status": "verified",
         "repo_path": "docs/TRACKER.md"
+      },
+      {
+        "id": "ART-VCRM-MD",
+        "title": "Verification Cross-Reference Matrix (VCRM)",
+        "artifact_type": "report_md",
+        "status": "verified",
+        "repo_path": "docs/VCRM.md"
       },
       {
         "id": "ART-VERIF-TB",
@@ -766,15 +4261,314 @@
         "github_milestone_number": 4
       }
     ],
+    "ReferenceSpec": [
+      {
+        "id": "REF-GLM-5-3",
+        "title": "GLM-5.2 / GLM-5.3 Open-Weight MoE Architecture Reference",
+        "category": "AI Model",
+        "authority": "vendor_disclosure",
+        "author_or_org": "Z.ai / Zhipu AI & SemiAnalysis InferenceX",
+        "date": "2026-08-14",
+        "status": "active",
+        "source_url": "https://inferencex.semianalysis.com/model/glm-5-3",
+        "extracted_clauses": [
+          {
+            "clause": "Config Backbone",
+            "fact": "744B total / ~40B active MoE, 78 layers (3 dense + 75 MoE), hidden_size=6144, vocab=154880."
+          },
+          {
+            "clause": "Attention MLA+DSA",
+            "fact": "H_q=64, kv_lora=512 + rope=64 (576-dim latent), top-2048 sparse attention, IndexShare 4-layer reuse, no KV lookahead (m=0)."
+          },
+          {
+            "clause": "MoE & MTP",
+            "fact": "256 routed + 1 shared expert (top-8, FFN=2048), dense FFN=12288, MTP acceptance ~5 tokens."
+          }
+        ]
+      },
+      {
+        "id": "REF-MFLASHKV",
+        "title": "MFlashKV: LLM Model and Storage Infrastructure Co-Design",
+        "category": "Memory System",
+        "authority": "primary_paper",
+        "author_or_org": "MiniMax-AI/MFlashKV (arXiv:2612.09588)",
+        "date": "2026-12-05",
+        "status": "active",
+        "source_url": "https://github.com/MiniMax-AI/MFlashKV",
+        "extracted_clauses": [
+          {
+            "clause": "§2 Page-Aligned KV",
+            "fact": "Compressed index stays in HBM; each missing 16-token KV block maps to one exact 4 KiB flash read."
+          },
+          {
+            "clause": "§3 Exact-LRU & Async I/O",
+            "fact": "Shared exact-LRU HBM hot KV pool per accelerator + batched asynchronous flash reads without per-I/O CPU work."
+          },
+          {
+            "clause": "§4 Latency Target",
+            "fact": "48-52% lower TPOT and 1.5-1.8x throughput vs speculative prefetching baseline (Janus)."
+          }
+        ]
+      },
+      {
+        "id": "REF-MINIMAX-M4",
+        "title": "MiniMax-M4: Scaling Model Intelligence Under Compute Constraints",
+        "category": "AI Model",
+        "authority": "primary_paper",
+        "author_or_org": "MiniMax Team (arXiv:2612.11484v1)",
+        "date": "2026-12-07",
+        "status": "active",
+        "source_url": "https://arxiv.org/html/2612.11484v1",
+        "extracted_clauses": [
+          {
+            "clause": "§1 Abstract & Overview",
+            "fact": "2.74T total / 66B active native multimodal MoE, 1M-token context window, 68 attention layers."
+          },
+          {
+            "clause": "§2.1 MSA2 Integration",
+            "fact": "All 68 attention layers adopt MSA2 with 2-layer indexer lookahead (m=2); layers 0-1 omit lookahead."
+          },
+          {
+            "clause": "§2.2 Vision Encoder",
+            "fact": "MiniMax ViT-H backbone (~631M params), dynamic-resolution 3D RoPE."
+          },
+          {
+            "clause": "§2.4.2 QAT",
+            "fact": "Routed MoE experts use 1D block-scaled FP4; attention & shared experts use FP8 E4M3; indexer Q/K use block-scaled FP4."
+          },
+          {
+            "clause": "§2.4.3 Draft Model",
+            "fact": "5-layer dense DSpark speculative draft model trained jointly with detached gradients."
+          }
+        ]
+      },
+      {
+        "id": "REF-MSA2",
+        "title": "MiniMax Sparse Attention 2 (MSA2) Specification & Roofline Equations",
+        "category": "AI Model",
+        "authority": "primary_paper",
+        "author_or_org": "MiniMax (Lai et al., arXiv:2612.07395 / M4 §2.1, §3.1)",
+        "date": "2026-12-04",
+        "status": "active",
+        "source_url": "https://arxiv.org/html/2612.11484v1",
+        "extracted_clauses": [
+          {
+            "clause": "§2.1 Eq.(1)-(2)",
+            "fact": "Shared-KV MQA: H_q=128, H_kv=1, d_h=256 (64 RoPE + 192 rotary-free V), B_k=16 tokens, k=128 blocks (2,048 tokens) -> 4,096 B FP8 block."
+          },
+          {
+            "clause": "§2.1 Eq.(3)-(6)",
+            "fact": "Compressed multi-head indexer: H_I=16, d_I=128, 4x key pooling, max-dot scoring (no exp()), lookahead taps x'_{n-2}."
+          },
+          {
+            "clause": "§3.1 Eq.(11)-(12)",
+            "fact": "G = H_q / H_kv = 128 yields F_MMA/IO = 2*G*(d_k+d_v)/s_KV (~404 FLOP/B exact with Q/O terms)."
+          },
+          {
+            "clause": "§3.1 Eq.(13)",
+            "fact": "Head dimension 256 (d_k=256, d_v=192) yields F_MMA/N_exp = 2*(256+192) = 896 FLOP/exp to amortize SFU softmax."
+          }
+        ]
+      },
+      {
+        "id": "REF-OCP-HBF",
+        "title": "OCP High Bandwidth Flash (HBF) v1.0 Technical Specification",
+        "category": "Memory Spec",
+        "authority": "industry_spec",
+        "author_or_org": "SK hynix, Sandisk, OCP (FMS 2026)",
+        "date": "2026-08-04",
+        "status": "active",
+        "source_url": "https://news.skhynix.com/en/hbf-at-fms-2026/",
+        "extracted_clauses": [
+          {
+            "clause": "Stack Capacity",
+            "fact": "8-Hi / 16-Hi specialized HBF core die stacks delivering up to 512 GB per package."
+          },
+          {
+            "clause": "Bandwidth Grades",
+            "fact": "Three performance grades spanning ~0.4 TB/s to 3.0 TB/s (Grade-2 ~1.6 TB/s, Grade-3 3.0 TB/s)."
+          },
+          {
+            "clause": "Host Interconnect",
+            "fact": "Adopts UCIe standard interface for heterogeneous xPU-to-HBF integration."
+          },
+          {
+            "clause": "Reliability & I/O",
+            "fact": "Defines electrical rules, stacked-die packaging reliability, and software read/write I/O guidelines."
+          }
+        ]
+      },
+      {
+        "id": "REF-PDK-ASAP7",
+        "title": "ASAP7 7nm FinFET Predictive PDK & OpenROAD-flow-scripts Platform",
+        "category": "Open PDK",
+        "authority": "open_pdk_repo",
+        "author_or_org": "Arizona State Univ. / The-OpenROAD-Project (BSD-3-Clause)",
+        "date": "2026-10-26",
+        "status": "active",
+        "source_url": "https://github.com/The-OpenROAD-Project/asap7",
+        "extracted_clauses": [
+          {
+            "clause": "Cell Libraries",
+            "fact": "~200 7.5-track std cells (RVT/LVT/SLVT) + FakeRAM SRAM wrappers supported in ORFS."
+          },
+          {
+            "clause": "DRC Deck",
+            "fact": "KLayout asap7.lydrc verification available; ORFS issue #4742 notes 0.5 nm FILLERxp5 edge-gate GATE.S.1 quirk."
+          },
+          {
+            "clause": "Project Role",
+            "fact": "Signoff PDK for 7nm HBF Base Logic Die and initial validation baseline for NPU Tile macro."
+          }
+        ]
+      },
+      {
+        "id": "REF-PDK-FREEPDK3",
+        "title": "FreePDK3 3nm Predictive PDK (Excluded)",
+        "category": "Open PDK",
+        "authority": "academic_reference",
+        "author_or_org": "NC State University",
+        "date": "2023-01-01",
+        "status": "excluded",
+        "source_url": "https://github.com/BekiryY/all_free_pdks",
+        "excluded_reason": "Does not include standard cell Liberty/LEF/GDS libraries; cannot run OpenROAD/Yosys RTL-to-GDSII.",
+        "extracted_clauses": [
+          {
+            "clause": "Exclusion Audit",
+            "fact": "Confirmed in all_free_pdks catalog: omitted due to missing standard cell library."
+          }
+        ]
+      },
+      {
+        "id": "REF-PDK-GT2N",
+        "title": "GT2N: Open-Source 2nm GAA Nanosheet PDK with BPR/BSPDN",
+        "category": "Open PDK",
+        "authority": "open_pdk_repo",
+        "author_or_org": "Georgia Tech Naeemi Group (ISCAS 2026) / LambdaPDK",
+        "date": "2026-10-01",
+        "status": "active",
+        "source_url": "https://github.com/siliconcompiler/lambdapdk",
+        "extracted_clauses": [
+          {
+            "clause": "Device & Metal Stack",
+            "fact": "3-stack GAA nanosheet, 2 widths (13/31 nm) x 5 Vt, 14 frontside metals (M0-M13) + 4 backside metals (BM1-BM4)."
+          },
+          {
+            "clause": "Library Coverage",
+            "fact": "72 standard cells per width/Vt flavor at single TT corner (0.7V, 25C); OpenROAD BSPDN routing supported."
+          },
+          {
+            "clause": "Project Role",
+            "fact": "Target advanced-node PDK for NPU Compute Tile macro (M2 Stage 2B)."
+          }
+        ]
+      },
+      {
+        "id": "REF-PDK-INTERPOSER",
+        "title": "ZeroASIC Open Interposer PDK (Multi-Layer Bump Assembly)",
+        "category": "Open PDK",
+        "authority": "open_pdk_repo",
+        "author_or_org": "ZeroASIC / SiliconCompiler LambdaPDK (Apache-2.0)",
+        "date": "2024-06-01",
+        "status": "active",
+        "source_url": "https://github.com/siliconcompiler/lambdapdk",
+        "extracted_clauses": [
+          {
+            "clause": "Stackup & Bumps",
+            "fact": "3ML/4ML/5ML interposer stackups for chiplet integration; paired with KLayout script for 25-38 um UCIe-A micro-bumps."
+          }
+        ]
+      },
+      {
+        "id": "REF-PDK-PROBE3",
+        "title": "PROBE3.0 3nm FinFET DTCO Framework (Excluded)",
+        "category": "Open PDK",
+        "authority": "academic_reference",
+        "author_or_org": "UCSD / IEEE TCAD (arXiv:2304.13215)",
+        "date": "2024-03-21",
+        "status": "excluded",
+        "source_url": "https://arxiv.org/html/2304.13215v1",
+        "excluded_reason": "Academic DTCO pathfinding framework relying on commercial tools (e.g., Calibre LVS/PEX), not a turnkey open-source OpenROAD PDK.",
+        "extracted_clauses": [
+          {
+            "clause": "Exclusion Audit",
+            "fact": "Generates 41 cells primarily for commercial P&R/Calibre evaluation flows rather than OSS OpenROAD."
+          }
+        ]
+      },
+      {
+        "id": "REF-SKH-NAND",
+        "title": "SK hynix V9 (321-Layer) & V10 (375-Layer) 4D NAND CBA Disclosures",
+        "category": "Memory Spec",
+        "authority": "vendor_disclosure",
+        "author_or_org": "SK hynix Newsroom / FMS 2026 / Pascari X201P Teardown",
+        "date": "2026-12-01",
+        "status": "active",
+        "source_url": "https://news.skhynix.com/en/hbf-at-fms-2026/",
+        "extracted_clauses": [
+          {
+            "clause": "V9 321L 4D TLC",
+            "fact": "16 KB page, 4-plane baseline, tR reduced 45 us -> 34 us via PDS/APR/PLRR, program BW 194 MB/s."
+          },
+          {
+            "clause": "V10 375L 4D NAND",
+            "fact": "Unveiled at FMS 2026; 2.5x performance-per-watt improvement optimized for AI data center efficiency."
+          },
+          {
+            "clause": "HBF Core Die Mode",
+            "fact": "Dual-zone adaptation: pSLC KV zone (~12 us 4 KiB read, 50k P/E) + TLC weight zone (~20 us cache-read pipelined)."
+          }
+        ]
+      },
+      {
+        "id": "REF-UCIE-4",
+        "title": "UCIe 4.0 Specification (UCIe.mem & 64 GT/s Co-Optimized Profile)",
+        "category": "Interconnect Spec",
+        "authority": "industry_spec",
+        "author_or_org": "UCIe Consortium",
+        "date": "2026-11-12",
+        "status": "active",
+        "source_url": "https://www.uciexpress.org/specifications",
+        "extracted_clauses": [
+          {
+            "clause": "Physical Layer",
+            "fact": "Mainband 4-64 GT/s (x64 + 4 redundant data lanes, CKP/CKN/TRACK/VALID), Sideband 800 MT/s always-on."
+          },
+          {
+            "clause": "UCIe.mem Protocol",
+            "fact": "Standardized on-package memory link between SoCs and memory logic dies targeting up to 2.5 TB/s/mm shoreline density."
+          },
+          {
+            "clause": "Co-Optimized Profile",
+            "fact": "Streamlines link init/negotiation for co-designed chiplets with CRC/retry reliability and health monitoring."
+          }
+        ]
+      }
+    ],
     "Requirement": [
       {
         "id": "REQ-END-001",
         "title": "HBF pSLC KV Zone Endurance >= 3 Years @ 5,000 tok/s",
         "category": "Reliability",
         "status": "verified_sim",
+        "priority": "P0",
+        "source_spec_id": "REF-SKH-NAND",
+        "source_clause": "V9/V10 Dual-Zone pSLC Mode",
+        "extraction_rationale": "Continuous decode KV appends wear out direct TLC in <0.5 yr; pSLC partition + append-only ring is mandatory.",
         "target": ">= 3.0 years lifetime (50k P/E, WAF 1.3, 500 GB pSLC)",
         "unit": "years",
         "verification_method": "Endurance Model",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "pslc_lifetime_years",
+          "op": ">=",
+          "threshold": 3.0
+        },
         "metric_key": "pslc_lifetime_years",
         "measured_value": "7.01 yrs pSLC (vs 0.22 yrs TLC direct)"
       },
@@ -783,9 +4577,20 @@
         "title": "ASAP7 7nm HBF Base Die & NPU Reference GDSII Closure",
         "category": "Physical",
         "status": "proposed",
+        "priority": "P0",
+        "source_spec_id": "REF-PDK-ASAP7",
+        "source_clause": "Cell Libraries & asap7.lydrc",
+        "extraction_rationale": "Hardens 7nm HBF Base Logic Die and provides mature reference flow prior to 2nm GT2N.",
         "target": "ORFS Synthesize->CTS->Route complete + KLayout asap7.lydrc report",
         "unit": "GDS / DRC",
         "verification_method": "OpenROAD + KLayout",
+        "verification_methods": {
+          "A": "na",
+          "S": "na",
+          "I": "planned",
+          "T": "na"
+        },
+        "verifiable_rule": null,
         "metric_key": null,
         "measured_value": null
       },
@@ -794,20 +4599,72 @@
         "title": "GT2N 2nm GAAFET + BSPDN NPU Tile GDSII Closure",
         "category": "Physical",
         "status": "proposed",
+        "priority": "P0",
+        "source_spec_id": "REF-PDK-GT2N",
+        "source_clause": "Device & Metal Stack (M0-M13, BM1-BM4)",
+        "extraction_rationale": "Demonstrates real 2nm GAA nanosheet + backside power delivery implementation for NPU Compute Tile.",
         "target": "OpenROAD/LambdaPDK GT2N M0-M13 + BM1-BM4 flow complete",
         "unit": "GDS",
         "verification_method": "OpenROAD GT2N",
+        "verification_methods": {
+          "A": "na",
+          "S": "na",
+          "I": "planned",
+          "T": "na"
+        },
+        "verifiable_rule": null,
         "metric_key": null,
         "measured_value": null
+      },
+      {
+        "id": "REQ-HBF-001",
+        "title": "SK hynix 16-Hi HBF Capacity, Planes & Bandwidth Grades",
+        "category": "Memory",
+        "status": "verified_sim",
+        "priority": "P0",
+        "source_spec_id": "REF-OCP-HBF",
+        "source_clause": "Stack Capacity & Bandwidth Grades",
+        "extraction_rationale": "4x 512 GB stacks deliver 2,048 GB capacity and 1,024 concurrent planes supporting Grade-2 (6.4 TB/s) & Grade-3 (12.0 TB/s).",
+        "target": "G2 >= 6.4 TB/s & G3 >= 12.0 TB/s aggregate sustained BW (4 stacks)",
+        "unit": "TB/s",
+        "verification_method": "Config & Analytical Sim",
+        "verification_methods": {
+          "A": "pass",
+          "S": "planned",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "hbf_g3_bw_tbs",
+          "op": ">=",
+          "threshold": 12.0
+        },
+        "metric_key": "hbf_bw_grades",
+        "measured_value": "G2 6.4 TB/s, G3 12.0 TB/s (4x 512 GB, 1024 planes)"
       },
       {
         "id": "REQ-LAT-001",
         "title": "Zero Exposed KV Stall via MSA2 2-Layer Lookahead",
         "category": "Performance",
         "status": "verified_sim",
-        "target": "KV stall < 0.05 ms at Batch=16/32, 1M ctx on HBF pSLC tR=12 us",
+        "priority": "P0",
+        "source_spec_id": "REF-MFLASHKV",
+        "source_clause": "§3 Exact-LRU & Async I/O",
+        "extraction_rationale": "2-layer lookahead window hides 12 us SK hynix pSLC 4 KiB read latency behind prior MoE/Attention compute.",
+        "target": "KV stall <= 0.05 ms at Batch=32, 1M ctx on HBF pSLC tR=12 us",
         "unit": "ms",
         "verification_method": "Analytical Sim + tR Sweep",
+        "verification_methods": {
+          "A": "pass",
+          "S": "planned",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "g2_b32_kv_stall_ms",
+          "op": "<=",
+          "threshold": 0.05
+        },
         "metric_key": "minimax_m4_kv_stall_b32",
         "measured_value": "G2/G3: 0.00 ms / 0.00 ms (vs NVMe-Ref 1.91 ms)"
       },
@@ -816,9 +4673,24 @@
         "title": "Tiered Memory Capacity Fit (1M Context, Batch=16)",
         "category": "Memory",
         "status": "verified_sim",
-        "target": "2x HBM4 (128 GB) fits fixed weights+index; 4x HBF (2048 GB) fits FP4 experts & 16x 1M KV",
-        "unit": "GB",
+        "priority": "P0",
+        "source_spec_id": "REF-OCP-HBF",
+        "source_clause": "Stack Capacity & MFlashKV §2",
+        "extraction_rationale": "HBM4 must fit non-routed weights+index+pinned KV; HBF must fit 1.5 TB FP4 MoE experts and cold 1M KV pool.",
+        "target": "Batch=16 fits HBM4 (<=128 GB), Weight Zone (<=1548 GB), KV Zone (<=500 GB)",
+        "unit": "boolean / GB",
         "verification_method": "Analytical Sim + Unit Test",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "g2_b16_fits_all",
+          "op": "bool_true",
+          "threshold": true
+        },
         "metric_key": "minimax_m4_mem_fit_b16",
         "measured_value": "Batch=16 PASS (HBM 68.5/128 GB, HBF Wt 1509.3/1548 GB, KV 283.5/500 GB); Batch=32 KV overflow"
       },
@@ -827,20 +4699,118 @@
         "title": "MiniMax-M4 Parameter & 4 KiB KV Block Alignment",
         "category": "Model",
         "status": "verified_sim",
+        "priority": "P0",
+        "source_spec_id": "REF-MINIMAX-M4",
+        "source_clause": "§1, §2.1 Eq.(1)-(2)",
+        "extraction_rationale": "Exact model scale and 4 KiB FP8 KV block alignment define NPU buffer sizes, HBF sub-page granularity, and UCIe flit beat count.",
         "target": "Total 2.68-2.78T, Active 64-68B, KV block = 4096 B, 1M KV = 17.0 GiB",
         "unit": "params / bytes",
         "verification_method": "Analytical Sim + Unit Test",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "minimax_m4_kv_block_bytes",
+          "op": "==",
+          "threshold": 4096,
+          "also_check": "minimax_m4_total_params_t"
+        },
         "metric_key": "minimax_m4_params_kv",
         "measured_value": "2.723T / 67.26B, 4096 B block, 17.00 GiB @ 1M"
+      },
+      {
+        "id": "REQ-MOD-002",
+        "title": "GLM-5.3 Secondary Benchmark Model Fidelity",
+        "category": "Model",
+        "status": "verified_sim",
+        "priority": "P2",
+        "source_spec_id": "REF-GLM-5-3",
+        "source_clause": "Config Backbone / MLA+DSA",
+        "extraction_rationale": "Secondary non-lookahead model (m=0) ensures hardware evaluation is not over-fitted to MiniMax-M4.",
+        "target": "Total 0.72-0.77T, Active 38-43B",
+        "unit": "params",
+        "verification_method": "Analytical Sim + Unit Test",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "glm_5_3_total_params_t",
+          "op": "range",
+          "low": 0.72,
+          "high": 0.77
+        },
+        "metric_key": "glm_5_3_params",
+        "measured_value": "0.745T / 40.50B"
+      },
+      {
+        "id": "REQ-MOD-003",
+        "title": "Native QAT FP4 1D Block-Scaled & FP8 E4M3 Numeric Support",
+        "category": "Model",
+        "status": "proposed",
+        "priority": "P0",
+        "source_spec_id": "REF-MINIMAX-M4",
+        "source_clause": "§2.4.2 QAT",
+        "extraction_rationale": "Routed MoE experts require 1D block-scaled FP4; attention/shared experts require FP8 E4M3 with FP32 accumulation.",
+        "target": "FP4 E2M1 + 16-elem shared scale & FP8 E4M3 MAC match Python golden",
+        "unit": "bit-exact / ULP",
+        "verification_method": "Verilator Co-Sim",
+        "verification_methods": {
+          "A": "na",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "verifiable_rule": null,
+        "metric_key": null,
+        "measured_value": null
+      },
+      {
+        "id": "REQ-PHY-001",
+        "title": "Track ASAP7 FILLERxp5 0.5 nm GATE.S.1 DRC Quirk",
+        "category": "Physical",
+        "status": "proposed",
+        "priority": "P2",
+        "source_spec_id": "REF-PDK-ASAP7",
+        "source_clause": "DRC Deck (ORFS #4742)",
+        "extraction_rationale": "Prevents false-positive or unexplained GATE.S.1 markers caused by 0.5 nm shorter gate in FILLERxp5.",
+        "target": "Avoid one-site filler gaps or document waived markers in M2 DRC report",
+        "unit": "DRC count",
+        "verification_method": "KLayout DRC Inspection",
+        "verification_methods": {
+          "A": "na",
+          "S": "na",
+          "I": "planned",
+          "T": "na"
+        },
+        "verifiable_rule": null,
+        "metric_key": null,
+        "measured_value": null
       },
       {
         "id": "REQ-PKG-001",
         "title": "2.5D Interposer SiP Assembly & Final Back-Annotated Signoff",
         "category": "Package",
         "status": "proposed",
+        "priority": "P0",
+        "source_spec_id": "REF-PDK-INTERPOSER",
+        "source_clause": "Stackup & UCIe-A Micro-Bumps",
+        "extraction_rationale": "Integrates 2nm NPU + 4x 7nm HBF + 2x HBM4 into unified SiP GDSII and closes M3 PPA back-annotation.",
         "target": "Unified NPU + 4x HBF + 2x HBM4 GDSII + updated M3 PPA report",
         "unit": "GDS / Report",
         "verification_method": "KLayout Assembly + Sim Back-Annotation",
+        "verification_methods": {
+          "A": "na",
+          "S": "na",
+          "I": "planned",
+          "T": "planned"
+        },
+        "verifiable_rule": null,
         "metric_key": null,
         "measured_value": null
       },
@@ -849,20 +4819,124 @@
         "title": "Reticle & Base-Die Footprint Envelope",
         "category": "Physical",
         "status": "verified_sim",
-        "target": "NPU < 858 mm2 (2nm GT2N); HBF Base Die < 154 mm2 (7nm ASAP7); Package < 750 W",
+        "priority": "P0",
+        "source_spec_id": "REF-PDK-GT2N",
+        "source_clause": "2nm GAA Die & ASAP7 Footprint",
+        "extraction_rationale": "NPU chiplet must stay below 858 mm2 EUV reticle limit; HBF base die must fit under 11x14 mm NAND stack.",
+        "target": "NPU <= 858 mm2 (2nm GT2N); HBF Base Die <= 154 mm2; Pkg <= 750 W",
         "unit": "mm2 / W",
         "verification_method": "PPA Model + M2 OpenROAD",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "planned",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "npu_g3_mm2",
+          "op": "<=",
+          "threshold": 858.0
+        },
         "metric_key": "ppa_envelope_g2_g3",
         "measured_value": "NPU 390.6-400.8 mm2; HBF Base 32.9-38.4 mm2/ea; Pkg 211.5-270.8 W"
+      },
+      {
+        "id": "REQ-ROOF-001",
+        "title": "MSA2 Sparse Attention Core Compute-Bound on HBM4 (B=1)",
+        "category": "Roofline",
+        "status": "verified_sim",
+        "priority": "P0",
+        "source_spec_id": "REF-MSA2",
+        "source_clause": "§3.1 Eq.(11)-(12)",
+        "extraction_rationale": "Shared-KV MQA (G=128) must push Sparse Attention OI above HBM4 FP8 ridge (382.35 FLOP/B) even at batch=1.",
+        "target": "OI >= 382.4 FLOP/B (>= 3.5x GLM-5.3 MLA_DSA_Core OI)",
+        "unit": "FLOP/B",
+        "verification_method": "Roofline Analyzer + Test",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "m4_msa2_core_oi",
+          "op": ">=",
+          "threshold": 382.35
+        },
+        "metric_key": "roofline_msa2_oi",
+        "measured_value": "403.83 FLOP/B vs GLM 110.70 (3.65x), HBM4 ridge 382.35"
+      },
+      {
+        "id": "REQ-ROOF-002",
+        "title": "MoE FP4 Prefill 32K Compute-Bound & Decode >100x NVMe",
+        "category": "Roofline",
+        "status": "verified_sim",
+        "priority": "P0",
+        "source_spec_id": "REF-MSA2",
+        "source_clause": "§2.4.2 & OCP HBF BW Scaling",
+        "extraction_rationale": "Confirms FP4 MoE streaming transitions from HBF memory-bound decode to compute-bound prefill and beats NVMe by >100x.",
+        "target": "Prefill 32K OI >= 216.7 FLOP/B (G3 FP4 ridge)",
+        "unit": "FLOP/B",
+        "verification_method": "Roofline Analyzer + Test",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "m4_moe_prefill_oi",
+          "op": ">=",
+          "threshold": 216.67
+        },
+        "metric_key": "roofline_moe_prefill_oi",
+        "measured_value": "Prefill 32K OI=1349.27 FLOP/B (2600 TFLOPS); Decode B=32 G3 82.2 vs NVMe 0.31 TFLOPS (261.3x)"
+      },
+      {
+        "id": "REQ-ROOF-003",
+        "title": "SFU Softmax Arithmetic Ratio (F_MMA / N_exp >= 896)",
+        "category": "Roofline",
+        "status": "verified_sim",
+        "priority": "P1",
+        "source_spec_id": "REF-MSA2",
+        "source_clause": "§3.1 Eq.(13)",
+        "extraction_rationale": "Enlarged head dims (d_k=256, d_v=192) amortize non-matrix exponential SFU cost under low-precision MMA.",
+        "target": ">= 896 FLOP/exp",
+        "unit": "FLOP/exp",
+        "verification_method": "Roofline Analyzer + Test",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "m4_sfu_flops_per_exp",
+          "op": ">=",
+          "threshold": 896.0
+        },
+        "metric_key": "roofline_sfu_ratio",
+        "measured_value": "896 FLOP/exp (vs GLM-5.3 1024 FLOP/exp)"
       },
       {
         "id": "REQ-RTL-001",
         "title": "Bit-Exact Chiplet Co-Sim (KV Prefetch + FP4 Expert Burst)",
         "category": "RTL",
         "status": "proposed",
+        "priority": "P0",
+        "source_spec_id": "REF-MFLASHKV",
+        "source_clause": "§3 GPU-Driven Async Transport",
+        "extraction_rationale": "Confirms zero-CPU autonomous prefetch and multi-plane NAND read semantics before physical tapeout.",
         "target": "100% golden match across npu_tile <-> ucie_adapter <-> hbf_base_die <-> NAND model",
         "unit": "pass rate",
         "verification_method": "Verilator Co-Sim",
+        "verification_methods": {
+          "A": "na",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "verifiable_rule": null,
         "metric_key": null,
         "measured_value": null
       },
@@ -871,22 +4945,68 @@
         "title": "UCIe 4.0 UCIe.mem 256B Flit & Retry Protocol Compliance",
         "category": "Interconnect",
         "status": "proposed",
-        "target": "256B Flit pack/unpack, CRC-32, VC0>VC1>VC2>VC3 arbitration, lossless retry",
+        "priority": "P0",
+        "source_spec_id": "REF-UCIE-4",
+        "source_clause": "Physical Layer & UCIe.mem",
+        "extraction_rationale": "16 beats x 256B = 4 KiB exact KV block; VC priority prevents head-of-line blocking during MoE bursts.",
+        "target": "256B Flit pack/unpack, CRC-32C, VC0>VC1>VC2>VC3 arbitration, lossless retry",
         "unit": "boolean",
         "verification_method": "Verilator Unit TB",
+        "verification_methods": {
+          "A": "pass",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "verifiable_rule": null,
         "metric_key": null,
         "measured_value": null
+      },
+      {
+        "id": "REQ-UCI-002",
+        "title": "UCIe-A 64 GT/s Shoreline Fits 26 mm NPU Die Edge",
+        "category": "Interconnect",
+        "status": "verified_sim",
+        "priority": "P1",
+        "source_spec_id": "REF-UCIE-4",
+        "source_clause": "UCIe.mem Density (2.5 TB/s/mm)",
+        "extraction_rationale": "Ensures 16x (G2) to 32x (G3) x64 modules fit physically on West/East edges of 22x26 mm NPU die.",
+        "target": "Shoreline per side <= 26.0 mm (G3: 16x x64 @ 1.1 mm = 17.6 mm)",
+        "unit": "mm",
+        "verification_method": "Shoreline Budget Analysis",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "planned",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "ucie_g3_edge_mm",
+          "op": "<=",
+          "threshold": 26.0
+        },
+        "metric_key": "ucie_shoreline_g3",
+        "measured_value": "G3: 17.6 mm/side (16x x64 @ 1.1 mm); G2: 8.8 mm/side"
       }
     ],
     "VerificationGate": [
       {
         "id": "GATE-M0-ONTOLOGY",
-        "title": "Ontology Integrity, DAG, Disk & Drift Check",
+        "title": "Ontology, Spec Lineage, VCRM & Drift Gate",
         "milestone_id": "MS-M0",
         "gate_type": "GovernanceGate",
         "status": "passing",
         "command_or_check": "python3 -m ontology.engine --validate && python3 -m unittest discover -s ontology/tests -v",
-        "result_summary": "Schema, referential integrity, DAG acyclicity, disk artifacts, and M0 live-metric checks active"
+        "result_summary": "10 Object Types, 12 ReferenceSpecs, 18 Requirements, VCRM margins, DAG & 4-file zero-drift checks active"
+      },
+      {
+        "id": "GATE-M0-ROOFLINE",
+        "title": "M0 Hierarchical Multi-Tier Roofline Gate",
+        "milestone_id": "MS-M0",
+        "gate_type": "AnalyticalReport",
+        "status": "passing",
+        "command_or_check": "python3 -m sim.arch_model.roofline --out-md docs/reports/m0_roofline_report.md --out-json docs/reports/m0_roofline_report.json --out-svg docs/reports/m0_roofline_chart.svg",
+        "result_summary": "MSA2 Core OI=403.83 FLOP/B (compute_bound > 382.35), SFU=896 FLOP/exp, MoE Prefill 32K OI=1349.3 (compute_bound)"
       },
       {
         "id": "GATE-M0-SIM-SUITE",
@@ -899,12 +5019,12 @@
       },
       {
         "id": "GATE-M0-SIM-UNIT",
-        "title": "M0 Simulator Unit Tests (8/8)",
+        "title": "M0 Simulator Unit Tests (11/11)",
         "milestone_id": "MS-M0",
         "gate_type": "CI_UnitTest",
         "status": "passing",
         "command_or_check": "python3 -m unittest discover -s sim/arch_model/tests -v",
-        "result_summary": "8/8 OK in 0.194s (GitHub Actions run #51656369656)"
+        "result_summary": "11/11 OK (8 arch_model + 3 roofline)"
       },
       {
         "id": "GATE-M1-COSIM",
@@ -1166,6 +5286,11 @@
     {
       "type": "belongs_to_milestone",
       "from": "GATE-M0-ONTOLOGY",
+      "to": "MS-M0"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "GATE-M0-ROOFLINE",
       "to": "MS-M0"
     },
     {
@@ -1454,6 +5579,236 @@
       "to": "WI-M3-01"
     },
     {
+      "type": "derived_from_spec",
+      "from": "ADR-001",
+      "to": "REF-GLM-5-3"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "ADR-001",
+      "to": "REF-MINIMAX-M4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "ADR-002",
+      "to": "REF-OCP-HBF"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "ADR-003",
+      "to": "REF-PDK-ASAP7"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "ADR-003",
+      "to": "REF-PDK-FREEPDK3"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "ADR-003",
+      "to": "REF-PDK-GT2N"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "ADR-003",
+      "to": "REF-PDK-PROBE3"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "ADR-004",
+      "to": "REF-SKH-NAND"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "ADR-005",
+      "to": "REF-UCIE-4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "IFC-HBM4-2048B",
+      "to": "REF-OCP-HBF"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "IFC-RDI-256B",
+      "to": "REF-UCIE-4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "IFC-TILE-NOC",
+      "to": "REF-MINIMAX-M4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "IFC-TSV-16CH",
+      "to": "REF-OCP-HBF"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "IFC-TSV-16CH",
+      "to": "REF-SKH-NAND"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "IFC-UCIE-MEM",
+      "to": "REF-UCIE-4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-END-001",
+      "to": "REF-OCP-HBF"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-END-001",
+      "to": "REF-SKH-NAND"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-GDS-001",
+      "to": "REF-PDK-ASAP7"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-GDS-002",
+      "to": "REF-PDK-GT2N"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-HBF-001",
+      "to": "REF-OCP-HBF"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-HBF-001",
+      "to": "REF-SKH-NAND"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-LAT-001",
+      "to": "REF-MFLASHKV"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-LAT-001",
+      "to": "REF-MINIMAX-M4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-MEM-001",
+      "to": "REF-MFLASHKV"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-MEM-001",
+      "to": "REF-OCP-HBF"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-MOD-001",
+      "to": "REF-MINIMAX-M4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-MOD-001",
+      "to": "REF-MSA2"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-MOD-002",
+      "to": "REF-GLM-5-3"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-MOD-003",
+      "to": "REF-MINIMAX-M4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-PHY-001",
+      "to": "REF-PDK-ASAP7"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-PKG-001",
+      "to": "REF-PDK-INTERPOSER"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-PKG-001",
+      "to": "REF-UCIE-4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-PPA-001",
+      "to": "REF-PDK-ASAP7"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-PPA-001",
+      "to": "REF-PDK-GT2N"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-ROOF-001",
+      "to": "REF-MSA2"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-ROOF-002",
+      "to": "REF-MSA2"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-ROOF-002",
+      "to": "REF-OCP-HBF"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-ROOF-003",
+      "to": "REF-MSA2"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-RTL-001",
+      "to": "REF-MFLASHKV"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-RTL-001",
+      "to": "REF-OCP-HBF"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-UCI-001",
+      "to": "REF-UCIE-4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-UCI-002",
+      "to": "REF-UCIE-4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "RISK-001",
+      "to": "REF-MSA2"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "RISK-002",
+      "to": "REF-OCP-HBF"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "RISK-003",
+      "to": "REF-PDK-GT2N"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "RISK-004",
+      "to": "REF-MINIMAX-M4"
+    },
+    {
       "type": "governed_by_contract",
       "from": "BLK-HBF-SCHED",
       "to": "IFC-TSV-16CH"
@@ -1575,6 +5930,16 @@
     },
     {
       "type": "implements_requirement",
+      "from": "BLK-NPU-SA",
+      "to": "REQ-MOD-003"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "BLK-NPU-VPU",
+      "to": "REQ-ROOF-003"
+    },
+    {
+      "type": "implements_requirement",
       "from": "BLK-UCIE-ADAPT",
       "to": "REQ-UCI-001"
     },
@@ -1590,8 +5955,23 @@
     },
     {
       "type": "implements_requirement",
+      "from": "WI-M0-01",
+      "to": "REQ-UCI-002"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M0-02",
+      "to": "REQ-HBF-001"
+    },
+    {
+      "type": "implements_requirement",
       "from": "WI-M0-02",
       "to": "REQ-MOD-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M0-02",
+      "to": "REQ-MOD-002"
     },
     {
       "type": "implements_requirement",
@@ -1615,6 +5995,21 @@
     },
     {
       "type": "implements_requirement",
+      "from": "WI-M0-03",
+      "to": "REQ-ROOF-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M0-03",
+      "to": "REQ-ROOF-002"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M0-03",
+      "to": "REQ-ROOF-003"
+    },
+    {
+      "type": "implements_requirement",
       "from": "WI-M0-04",
       "to": "REQ-LAT-001"
     },
@@ -1631,12 +6026,27 @@
     {
       "type": "implements_requirement",
       "from": "WI-M1-02",
+      "to": "REQ-HBF-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-02",
       "to": "REQ-LAT-001"
     },
     {
       "type": "implements_requirement",
       "from": "WI-M1-03",
       "to": "REQ-MOD-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-03",
+      "to": "REQ-MOD-003"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-04",
+      "to": "REQ-MOD-003"
     },
     {
       "type": "implements_requirement",
@@ -1652,6 +6062,11 @@
       "type": "implements_requirement",
       "from": "WI-M2-01",
       "to": "REQ-GDS-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M2-01",
+      "to": "REQ-PHY-001"
     },
     {
       "type": "implements_requirement",
@@ -1791,6 +6206,11 @@
     {
       "type": "produces_artifact",
       "from": "WI-M0-03",
+      "to": "ART-ROOF-PY"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-03",
       "to": "ART-SIM-MOD"
     },
     {
@@ -1815,6 +6235,21 @@
     },
     {
       "type": "produces_artifact",
+      "from": "WI-M0-04",
+      "to": "ART-RPT-ROOF-JSON"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-04",
+      "to": "ART-RPT-ROOF-MD"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-04",
+      "to": "ART-RPT-ROOF-SVG"
+    },
+    {
+      "type": "produces_artifact",
       "from": "WI-M0-05",
       "to": "ART-ONT-ENGINE"
     },
@@ -1826,7 +6261,17 @@
     {
       "type": "produces_artifact",
       "from": "WI-M0-05",
+      "to": "ART-REF-CATALOG"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-05",
       "to": "ART-TRACKER-MD"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-05",
+      "to": "ART-VCRM-MD"
     },
     {
       "type": "produces_artifact",
@@ -2000,6 +6445,11 @@
     },
     {
       "type": "verified_by_gate",
+      "from": "REQ-HBF-001",
+      "to": "GATE-M0-SIM-SUITE"
+    },
+    {
+      "type": "verified_by_gate",
       "from": "REQ-LAT-001",
       "to": "GATE-M0-SIM-SUITE"
     },
@@ -2015,6 +6465,21 @@
     },
     {
       "type": "verified_by_gate",
+      "from": "REQ-MOD-002",
+      "to": "GATE-M0-SIM-UNIT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-MOD-003",
+      "to": "GATE-M1-COSIM"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-PHY-001",
+      "to": "GATE-M2-ASAP7-GDS"
+    },
+    {
+      "type": "verified_by_gate",
       "from": "REQ-PKG-001",
       "to": "GATE-M2-INTERPOSER"
     },
@@ -2025,6 +6490,21 @@
     },
     {
       "type": "verified_by_gate",
+      "from": "REQ-ROOF-001",
+      "to": "GATE-M0-ROOFLINE"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-ROOF-002",
+      "to": "GATE-M0-ROOFLINE"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-ROOF-003",
+      "to": "GATE-M0-ROOFLINE"
+    },
+    {
+      "type": "verified_by_gate",
       "from": "REQ-RTL-001",
       "to": "GATE-M1-COSIM"
     },
@@ -2032,6 +6512,11 @@
       "type": "verified_by_gate",
       "from": "REQ-UCI-001",
       "to": "GATE-M1-RTL-LINT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-UCI-002",
+      "to": "GATE-M0-SIM-SUITE"
     },
     {
       "type": "verified_by_gate",
@@ -2047,6 +6532,11 @@
       "type": "verified_by_gate",
       "from": "WI-M0-03",
       "to": "GATE-M0-SIM-UNIT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M0-04",
+      "to": "GATE-M0-ROOFLINE"
     },
     {
       "type": "verified_by_gate",

@@ -5,9 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+from .vcrm import evaluate_vcrm
 
 
 DEFAULT_REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +29,7 @@ class OntologyGraph:
     links: List[Dict[str, str]]
     object_index: Dict[str, Tuple[str, Dict[str, Any]]]
     live_metrics: Dict[str, Any]
+    roofline_data: Dict[str, Any] = field(default_factory=dict)
 
     @classmethod
     def load(cls, repo_root: str | Path = DEFAULT_REPO_ROOT, ingest_metrics: bool = True) -> "OntologyGraph":
@@ -54,11 +57,16 @@ class OntologyGraph:
             links=links,
             object_index=object_index,
             live_metrics={},
+            roofline_data={},
         )
         if ingest_metrics:
             report_path = root / "docs/reports/m0_baseline_sim_report.json"
+            roofline_path = root / "docs/reports/m0_roofline_report.json"
             if report_path.exists():
-                graph.ingest_m0_sim_metrics(report_path)
+                graph.ingest_m0_sim_metrics(
+                    report_path,
+                    roofline_path=roofline_path if roofline_path.exists() else None,
+                )
         return graph
 
     def _save_object_type(self, obj_type: str) -> None:
@@ -88,8 +96,12 @@ class OntologyGraph:
             if lnk["to"] == obj_id and (link_type is None or lnk["type"] == link_type)
         ]
 
-    def ingest_m0_sim_metrics(self, report_path: Optional[Path] = None) -> Dict[str, Any]:
-        """Bind live measurements from docs/reports/m0_baseline_sim_report.json."""
+    def ingest_m0_sim_metrics(
+        self,
+        report_path: Optional[Path] = None,
+        roofline_path: Optional[Path] = None,
+    ) -> Dict[str, Any]:
+        """Bind live measurements from M0 baseline simulation, roofline report, and configs."""
         path = report_path or (self.repo_root / "docs/reports/m0_baseline_sim_report.json")
         data = json.loads(path.read_text(encoding="utf-8"))
 
@@ -143,6 +155,83 @@ class OntologyGraph:
             "g2_b32_fits_weights": bool(g2_b32["footprint"]["fits_weights"]),
             "g2_b32_fits_kv_zone": bool(g2_b32["footprint"]["fits_kv_zone"]),
         }
+
+        # Live Batch=16 memory fit and HBF BW/shoreline derived directly from repo configs
+        mem_fit_note = "Batch=16 config unavailable"
+        ucie_note = "UCIe shoreline config unavailable"
+        hbf_bw_note = "HBF BW config unavailable"
+        m4_cfg_path = self.repo_root / "configs/models/minimax_m4.json"
+        g2_cfg_path = self.repo_root / "configs/hardware/openhbf_sip_v1_grade2.json"
+        g3_cfg_path = self.repo_root / "configs/hardware/openhbf_sip_v1_grade3.json"
+        if m4_cfg_path.exists() and g2_cfg_path.exists() and g3_cfg_path.exists():
+            from sim.arch_model import HardwareConfig, ModelConfig, compute_memory_footprint
+
+            m4_cfg = ModelConfig.from_json(m4_cfg_path)
+            hw2 = HardwareConfig.from_json(g2_cfg_path)
+            hw3 = HardwareConfig.from_json(g3_cfg_path)
+            fp16 = compute_memory_footprint(m4_cfg, hw2, 1_048_576, 16)
+            fp32 = compute_memory_footprint(m4_cfg, hw2, 1_048_576, 32)
+            metrics["g2_b16_fits_all"] = bool(fp16.fits_hbm_fixed and fp16.fits_weights and fp16.fits_kv_zone)
+            metrics["g2_b16_hbm_fixed_gb"] = round(fp16.hbm_used_fixed_gb, 1)
+            metrics["g2_b16_hbf_weight_gb"] = round(fp16.hbf_weight_used_gb, 1)
+            metrics["g2_b16_hbf_kv_gb"] = round(fp16.hbf_kv_used_gb, 1)
+            metrics["hbf_g2_bw_tbs"] = round(hw2.hbf_stacks * hw2.hbf_bw_gbs_per_stack / 1000.0, 2)
+            metrics["hbf_g3_bw_tbs"] = round(hw3.hbf_stacks * hw3.hbf_bw_gbs_per_stack / 1000.0, 2)
+            metrics["ucie_g2_edge_mm"] = round((hw2.ucie_modules_x64 / 2.0) * 1.1, 2)
+            metrics["ucie_g3_edge_mm"] = round((hw3.ucie_modules_x64 / 2.0) * 1.1, 2)
+            b32_note = "Batch=32 KV overflow" if not fp32.fits_kv_zone else "Batch=32 PASS"
+            mem_fit_note = (
+                f"Batch=16 {'PASS' if metrics['g2_b16_fits_all'] else 'FAIL'} "
+                f"(HBM {fp16.hbm_used_fixed_gb:.1f}/{hw2.hbm_total_gb:.0f} GB, "
+                f"HBF Wt {fp16.hbf_weight_used_gb:.1f}/{hw2.hbf_weight_zone_gb:.0f} GB, "
+                f"KV {fp16.hbf_kv_used_gb:.1f}/{hw2.hbf_kv_zone_gb:.0f} GB); {b32_note}"
+            )
+            hbf_bw_note = (
+                f"G2 {metrics['hbf_g2_bw_tbs']:.1f} TB/s, G3 {metrics['hbf_g3_bw_tbs']:.1f} TB/s "
+                f"({hw3.hbf_stacks}x {hw3.hbf_capacity_gb_per_stack:.0f} GB, "
+                f"{hw3.hbf_stacks * hw3.hbf_dies_per_stack * hw3.hbf_planes_per_die} planes)"
+            )
+            ucie_note = (
+                f"G3: {metrics['ucie_g3_edge_mm']:.1f} mm/side ({hw3.ucie_modules_x64 // 2}x x64 @ 1.1 mm); "
+                f"G2: {metrics['ucie_g2_edge_mm']:.1f} mm/side"
+            )
+
+        # Ingest Hierarchical Multi-Tier Roofline report
+        rpath = roofline_path or (self.repo_root / "docs/reports/m0_roofline_report.json")
+        if rpath.exists():
+            rdata = json.loads(rpath.read_text(encoding="utf-8"))
+            self.roofline_data = rdata
+
+            def _find_pt(model_name: str, hw_name: str, mode: str, kernel: str) -> Dict[str, Any]:
+                analysis = next(
+                    a for a in rdata["analyses"] if a["model_name"] == model_name and a["hw_name"] == hw_name
+                )
+                return next(p for p in analysis["points"] if p["mode"] == mode and p["kernel"] == kernel)
+
+            m4_msa2_b1 = _find_pt("MiniMax-M4", "SiP-v1-G3", "Decode B=1", "MSA2_Sparse_Attn_Core")
+            glm_mla_b1 = _find_pt("GLM-5.3", "SiP-v1-G3", "Decode B=1", "MLA_DSA_Core")
+            m4_moe_pre = _find_pt("MiniMax-M4", "SiP-v1-G3", "Prefill 32K", "MoE_Routed_Experts_FP4")
+            m4_moe_b32_g3 = _find_pt("MiniMax-M4", "SiP-v1-G3", "Decode B=32", "MoE_Routed_Experts_FP4")
+            m4_moe_b32_nvme = _find_pt("MiniMax-M4", "NVMe-Ref", "Decode B=32", "MoE_Routed_Experts_FP4")
+            m4_qkv_b1 = _find_pt("MiniMax-M4", "SiP-v1-G3", "Decode B=1", "MSA2_QKV_O_Proj")
+
+            metrics["m4_msa2_core_oi"] = round(m4_msa2_b1["oi_flop_per_byte"], 2)
+            metrics["glm_mla_core_oi"] = round(glm_mla_b1["oi_flop_per_byte"], 2)
+            metrics["m4_vs_glm_oi_ratio"] = round(
+                m4_msa2_b1["oi_flop_per_byte"] / glm_mla_b1["oi_flop_per_byte"], 2
+            )
+            metrics["m4_moe_prefill_oi"] = round(m4_moe_pre["oi_flop_per_byte"], 2)
+            metrics["m4_moe_b32_g3_oi"] = round(m4_moe_b32_g3["oi_flop_per_byte"], 2)
+            metrics["m4_moe_b32_g3_tflops"] = round(m4_moe_b32_g3["attainable_tflops"], 1)
+            metrics["m4_moe_b32_nvme_tflops"] = round(m4_moe_b32_nvme["attainable_tflops"], 2)
+            metrics["m4_moe_b32_vs_nvme_x"] = round(
+                m4_moe_b32_g3["attainable_tflops"] / m4_moe_b32_nvme["attainable_tflops"], 1
+            )
+            metrics["m4_sfu_flops_per_exp"] = round(float(m4_msa2_b1["sfu_flops_per_exp"]), 1)
+            metrics["glm_sfu_flops_per_exp"] = round(float(glm_mla_b1["sfu_flops_per_exp"]), 1)
+            metrics["m4_qkv_b1_tflops"] = round(m4_qkv_b1["attainable_tflops"], 1)
+            metrics["m4_qkv_b1_pct_peak"] = round(m4_qkv_b1["pct_of_compute_peak"], 1)
+
         self.live_metrics = metrics
 
         req_bindings = {
@@ -150,7 +239,11 @@ class OntologyGraph:
                 f"{metrics['minimax_m4_total_params_t']:.3f}T / {metrics['minimax_m4_active_params_b']:.2f}B, "
                 f"{metrics['minimax_m4_kv_block_bytes']} B block, {metrics['minimax_m4_kv_1m_gib']:.2f} GiB @ 1M"
             ),
-            "minimax_m4_mem_fit_b16": "Batch=16 PASS (HBM 68.5/128 GB, HBF Wt 1509.3/1548 GB, KV 283.5/500 GB); Batch=32 KV overflow",
+            "glm_5_3_params": (
+                f"{metrics['glm_5_3_total_params_t']:.3f}T / {metrics['glm_5_3_active_params_b']:.2f}B"
+            ),
+            "minimax_m4_mem_fit_b16": mem_fit_note,
+            "hbf_bw_grades": hbf_bw_note,
             "minimax_m4_kv_stall_b32": (
                 f"G2/G3: {metrics['g2_b32_kv_stall_ms']:.2f} ms / {metrics['g3_b32_kv_stall_ms']:.2f} ms "
                 f"(vs NVMe-Ref {metrics['nvme_b32_kv_stall_ms']:.2f} ms)"
@@ -163,7 +256,23 @@ class OntologyGraph:
                 f"HBF Base {metrics['hbf_base_g2_mm2']:.1f}-{metrics['hbf_base_g3_mm2']:.1f} mm2/ea; "
                 f"Pkg {metrics['g2_b32_power_w']:.1f}-{metrics['g3_b32_power_w']:.1f} W"
             ),
+            "ucie_shoreline_g3": ucie_note,
         }
+        if "m4_msa2_core_oi" in metrics:
+            req_bindings["roofline_msa2_oi"] = (
+                f"{metrics['m4_msa2_core_oi']:.2f} FLOP/B vs GLM {metrics['glm_mla_core_oi']:.2f} "
+                f"({metrics['m4_vs_glm_oi_ratio']:.2f}x), HBM4 ridge 382.35"
+            )
+            req_bindings["roofline_moe_prefill_oi"] = (
+                f"Prefill 32K OI={metrics['m4_moe_prefill_oi']:.2f} FLOP/B (2600 TFLOPS); "
+                f"Decode B=32 G3 {metrics['m4_moe_b32_g3_tflops']:.1f} vs NVMe {metrics['m4_moe_b32_nvme_tflops']:.2f} TFLOPS "
+                f"({metrics['m4_moe_b32_vs_nvme_x']:.1f}x)"
+            )
+            req_bindings["roofline_sfu_ratio"] = (
+                f"{metrics['m4_sfu_flops_per_exp']:.0f} FLOP/exp "
+                f"(vs GLM-5.3 {metrics['glm_sfu_flops_per_exp']:.0f} FLOP/exp)"
+            )
+
         for req in self.objects_by_type.get("Requirement", []):
             key = req.get("metric_key")
             if key in req_bindings:
@@ -285,10 +394,30 @@ class OntologyGraph:
         for req in self.objects_by_type.get("Requirement", []):
             impl = self.incoming(req["id"], "implements_requirement")
             gates = self.outgoing(req["id"], "verified_by_gate")
+            spec_links = self.outgoing(req["id"], "derived_from_spec")
             if not impl:
                 errors.append(f"Requirement '{req['id']}' has no implementing WorkItem/HardwareBlock")
             if not gates:
                 errors.append(f"Requirement '{req['id']}' has no verified_by_gate link")
+            if not spec_links:
+                errors.append(f"Requirement '{req['id']}' has no derived_from_spec link")
+            else:
+                src_id = req.get("source_spec_id")
+                spec_targets = {l["to"] for l in spec_links}
+                if src_id not in spec_targets:
+                    errors.append(
+                        f"Requirement '{req['id']}' source_spec_id '{src_id}' missing from derived_from_spec links {sorted(spec_targets)}"
+                    )
+                elif src_id in seen_ids:
+                    src_type, src_obj = self.get(src_id)
+                    if src_type != "ReferenceSpec" or src_obj.get("status") != "active":
+                        errors.append(
+                            f"Requirement '{req['id']}' source_spec_id '{src_id}' must reference an active ReferenceSpec"
+                        )
+
+        for ref in self.objects_by_type.get("ReferenceSpec", []):
+            if ref.get("status") == "active" and not self.incoming(ref["id"], "derived_from_spec"):
+                errors.append(f"Active ReferenceSpec '{ref['id']}' has no incoming derived_from_spec link")
 
         for blk in self.objects_by_type.get("HardwareBlock", []):
             chip_links = self.outgoing(blk["id"], "part_of_chiplet")
@@ -316,7 +445,7 @@ class OntologyGraph:
                     if not p.exists():
                         errors.append(f"Verified WorkItem '{wi['id']}' artifact missing on disk: {art_obj['repo_path']}")
 
-        # 6. Live M0 quantitative threshold checks
+        # 6. Live M0 quantitative threshold & VCRM rule checks
         if check_live_metrics and self.live_metrics:
             m = self.live_metrics
             if not (2.68 <= m["minimax_m4_total_params_t"] <= 2.78):
@@ -333,13 +462,24 @@ class OntologyGraph:
                 errors.append(f"M0 metric regression: NPU die area {m['npu_g3_mm2']} mm2 >= 858.0")
             if m["hbf_base_g3_mm2"] >= 154.0:
                 errors.append(f"M0 metric regression: HBF base die {m['hbf_base_g3_mm2']} mm2 >= 154.0")
+            if "m4_vs_glm_oi_ratio" in m and m["m4_vs_glm_oi_ratio"] < 3.5:
+                errors.append(
+                    f"M0 roofline regression: MSA2 vs MLA OI ratio {m['m4_vs_glm_oi_ratio']}x < 3.5x"
+                )
+            vcrm = evaluate_vcrm(self)
+            for row in vcrm["rows"]:
+                if row["verdict"] == "FAIL":
+                    errors.append(
+                        f"VCRM rule FAILED for {row['id']}: {row['rule_detail']} (margin {row['margin_pct']}%)"
+                    )
 
         return errors
 
     def compute_rollups(self) -> Dict[str, Any]:
-        """Compute milestone progress, ready queue, critical path, risk counts, and block readiness."""
+        """Compute milestone progress, ready queue, critical path, VCRM, roofline, and block readiness."""
         work_items = sorted(self.objects_by_type.get("WorkItem", []), key=lambda x: x["id"])
         milestones = sorted(self.objects_by_type.get("ProgramMilestone", []), key=lambda x: x["id"])
+        refs = self.objects_by_type.get("ReferenceSpec", [])
         reqs = self.objects_by_type.get("Requirement", [])
         gates = self.objects_by_type.get("VerificationGate", [])
         drs = self.objects_by_type.get("DecisionOrRisk", [])
@@ -439,9 +579,28 @@ class OntologyGraph:
         for r in open_risks:
             risk_by_sev[r["severity"]] += 1
 
+        vcrm_summary = evaluate_vcrm(self)["summary"]
+        m = self.live_metrics
+        roofline_summary: Dict[str, Any] = {}
+        if "m4_msa2_core_oi" in m:
+            roofline_summary = {
+                "m4_msa2_core_oi": m["m4_msa2_core_oi"],
+                "glm_mla_core_oi": m["glm_mla_core_oi"],
+                "m4_vs_glm_oi_ratio": m["m4_vs_glm_oi_ratio"],
+                "m4_moe_prefill_oi": m["m4_moe_prefill_oi"],
+                "m4_moe_b32_g3_tflops": m["m4_moe_b32_g3_tflops"],
+                "m4_moe_b32_nvme_tflops": m["m4_moe_b32_nvme_tflops"],
+                "m4_moe_b32_vs_nvme_x": m["m4_moe_b32_vs_nvme_x"],
+                "m4_sfu_flops_per_exp": m["m4_sfu_flops_per_exp"],
+                "m4_qkv_b1_tflops": m["m4_qkv_b1_tflops"],
+                "m4_qkv_b1_pct_peak": m["m4_qkv_b1_pct_peak"],
+            }
+
         return {
             "total_objects": len(self.object_index),
             "total_links": len(self.links),
+            "reference_specs_active": sum(1 for r in refs if r.get("status") == "active"),
+            "reference_specs_excluded": sum(1 for r in refs if r.get("status") == "excluded"),
             "overall_work_items_total": total_wi,
             "overall_work_items_verified": verified_wi,
             "overall_completion_pct": round((verified_wi / total_wi * 100.0) if total_wi else 0.0, 1),
@@ -452,6 +611,8 @@ class OntologyGraph:
             "open_risks_total": len(open_risks),
             "open_risks_by_severity": {k: risk_by_sev[k] for k in ("high", "medium", "low") if risk_by_sev[k]},
             "adrs_accepted": sum(1 for d in drs if d["kind"] == "ADR" and d["status"] == "accepted"),
+            "vcrm_summary": vcrm_summary,
+            "roofline_summary": roofline_summary,
             "milestone_progress": ms_progress,
             "ready_queue": ready_queue,
             "critical_path": critical_path,
@@ -565,13 +726,17 @@ def main() -> int:
 
     if args.summary:
         rollups = graph.compute_rollups()
+        vs = rollups["vcrm_summary"]
         print(
             f"Objects: {rollups['total_objects']} | Links: {rollups['total_links']} | "
+            f"ReferenceSpecs: {rollups['reference_specs_active']} active / {rollups['reference_specs_excluded']} excluded | "
             f"Progress: {rollups['overall_work_items_verified']}/{rollups['overall_work_items_total']} "
             f"({rollups['overall_completion_pct']:.1f}%)"
         )
         print(
             f"Requirements verified: {rollups['requirements_verified']}/{rollups['requirements_total']} | "
+            f"VCRM M0: {vs['passed_m0']}/{vs['evaluated_m0']} PASS ({vs['failed_m0']} FAIL, {vs['pending_m1_m3']} pending, "
+            f"spec coverage {vs['spec_coverage_pct']:.1f}%) | "
             f"Gates passing: {rollups['gates_passing']}/{rollups['gates_total']} | "
             f"Open risks: {rollups['open_risks_total']} {rollups['open_risks_by_severity']}"
         )
@@ -587,6 +752,11 @@ def main() -> int:
                 f"G2 b32 {m['g2_b32_tps']} tok/s (stall {m['g2_b32_kv_stall_ms']} ms), "
                 f"pSLC {m['pslc_lifetime_years']} yrs, NPU {m['npu_g3_mm2']} mm2"
             )
+            if "m4_msa2_core_oi" in m:
+                print(
+                    f"Roofline: MSA2 Core OI {m['m4_msa2_core_oi']} vs GLM {m['glm_mla_core_oi']} ({m['m4_vs_glm_oi_ratio']}x), "
+                    f"MoE Prefill 32K OI {m['m4_moe_prefill_oi']}, SFU {m['m4_sfu_flops_per_exp']:.0f} FLOP/exp"
+                )
 
     return exit_code
 

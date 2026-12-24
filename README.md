@@ -58,27 +58,43 @@ flowchart LR
 
 ---
 
+## 참조 스펙 → 요구사항 → VCRM → Roofline 계보
+
+| 단계 | 산출물 | 핵심 지표 |
+| :--- | :--- | :--- |
+| **1. Reference Spec Catalog** | [docs/references/SPEC_CATALOG.md](docs/references/SPEC_CATALOG.md) | Active **10개** (MiniMax-M4, MSA2, MFlashKV, GLM-5.3, OCP HBF, SK hynix V9/V10, UCIe 4.0, ASAP7, GT2N, Interposer) + Excluded Audit **2개** (FreePDK3, PROBE3.0) |
+| **2. Requirement Extraction & VCRM** | [docs/VCRM.md](docs/VCRM.md) | **18 Requirements** · Spec Coverage **100.0%** · M0 정량 검증 **11/11 PASS** (Margin % + `A/S/I/T` 4-method matrix) |
+| **3. Hierarchical Multi-Tier Roofline** | [m0_roofline_report.md](docs/reports/m0_roofline_report.md) · [m0_roofline_chart.svg](docs/reports/m0_roofline_chart.svg) | MSA2 Core OI **`403.83 FLOP/B`** (**3.65×** vs GLM `110.70`, `compute_bound` @ B=1) · SFU **`896 FLOP/exp`** · MoE Prefill 32K OI **`1349.27`** (`compute_bound`) |
+
+![Hierarchical Multi-Tier Roofline](docs/reports/m0_roofline_chart.svg)
+
+---
+
 ## 디렉터리 구조
 
 ```text
 .
-├── .github/workflows/ci.yml      # 시뮬레이터 + Ontology 무결성/드리프트 검증 CI
+├── .github/workflows/ci.yml      # 시뮬레이터 + Roofline + Ontology/VCRM 4-file 드리프트 검증 CI
 ├── configs/
 │   ├── models/                   # minimax_m4.json, glm_5_3.json
 │   └── hardware/                 # openhbf_sip_v1_{grade2,grade3,pure_hbf}.json, nvme_ssd_offload_ref.json
 ├── docs/
 │   ├── ROADMAP.md                # M0 → M3 단계별 개발 로드맵
 │   ├── TRACKER.md                # [자동 생성] Palantir-style Ontology 진행 현황 보드
+│   ├── VCRM.md                   # [자동 생성] Verification Cross-Reference Matrix (A/S/I/T + Margin %)
+│   ├── references/
+│   │   └── SPEC_CATALOG.md       # [자동 생성] 참조 스펙 카탈로그 및 조항 추출 추적성
 │   ├── architecture/             # 01_system ~ 05_pdk_and_gds_strategy 스펙 문서
-│   └── reports/                  # M0 베이스라인 시뮬레이션 리포트 (Markdown + JSON)
+│   └── reports/                  # M0 시뮬레이션 & Roofline 리포트 (MD/JSON/SVG)
 ├── ontology/
-│   ├── schema.json               # 9 Object Types · 11 Link Types · 4 Kinetic Actions
-│   ├── data/                     # Milestones, Requirements, Chiplets, Blocks, Interfaces, WorkItems, Gates, Artifacts, ADR/Risks, Links
-│   ├── engine.py                 # 그래프/DAG/디스크/M0지표 검증, Rollup, Critical Path, Kinetic Action CLI
-│   ├── render.py                 # 결정론적 docs/TRACKER.md & ontology/snapshot.json 생성기
+│   ├── schema.json               # v1.1.0: 10 Object Types · 12 Link Types · 4 Kinetic Actions
+│   ├── data/                     # ReferenceSpecs, Milestones, Requirements(18), Chiplets, Blocks, Interfaces, WorkItems, Gates, Artifacts, ADR/Risks, Links
+│   ├── vcrm.py                   # 라이브 M0/Roofline 지표 기반 VCRM 마진 & A/S/I/T 평가기
+│   ├── engine.py                 # 그래프/DAG/스펙 커버리지/VCRM 검증, Rollup, Critical Path, Kinetic Action CLI
+│   ├── render.py                 # 결정론적 TRACKER/SPEC_CATALOG/VCRM/snapshot.json 생성기
 │   ├── sync_github.py            # GitHub Milestones / Labels / Issues 멱등(idempotent) 동기화
-│   └── tests/                    # Ontology 무결성·가드레일 unittest
-├── sim/arch_model/               # 순수 Python 3.12 표준 라이브러리 시뮬레이터 및 unittest
+│   └── tests/                    # Ontology · ReferenceSpec · VCRM unittest (9/9)
+├── sim/arch_model/               # 순수 Python 3.12 표준 라이브러리 시뮬레이터 & Roofline 분석기 (11/11)
 ├── rtl/                          # [M1 예정] Parameterized SystemVerilog RTL
 ├── verif/                        # [M1 예정] Verilator + Python Golden Co-Sim
 └── phys/                         # [M2 예정] OpenROAD (ASAP7, GT2N) + 2.5D Interposer GDS
@@ -88,17 +104,21 @@ flowchart LR
 
 ## Palantir-Style Ontology 진척 관리
 
-단순 체크리스트 대신 **Semantic Layer(9 Object Types · 11 Typed Links) + Kinetic Layer(가드레일 Action) + Operational Board** 구조로 Concept-to-GDS 전체 추적성을 관리합니다.
+단순 체크리스트 대신 **Semantic Layer(10 Object Types · 12 Typed Links) + Kinetic Layer(가드레일 Action) + Operational Board / VCRM / Spec Catalog** 구조로 Concept-to-GDS 전체 추적성을 관리합니다.
 
-- **진행 현황 보드**: [docs/TRACKER.md](docs/TRACKER.md) (CI에서 드리프트 자동 검증)
+- **진행 현황 보드**: [docs/TRACKER.md](docs/TRACKER.md) · **VCRM**: [docs/VCRM.md](docs/VCRM.md) · **Spec Catalog**: [docs/references/SPEC_CATALOG.md](docs/references/SPEC_CATALOG.md) (CI에서 4-file 드리프트 자동 검증)
 - **GitHub 추적**: [Milestones](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/milestones) & [Issues](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues) (`WI-M1-01` .. `WI-M3-02` 자동 동기화)
 - **주요 명령어**:
   ```bash
-  # Ontology 무결성·DAG·M0 지표 검증 및 KPI 요약
+  # Ontology 무결성·Spec 커버리지·VCRM 마진·M0 지표 검증 및 KPI 요약
   python3 -m ontology.engine --validate --summary
 
-  # docs/TRACKER.md 및 ontology/snapshot.json 결정론적 재생성
-  python3 -m ontology.render --out-md docs/TRACKER.md --out-snapshot ontology/snapshot.json
+  # docs/TRACKER.md, SPEC_CATALOG.md, VCRM.md, ontology/snapshot.json 결정론적 재생성
+  python3 -m ontology.render \
+    --out-md docs/TRACKER.md \
+    --out-specs docs/references/SPEC_CATALOG.md \
+    --out-vcrm docs/VCRM.md \
+    --out-snapshot ontology/snapshot.json
 
   # GitHub Milestones / Labels / Issues 멱등 동기화 (미리보기 / 반영)
   python3 -m ontology.sync_github --dry-run
@@ -113,7 +133,7 @@ flowchart LR
 ## 빠른 실행 (외부 pip 의존성 없음)
 
 ```bash
-# 전체 단위 테스트 실행 (시뮬레이터 + Ontology)
+# 전체 단위 테스트 실행 (시뮬레이터 + Roofline 11/11, Ontology + VCRM 9/9)
 python3 -m unittest discover -s sim/arch_model/tests -v
 python3 -m unittest discover -s ontology/tests -v
 
@@ -121,6 +141,12 @@ python3 -m unittest discover -s ontology/tests -v
 python3 -m sim.arch_model.run_sim --suite \
   --out-md docs/reports/m0_baseline_sim_report.md \
   --out-json docs/reports/m0_baseline_sim_report.json
+
+# 계층형 다중 티어 Roofline 분석 및 Log-Log SVG 차트 생성
+python3 -m sim.arch_model.roofline \
+  --out-md docs/reports/m0_roofline_report.md \
+  --out-json docs/reports/m0_roofline_report.json \
+  --out-svg docs/reports/m0_roofline_chart.svg
 
 # 단일 구성 시뮬레이션 예시 (MiniMax-M4, Grade-3 HBF, Batch=16, 1M Context)
 python3 -m sim.arch_model.run_sim \

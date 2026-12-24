@@ -1,12 +1,12 @@
 [
   {
     "id": "GATE-M0-SIM-UNIT",
-    "title": "M0 Simulator Unit Tests (8/8)",
+    "title": "M0 Simulator Unit Tests (11/11)",
     "milestone_id": "MS-M0",
     "gate_type": "CI_UnitTest",
     "status": "passing",
     "command_or_check": "python3 -m unittest discover -s sim/arch_model/tests -v",
-    "result_summary": "8/8 OK in 0.194s (GitHub Actions run #51656369656)"
+    "result_summary": "11/11 OK (8 arch_model + 3 roofline)"
   },
   {
     "id": "GATE-M0-SIM-SUITE",
@@ -18,13 +18,22 @@
     "result_summary": "MiniMax-M4 2.723T/67.26B, 4096 B block, 0.00 ms KV stall, 7.01 yr pSLC, 390.6-400.8 mm2 NPU"
   },
   {
+    "id": "GATE-M0-ROOFLINE",
+    "title": "M0 Hierarchical Multi-Tier Roofline Gate",
+    "milestone_id": "MS-M0",
+    "gate_type": "AnalyticalReport",
+    "status": "passing",
+    "command_or_check": "python3 -m sim.arch_model.roofline --out-md docs/reports/m0_roofline_report.md --out-json docs/reports/m0_roofline_report.json --out-svg docs/reports/m0_roofline_chart.svg",
+    "result_summary": "MSA2 Core OI=403.83 FLOP/B (compute_bound > 382.35), SFU=896 FLOP/exp, MoE Prefill 32K OI=1349.3 (compute_bound)"
+  },
+  {
     "id": "GATE-M0-ONTOLOGY",
-    "title": "Ontology Integrity, DAG, Disk & Drift Check",
+    "title": "Ontology, Spec Lineage, VCRM & Drift Gate",
     "milestone_id": "MS-M0",
     "gate_type": "GovernanceGate",
     "status": "passing",
     "command_or_check": "python3 -m ontology.engine --validate && python3 -m unittest discover -s ontology/tests -v",
-    "result_summary": "Schema, referential integrity, DAG acyclicity, disk artifacts, and M0 live-metric checks active"
+    "result_summary": "10 Object Types, 12 ReferenceSpecs, 18 Requirements, VCRM margins, DAG & 4-file zero-drift checks active"
   },
   {
     "id": "GATE-M1-RTL-LINT",

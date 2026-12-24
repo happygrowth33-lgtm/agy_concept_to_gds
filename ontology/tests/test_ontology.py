@@ -1,4 +1,4 @@
-"""Unit tests for the Palantir-style Concept-to-GDS ontology system."""
+"""Unit tests for the Palantir-style Concept-to-GDS ontology, ReferenceSpec, and VCRM system."""
 
 from __future__ import annotations
 
@@ -7,7 +7,15 @@ import json
 import unittest
 from pathlib import Path
 
-from ontology import OntologyGraph, OntologyValidationError, render_snapshot, render_tracker_md
+from ontology import (
+    OntologyGraph,
+    OntologyValidationError,
+    evaluate_vcrm,
+    render_snapshot,
+    render_spec_catalog_md,
+    render_tracker_md,
+    render_vcrm_md,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -22,7 +30,6 @@ class TestOntologySystem(unittest.TestCase):
 
     def test_cycle_detection_rejects_cyclic_depends_on(self) -> None:
         g = copy.deepcopy(self.graph)
-        # WI-M1-01 -> WI-M1-02 -> WI-M1-01 cycle
         g.links.append({"type": "depends_on", "from": "WI-M1-01", "to": "WI-M1-02"})
         errors = g.validate(check_disk=False, check_live_metrics=False)
         self.assertTrue(any("Cycle in WorkItem depends_on graph" in e for e in errors), errors)
@@ -35,27 +42,75 @@ class TestOntologySystem(unittest.TestCase):
         self.assertTrue(any("dangling target 'CHIP-NONEXISTENT'" in e for e in errors), errors)
         self.assertTrue(any("invalid source type WorkItem for part_of_chiplet" in e for e in errors), errors)
 
+    def test_ungrounded_requirement_and_unused_active_spec_fail(self) -> None:
+        g = copy.deepcopy(self.graph)
+        g.links = [
+            lnk
+            for lnk in g.links
+            if not (lnk["type"] == "derived_from_spec" and lnk["from"] == "REQ-MOD-002")
+        ]
+        errors = g.validate(check_disk=False, check_live_metrics=False)
+        self.assertTrue(any("REQ-MOD-002" in e and "derived_from_spec" in e for e in errors), errors)
+
+        g2 = copy.deepcopy(self.graph)
+        g2.links = [
+            lnk
+            for lnk in g2.links
+            if not (lnk["type"] == "derived_from_spec" and lnk["to"] == "REF-PDK-INTERPOSER")
+        ]
+        errors2 = g2.validate(check_disk=False, check_live_metrics=False)
+        self.assertTrue(any("REF-PDK-INTERPOSER" in e and "no incoming derived_from_spec" in e for e in errors2), errors2)
+
+    def test_vcrm_evaluation_and_regression_detection(self) -> None:
+        vcrm = evaluate_vcrm(self.graph)
+        s = vcrm["summary"]
+        self.assertEqual(s["total"], 18)
+        self.assertEqual(s["evaluated_m0"], 11)
+        self.assertEqual(s["passed_m0"], 11)
+        self.assertEqual(s["failed_m0"], 0)
+        self.assertEqual(s["pending_m1_m3"], 7)
+        self.assertEqual(s["spec_coverage_pct"], 100.0)
+
+        rows = {r["id"]: r for r in vcrm["rows"]}
+        self.assertEqual(rows["REQ-ROOF-001"]["verdict"], "PASS")
+        self.assertGreater(rows["REQ-ROOF-001"]["margin_pct"], 0.0)
+        self.assertEqual(rows["REQ-LAT-001"]["margin_pct"], 100.0)
+
+        # Mutate a live metric to regress and confirm FAIL + validation error
+        g_bad = copy.deepcopy(self.graph)
+        g_bad.live_metrics["m4_msa2_core_oi"] = 250.0
+        vcrm_bad = evaluate_vcrm(g_bad)
+        bad_rows = {r["id"]: r for r in vcrm_bad["rows"]}
+        self.assertEqual(bad_rows["REQ-ROOF-001"]["verdict"], "FAIL")
+        self.assertLess(bad_rows["REQ-ROOF-001"]["margin_pct"], 0.0)
+        errs = g_bad.validate(check_disk=False, check_live_metrics=True)
+        self.assertTrue(any("VCRM rule FAILED for REQ-ROOF-001" in e for e in errs), errs)
+
     def test_kinetic_transition_guardrails(self) -> None:
         g = copy.deepcopy(self.graph)
-        # Cannot start WI-M1-02 before WI-M1-01 is verified
         with self.assertRaises(OntologyValidationError):
             g.transition_work_item("WI-M1-02", "in_progress")
-        # Cannot mark WI-M1-01 verified while GATE-M1-RTL-LINT is pending
         with self.assertRaises(OntologyValidationError):
             g.transition_work_item("WI-M1-01", "verified")
-        # Legal transition on ready WI-M1-01 -> in_progress
         res = g.transition_work_item("WI-M1-01", "in_progress", reason="start RTL", save=False)
         self.assertEqual(res["to"], "in_progress")
 
-    def test_live_m0_metrics_ingested(self) -> None:
+    def test_live_m0_and_roofline_metrics_ingested(self) -> None:
         m = self.graph.live_metrics
         self.assertAlmostEqual(m["minimax_m4_total_params_t"], 2.723, places=3)
         self.assertAlmostEqual(m["minimax_m4_active_params_b"], 67.26, places=2)
         self.assertEqual(m["minimax_m4_kv_block_bytes"], 4096)
         self.assertLess(m["g2_b32_kv_stall_ms"], 0.05)
         self.assertGreater(m["pslc_lifetime_years"], 7.0)
+        self.assertTrue(m["g2_b16_fits_all"])
+        self.assertGreaterEqual(m["m4_msa2_core_oi"], 382.35)
+        self.assertGreaterEqual(m["m4_vs_glm_oi_ratio"], 3.5)
+        self.assertEqual(m["m4_sfu_flops_per_exp"], 896.0)
+        self.assertAlmostEqual(m["ucie_g3_edge_mm"], 17.6, places=1)
         _, req = self.graph.get("REQ-MOD-001")
         self.assertIn("2.723T", req["measured_value"])
+        _, rreq = self.graph.get("REQ-ROOF-001")
+        self.assertIn("403.83", rreq["measured_value"])
 
     def test_ready_queue_and_critical_path(self) -> None:
         rollups = self.graph.compute_rollups()
@@ -66,10 +121,10 @@ class TestOntologySystem(unittest.TestCase):
         self.assertEqual(cp[0], "WI-M1-01")
         self.assertEqual(cp[-1], "WI-M3-02")
 
-    def test_render_is_deterministic(self) -> None:
-        md1 = render_tracker_md(self.graph)
-        md2 = render_tracker_md(self.graph)
-        self.assertEqual(md1, md2)
+    def test_render_all_views_deterministic(self) -> None:
+        self.assertEqual(render_tracker_md(self.graph), render_tracker_md(self.graph))
+        self.assertEqual(render_spec_catalog_md(self.graph), render_spec_catalog_md(self.graph))
+        self.assertEqual(render_vcrm_md(self.graph), render_vcrm_md(self.graph))
         snap1 = json.dumps(render_snapshot(self.graph), sort_keys=True)
         snap2 = json.dumps(render_snapshot(self.graph), sort_keys=True)
         self.assertEqual(snap1, snap2)
