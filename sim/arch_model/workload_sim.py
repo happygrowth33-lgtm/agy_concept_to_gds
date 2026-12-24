@@ -10,6 +10,8 @@ from .memory_model import (
     model_hbf_expert_stream_us,
     model_hbf_kv_fetch_us,
     model_nand_endurance,
+    model_ssd_expert_stream_us,
+    model_ssd_kv_fetch_us,
 )
 from .ppa_model import estimate_ppa
 from .schema import (
@@ -59,7 +61,7 @@ def simulate_prefill(
         + (routed_flops_per_tok * prompt_len) / (fp4_tflops * 1e12)
     )
 
-    # During large prefill, nearly all experts are read once per layer from HBF
+    # During large prefill, nearly all experts are read once per layer from HBF/SSD
     hbm_bytes = stats.non_routed_weight_gb * 1e9 if hw.hbm_stacks > 0 else 0.0
     hbf_bytes = (
         stats.routed_weight_gb * 1e9
@@ -69,7 +71,13 @@ def simulate_prefill(
     kv_write_bytes = prompt_len * model.kv_bytes_per_token_all_layers
 
     hbm_s = hbm_bytes / (max(1e-6, hw.hbm_eff_bw_gbs) * 1e9) if hw.hbm_stacks > 0 else 0.0
-    hbf_s = (hbf_bytes + kv_write_bytes) / (max(1e-6, hw.effective_hbf_sustained_bw_gbs) * 1e9)
+    if hw.hbf_stacks > 0:
+        cold_bw = hw.effective_hbf_sustained_bw_gbs
+    elif hw.has_l3_ssd:
+        cold_bw = hw.ssd_eff_bw_gbs
+    else:
+        cold_bw = hw.hbm_eff_bw_gbs
+    hbf_s = (hbf_bytes + kv_write_bytes) / (max(1e-6, cold_bw) * 1e9)
     mem_s = max(hbm_s, hbf_s)
 
     ttft_s = max(compute_s, mem_s) + 0.15 * min(compute_s, mem_s)
@@ -92,6 +100,7 @@ def simulate_decode(
     override_tR_4kb_us: float | None = None,
     override_hbm_kv_hit_rate: float | None = None,
     override_lookahead_layers: int | None = None,
+    override_hbf_kv_hit_rate: float | None = None,
 ) -> SimulationResult:
     """Run layer-by-layer cycle-approximate decode simulation."""
     stats = compute_model_stats(model)
@@ -101,11 +110,21 @@ def simulate_decode(
 
     footprint = compute_memory_footprint(model, hw, context_len, batch_size)
     kv_hit_rate = footprint.hbm_kv_hit_rate if override_hbm_kv_hit_rate is None else override_hbm_kv_hit_rate
+    hbf_kv_hit_rate = (
+        footprint.hbf_kv_hit_rate if override_hbf_kv_hit_rate is None else override_hbf_kv_hit_rate
+    )
+    use_l3_path = hw.has_l3_ssd or hw.hbf_stacks == 0
 
     fp8_tflops = max(1e-6, hw.npu_peak_tflops_fp8 * hw.npu_compute_efficiency)
     fp4_tflops = max(1e-6, hw.npu_peak_tflops_fp4 * hw.npu_compute_efficiency)
     hbm_bw_gbs = max(1e-6, hw.hbm_eff_bw_gbs) if hw.hbm_stacks > 0 else hw.effective_hbf_sustained_bw_gbs
     hbf_bw_gbs = max(1e-6, hw.effective_hbf_sustained_bw_gbs)
+
+    def _striped_non_routed_read_us(nbytes: float) -> float:
+        t_hbm = nbytes / (hbm_bw_gbs * 1e3) + hw.hbm_latency_us
+        ovh = hw.hbf_tR_weight_us * 0.25 + hw.ucie_rtt_us + hw.ecc_decode_us
+        t_comb = (nbytes / 1e3 + ovh * hbf_bw_gbs) / max(1e-6, hbm_bw_gbs + hbf_bw_gbs)
+        return min(t_hbm, max(ovh, t_comb))
 
     # Per-layer compute & memory constants
     attn_weight_bytes = stats.attn_params_per_layer_m * 1e6 * model.non_routed_weight_bytes_per_param
@@ -120,12 +139,18 @@ def simulate_decode(
     )
     attn_compute_us = (attn_proj_flops + attn_core_flops) / (fp8_tflops * 1e6)
 
-    # Attention weights live in HBM4 when present, otherwise HBF (with NAND page-sense latency)
-    attn_mem_us = (
-        attn_weight_bytes / (hbm_bw_gbs * 1e3) + hw.hbm_latency_us
-        if hw.hbm_stacks > 0
-        else attn_weight_bytes / (hbf_bw_gbs * 1e3) + hw.hbf_tR_weight_us + hw.ucie_rtt_us + hw.ecc_decode_us
-    )
+    # Attention weights live in HBM4 when present (optionally dual-striped across HBM4+HBF), otherwise HBF
+    if footprint.non_routed_dual_striped:
+        attn_mem_us = _striped_non_routed_read_us(attn_weight_bytes)
+    elif hw.hbm_stacks > 0:
+        attn_mem_us = attn_weight_bytes / (hbm_bw_gbs * 1e3) + hw.hbm_latency_us
+    else:
+        attn_mem_us = (
+            attn_weight_bytes / (hbf_bw_gbs * 1e3)
+            + hw.hbf_tR_weight_us
+            + hw.ucie_rtt_us
+            + hw.ecc_decode_us
+        )
     # Include HBM hit KV read time
     total_selected_blocks_per_layer = int(round(batch_size * model.sparse_topk_blocks * (1.0 + 0.1 * (eff_draft_tokens - 1.0))))
     hit_kv_bytes = total_selected_blocks_per_layer * kv_hit_rate * model.kv_block_bytes
@@ -150,14 +175,15 @@ def simulate_decode(
     dense_ffn_params = 3.0 * model.hidden_size * model.dense_ffn_dim
     dense_ffn_bytes = dense_ffn_params * model.non_routed_weight_bytes_per_param
     dense_ffn_comp_us = (2.0 * b_eff * dense_ffn_params) / (fp8_tflops * 1e6)
-    dense_ffn_mem_us = (
-        (dense_ffn_bytes / (hbm_bw_gbs * 1e3))
-        if hw.hbm_stacks > 0
-        else (dense_ffn_bytes / (hbf_bw_gbs * 1e3) + hw.hbf_tR_weight_us)
-    )
+    if footprint.non_routed_dual_striped:
+        dense_ffn_mem_us = _striped_non_routed_read_us(dense_ffn_bytes)
+    elif hw.hbm_stacks > 0:
+        dense_ffn_mem_us = dense_ffn_bytes / (hbm_bw_gbs * 1e3)
+    else:
+        dense_ffn_mem_us = dense_ffn_bytes / (hbf_bw_gbs * 1e3) + hw.hbf_tR_weight_us
     dense_ffn_total_us = max(dense_ffn_comp_us, dense_ffn_mem_us) + 0.15 * min(dense_ffn_comp_us, dense_ffn_mem_us)
 
-    # MoE layer constants (shared expert in HBM4/FP8 + routed experts streamed from HBF/FP4 or cached in HBM)
+    # MoE layer constants (shared expert in HBM4/FP8 + routed experts streamed from HBF/FP4 or SSD)
     shared_params = stats.shared_expert_params_per_layer_m * 1e6
     shared_bytes = shared_params * model.non_routed_weight_bytes_per_param
     shared_comp_us = (2.0 * b_eff * shared_params) / (fp8_tflops * 1e6)
@@ -174,18 +200,36 @@ def simulate_decode(
     hot_experts = unique_experts * footprint.hot_expert_fraction
     cold_experts = unique_experts - hot_experts
 
+    if use_l3_path:
+        cold_total_gb = footprint.hbf_weight_used_gb + footprint.ssd_weight_used_gb
+        hbf_wt_frac = (footprint.hbf_weight_used_gb / cold_total_gb) if cold_total_gb > 1e-9 else 0.0
+        hbf_experts = cold_experts * hbf_wt_frac
+        ssd_experts = cold_experts - hbf_experts
+    else:
+        hbf_experts = cold_experts
+        ssd_experts = 0.0
+
     routed_flops = 2.0 * b_eff * model.top_k_experts * expert_params
     routed_comp_us = routed_flops / (fp4_tflops * 1e6 if model.routed_weight_bytes_per_param < 0.8 else fp8_tflops * 1e6)
 
     hot_expert_mem_us = (hot_experts * expert_bytes) / (hbm_bw_gbs * 1e3) if hw.hbm_stacks > 0 else 0.0
-    cold_expert_mem_us = model_hbf_expert_stream_us(cold_experts, expert_bytes, hw)
+    cold_expert_mem_us = (
+        model_hbf_expert_stream_us(hbf_experts, expert_bytes, hw)
+        if (hbf_experts > 0.0 and hw.hbf_stacks > 0)
+        else 0.0
+    )
+    ssd_expert_mem_us = (
+        model_ssd_expert_stream_us(ssd_experts, expert_bytes, hw)
+        if ssd_experts > 0.0
+        else 0.0
+    )
 
     moe_comp_us = shared_comp_us + routed_comp_us
-    # Shared HBM reads overlap with cold HBF streaming; Pure-HBF serializes shared+cold on HBF link
+    # Shared HBM reads overlap with cold HBF/SSD streaming; Pure-HBF serializes shared+cold on HBF link
     moe_mem_us = (
-        max(shared_mem_us + hot_expert_mem_us, cold_expert_mem_us)
+        max(shared_mem_us + hot_expert_mem_us, cold_expert_mem_us, ssd_expert_mem_us)
         if hw.hbm_stacks > 0
-        else shared_mem_us + cold_expert_mem_us
+        else max(shared_mem_us + cold_expert_mem_us, ssd_expert_mem_us)
     )
     moe_total_us = max(moe_comp_us, moe_mem_us) + 0.15 * min(moe_comp_us, moe_mem_us)
 
@@ -210,7 +254,7 @@ def simulate_decode(
         l_moe_mem = dense_ffn_mem_us if is_dense else moe_mem_us
         l_moe_total = dense_ffn_total_us if is_dense else moe_total_us
         l_unique_exp = 0.0 if is_dense else unique_experts
-        l_cold_exp_bytes = 0.0 if is_dense else cold_experts * expert_bytes
+        l_hbf_exp_bytes = 0.0 if is_dense else hbf_experts * expert_bytes
 
         # First `m` layers are pinned in HBM4 when HBM is present → 0 misses
         is_pinned = (layer_idx < lookahead) and (hw.hbm_stacks > 0)
@@ -219,9 +263,30 @@ def simulate_decode(
         else:
             kv_miss_blocks = max(0, int(math.ceil(total_selected_blocks_per_layer * (1.0 - kv_hit_rate))))
 
-        kv_fetch_us, kv_sense_us, kv_xfer_us, kv_ovh_us = model_hbf_kv_fetch_us(
-            kv_miss_blocks, model.kv_block_bytes, hw, override_tR_4kb_us=override_tR_4kb_us
-        )
+        if use_l3_path:
+            l2_blocks = int(round(kv_miss_blocks * hbf_kv_hit_rate)) if hw.hbf_stacks > 0 else 0
+            l3_blocks = max(0, kv_miss_blocks - l2_blocks)
+            l2_fetch_us, l2_sense_us, l2_xfer_us, l2_ovh_us = (
+                model_hbf_kv_fetch_us(l2_blocks, model.kv_block_bytes, hw, override_tR_4kb_us=override_tR_4kb_us)
+                if hw.hbf_stacks > 0
+                else (0.0, 0.0, 0.0, 0.0)
+            )
+            l3_fetch_us, l3_sense_us, l3_xfer_us, l3_ovh_us = model_ssd_kv_fetch_us(
+                l3_blocks, model.kv_block_bytes, hw
+            )
+            kv_fetch_us = max(l2_fetch_us, l3_fetch_us)
+            if l3_fetch_us >= l2_fetch_us:
+                kv_sense_us, kv_xfer_us, kv_ovh_us = l3_sense_us, l3_xfer_us, l3_ovh_us
+            else:
+                kv_sense_us, kv_xfer_us, kv_ovh_us = l2_sense_us, l2_xfer_us, l2_ovh_us
+            hbf_kv_xfer_for_cont = l2_xfer_us
+            hbf_kv_miss_bytes = l2_blocks * model.kv_block_bytes
+        else:
+            kv_fetch_us, kv_sense_us, kv_xfer_us, kv_ovh_us = model_hbf_kv_fetch_us(
+                kv_miss_blocks, model.kv_block_bytes, hw, override_tR_4kb_us=override_tR_4kb_us
+            )
+            hbf_kv_xfer_for_cont = kv_xfer_us
+            hbf_kv_miss_bytes = kv_miss_blocks * model.kv_block_bytes
 
         # Lookahead window: layer n >= m computes selection at layer n-m pre-MoE
         has_la = (lookahead > 0) and (layer_idx >= lookahead)
@@ -239,8 +304,8 @@ def simulate_decode(
         kv_latency_stall_us = max(0.0, kv_fetch_us - window_us)
         # VC0 KV transfer contention: if MoE is memory-bound on the shared HBF link,
         # KV transfer bytes preempt MoE streaming bandwidth proportionally to deficit.
-        if has_la and not is_dense and l_moe_mem > l_moe_comp:
-            kv_bw_contention_us = max(0.0, kv_xfer_us - (l_moe_total - l_moe_mem))
+        if has_la and not is_dense and l_moe_mem > l_moe_comp and hbf_experts > 0.0:
+            kv_bw_contention_us = max(0.0, hbf_kv_xfer_for_cont - (l_moe_total - l_moe_mem))
         else:
             kv_bw_contention_us = 0.0
         kv_stall_us = max(kv_latency_stall_us, kv_bw_contention_us)
@@ -258,9 +323,17 @@ def simulate_decode(
         total_kv_stall_us += kv_stall_us + kv_write_stall_us
         max_kv_fetch_us = max(max_kv_fetch_us, kv_fetch_us)
 
-        kv_miss_bytes = kv_miss_blocks * model.kv_block_bytes
-        total_hbf_bytes += l_cold_exp_bytes + kv_miss_bytes
-        if hw.hbm_stacks > 0:
+        total_hbf_bytes += l_hbf_exp_bytes + hbf_kv_miss_bytes
+        if footprint.non_routed_dual_striped:
+            hbf_share = hbf_bw_gbs / max(1e-6, hbm_bw_gbs + hbf_bw_gbs)
+            total_hbf_bytes += attn_weight_bytes * hbf_share
+            total_hbm_bytes += (
+                attn_weight_bytes * (1.0 - hbf_share)
+                + idx_cache_bytes_per_layer * idx_scale
+                + hit_kv_bytes
+                + (dense_ffn_bytes if is_dense else shared_bytes + hot_experts * expert_bytes)
+            )
+        elif hw.hbm_stacks > 0:
             total_hbm_bytes += (
                 attn_weight_bytes
                 + idx_cache_bytes_per_layer * idx_scale
@@ -293,7 +366,7 @@ def simulate_decode(
                     moe_mem_us=l_moe_mem,
                     moe_total_us=l_moe_total,
                     expected_unique_experts=l_unique_exp,
-                    hbf_expert_bytes_mb=l_cold_exp_bytes / 1e6,
+                    hbf_expert_bytes_mb=l_hbf_exp_bytes / 1e6,
                     kv_miss_blocks=kv_miss_blocks,
                     kv_fetch_total_us=kv_fetch_us,
                     kv_nand_sense_us=kv_sense_us,
@@ -318,8 +391,11 @@ def simulate_decode(
 
     # Add LM head step
     lm_head_bytes = model.vocab_size * model.hidden_size * model.non_routed_weight_bytes_per_param
-    lm_head_sense_us = 0.0 if hw.hbm_stacks > 0 else hw.hbf_tR_weight_us
-    lm_head_us = lm_head_bytes / ((hbm_bw_gbs if hw.hbm_stacks > 0 else hbf_bw_gbs) * 1e3) + lm_head_sense_us
+    if footprint.non_routed_dual_striped:
+        lm_head_us = _striped_non_routed_read_us(lm_head_bytes)
+    else:
+        lm_head_sense_us = 0.0 if hw.hbm_stacks > 0 else hw.hbf_tR_weight_us
+        lm_head_us = lm_head_bytes / ((hbm_bw_gbs if hw.hbm_stacks > 0 else hbf_bw_gbs) * 1e3) + lm_head_sense_us
 
     total_step_us = total_attn_us + total_idx_us + total_moe_us + total_kv_stall_us + draft_overhead_us + lm_head_us
     total_step_ms = total_step_us / 1e3
@@ -328,10 +404,19 @@ def simulate_decode(
     total_package_tps = batch_size * per_user_tps
 
     compute_util = min(1.0, total_compute_busy_us / max(1e-6, total_step_us))
-    hbf_bw_util = min(1.0, (total_hbf_bytes / (max(1e-6, total_step_us) * 1e3)) / hbf_bw_gbs)
+    hbf_bw_util = (
+        min(1.0, (total_hbf_bytes / (max(1e-6, total_step_us) * 1e3)) / hbf_bw_gbs)
+        if hw.hbf_stacks > 0
+        else 0.0
+    )
     hbm_bw_util = (
         min(1.0, (total_hbm_bytes / (max(1e-6, total_step_us) * 1e3)) / hbm_bw_gbs)
         if hw.hbm_stacks > 0
+        else 0.0
+    )
+    ssd_active_util = (
+        0.7 if footprint.ssd_weight_used_gb > 0 else (0.25 if footprint.ssd_kv_used_gb > 0 else 0.15)
+        if hw.has_l3_ssd
         else 0.0
     )
 
@@ -342,6 +427,7 @@ def simulate_decode(
         active_hbf_bw_util=hbf_bw_util,
         active_hbm_bw_util=hbm_bw_util,
         total_package_tps=total_package_tps,
+        active_ssd_util=ssd_active_util,
     )
     prefill_32k = simulate_prefill(model, hw, prompt_len=32768)
 

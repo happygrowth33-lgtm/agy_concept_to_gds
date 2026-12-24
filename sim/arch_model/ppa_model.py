@@ -43,8 +43,9 @@ def estimate_ppa(
     active_hbf_bw_util: float,
     active_hbm_bw_util: float,
     total_package_tps: float = 0.0,
+    active_ssd_util: float = 0.0,
 ) -> PPAReport:
-    """Estimate die area (2nm NPU + 7nm HBF base die), interposer size, and power."""
+    """Estimate die area (2nm NPU + 7nm HBF base die), interposer size, power, and BOM."""
     compute_scale = _LOGIC_DENSITY_SCALE_VS_7NM.get(hw.npu_node_nm, 1.0)
     sram_density = _SRAM_MB_PER_MM2.get(hw.npu_node_nm, 2.75)
     ucie_mm2_each = _UCIE_X64_MM2.get(hw.npu_node_nm, 1.20)
@@ -58,13 +59,15 @@ def estimate_ppa(
     npu_sram_mm2 = hw.npu_sram_mb / sram_density
     npu_ucie_phy_mm2 = hw.ucie_modules_x64 * ucie_mm2_each
     npu_hbm_phy_mm2 = hw.hbm_stacks * hbm_phy_each
-    raw_subtotal = npu_compute_mm2 + npu_sram_mm2 + npu_ucie_phy_mm2 + npu_hbm_phy_mm2
+    pcie_phy_mm2 = 4.0 if hw.has_l3_ssd else 0.0
+    raw_subtotal = npu_compute_mm2 + npu_sram_mm2 + npu_ucie_phy_mm2 + npu_hbm_phy_mm2 + pcie_phy_mm2
     npu_noc_overhead_mm2 = raw_subtotal * 0.15  # 2D Mesh NoC + PLL + routing/guard-ring margin
     npu_total_mm2 = raw_subtotal + npu_noc_overhead_mm2
     npu_fits_reticle = npu_total_mm2 <= hw.npu_die_limit_mm2
 
     # 7nm ASAP7 HBF Base Logic Die area per stack
-    if hw.is_nvme_offload:
+    has_hbf = (not hw.is_nvme_offload) and hw.hbf_stacks > 0
+    if not has_hbf:
         hbf_base_die_mm2_each = 0.0
         hbf_base_die_fits = True
     else:
@@ -75,22 +78,34 @@ def estimate_ppa(
         hbf_base_die_mm2_each = (base_ucie_mm2 + base_sram_mm2 + base_ctrl_ecc_tsv_mm2) * 1.15
         hbf_base_die_fits = hbf_base_die_mm2_each <= hw.hbf_base_die_limit_mm2
 
-    # 2.5D Silicon Interposer bounding box (NPU centered, 2x HBF West/East, 1x HBM4 North/South)
+    # 2.5D Silicon Interposer bounding box (NPU centered, HBF West/East, HBM4 North/South)
     npu_w = math.sqrt(npu_total_mm2 * (22.0 / 26.0))
     npu_h = npu_total_mm2 / max(1.0, npu_w)
-    hbf_w = 11.0 if not hw.is_nvme_offload else 0.0
+    hbf_w = 11.0 if has_hbf else 0.0
     hbm_h = 11.0 if hw.hbm_stacks > 0 else 0.0
     keepout = 3.0
-    interposer_w = npu_w + (2.0 * (hbf_w + keepout) if not hw.is_nvme_offload else 0.0) + 4.0
-    interposer_h = npu_h + (2.0 * (hbm_h + keepout) if hw.hbm_stacks > 0 else 0.0) + 4.0
+    hbm_per_side = math.ceil(hw.hbm_stacks / 2)
+    hbf_per_side = math.ceil(hw.hbf_stacks / 2) if has_hbf else 0
+    hbm_span_w = (hbm_per_side * 11.0 + max(0, hbm_per_side - 1) * 2.0) if hw.hbm_stacks > 0 else 0.0
+    hbf_span_h = (hbf_per_side * 14.0 + max(0, hbf_per_side - 1) * 2.0) if has_hbf else 0.0
+    interposer_w = max(npu_w, hbm_span_w) + (2.0 * (hbf_w + keepout) if has_hbf else 0.0) + 4.0
+    interposer_h = max(npu_h + (2.0 * (hbm_h + keepout) if hw.hbm_stacks > 0 else 0.0), hbf_span_h) + 4.0
     interposer_area = interposer_w * interposer_h
+    interposer_reticle_mult = interposer_area / 858.0
+
+    # Shoreline feasibility allowing rectangular NPU die aspect ratio adjustment [15, 28] mm
+    ucie_edge_mm = (hw.ucie_modules_x64 / 2.0) * 1.1 if has_hbf else 0.0
+    hbm_edge_mm = hbm_per_side * 7.5
+    max_npu_h = max(npu_h, min(28.0, npu_total_mm2 / max(15.0, hbm_edge_mm if hbm_edge_mm > 0 else 15.0)))
+    shoreline_fits = npu_fits_reticle and (hbm_per_side <= 4) and (ucie_edge_mm <= max_npu_h + 1.0)
 
     # Power model (Static + Dynamic scaled by active utilizations)
     comp_u = min(1.0, max(0.05, active_compute_util))
-    hbf_u = min(1.0, max(0.05, active_hbf_bw_util))
+    hbf_u = min(1.0, max(0.05, active_hbf_bw_util)) if hw.hbf_stacks > 0 else 0.0
     hbm_u = min(1.0, max(0.05, active_hbm_bw_util)) if hw.hbm_stacks > 0 else 0.0
 
-    npu_power_w = hw.npu_static_power_w + hw.npu_dynamic_power_max_w * comp_u
+    pcie_power_w = 6.0 if hw.has_l3_ssd else 0.0
+    npu_power_w = hw.npu_static_power_w + hw.npu_dynamic_power_max_w * comp_u + pcie_power_w
 
     # UCIe / PCIe PHY dynamic energy = (bits/sec) * (J/bit) = GB/s * 8e9 * pJ * 1e-12 = GB/s * pJ * 8e-3
     hbf_actual_gbs = hw.effective_hbf_sustained_bw_gbs * hbf_u
@@ -104,15 +119,36 @@ def estimate_ppa(
     # HBF Base Logic Die + 16-Hi SK hynix NAND Stacks
     hbf_base_die_power_w = (
         0.0
-        if hw.is_nvme_offload
+        if not has_hbf
         else hw.hbf_stacks * (hw.hbf_base_die_static_w + hw.hbf_base_die_dynamic_w * hbf_u)
     )
     hbf_nand_power_w = hw.hbf_stacks * (
         hw.hbf_static_power_w_per_stack + hw.hbf_dynamic_power_w_per_stack * hbf_u
     )
 
+    ssd_power_w = (
+        hw.ssd_drives * (hw.ssd_static_power_w_per_drive + hw.ssd_dynamic_power_w_per_drive * active_ssd_util)
+        if hw.has_l3_ssd
+        else 0.0
+    )
+
     total_power_w = npu_power_w + ucie_power_w + hbm_power_w + hbf_base_die_power_w + hbf_nand_power_w
+    total_system_power_w = total_power_w + ssd_power_w
     tps_per_watt = total_package_tps / total_power_w if total_power_w > 0 else 0.0
+
+    # Transparent 2026 analytical BOM model (USD)
+    npu_bom = 1200.0 * ((npu_total_mm2 / 400.0) ** 1.15)
+    hbm_bom = hw.hbm_stacks * 1100.0
+    hbf_unit = 650.0 if hw.hbf_bw_gbs_per_stack <= 1800.0 else 850.0
+    hbf_bom = hw.hbf_stacks * hbf_unit if has_hbf else 0.0
+    interposer_bom = 250.0 + 0.12 * interposer_area * ((interposer_area / 2500.0) ** 0.7)
+    ssd_unit = (
+        700.0
+        if hw.ssd_tier_type == "PCIe_Gen5"
+        else (1400.0 if hw.ssd_tier_type == "PCIe_Gen6" else 0.0)
+    )
+    ssd_bom = hw.hbf_stacks * 700.0 if hw.is_nvme_offload else hw.ssd_drives * ssd_unit
+    estimated_bom_usd = round(npu_bom + hbm_bom + hbf_bom + interposer_bom + ssd_bom, 1)
 
     return PPAReport(
         npu_compute_mm2=npu_compute_mm2,
@@ -134,4 +170,9 @@ def estimate_ppa(
         hbf_nand_power_w=hbf_nand_power_w,
         total_package_power_w=total_power_w,
         tokens_per_sec_per_watt=tps_per_watt,
+        ssd_power_w=ssd_power_w,
+        total_system_power_w=total_system_power_w,
+        interposer_reticle_mult=interposer_reticle_mult,
+        shoreline_fits=shoreline_fits,
+        estimated_bom_usd=estimated_bom_usd,
     )

@@ -17,6 +17,14 @@ from .memory_model import (
     model_hbf_expert_stream_us,
     model_hbf_kv_fetch_us,
     model_nand_endurance,
+    model_ssd_expert_stream_us,
+    model_ssd_kv_fetch_us,
+)
+from .dse import (
+    DSERecord,
+    render_dse_md,
+    render_dse_svg,
+    run_dse_sweep,
 )
 from .ppa_model import estimate_ppa
 from .roofline import (
@@ -41,6 +49,7 @@ __all__ = [
     "PPAReport",
     "PrefillResult",
     "SimulationResult",
+    "DSERecord",
     "RooflineCeiling",
     "KernelRooflinePoint",
     "RooflineAnalysis",
@@ -48,8 +57,13 @@ __all__ = [
     "compute_memory_footprint",
     "model_hbf_kv_fetch_us",
     "model_hbf_expert_stream_us",
+    "model_ssd_kv_fetch_us",
+    "model_ssd_expert_stream_us",
     "model_nand_endurance",
     "estimate_ppa",
+    "run_dse_sweep",
+    "render_dse_md",
+    "render_dse_svg",
     "compute_hardware_ceilings",
     "analyze_roofline",
     "build_roofline_suite",

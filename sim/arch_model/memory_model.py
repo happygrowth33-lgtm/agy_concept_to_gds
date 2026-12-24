@@ -57,11 +57,11 @@ def compute_memory_footprint(
         hbm_kv_pool_gb = min(hbm_spare_gb, desired_kv_pool_gb)
         hbm_hot_expert_gb = min(stats.routed_weight_gb, max(0.0, hbm_spare_gb - hbm_kv_pool_gb))
 
-        hbf_weight_gb = max(0.0, stats.routed_weight_gb - hbm_hot_expert_gb)
-        hbf_kv_gb = max(0.0, total_kv_gb - pinned_kv_gb)  # HBF remains backing store for durability
+        rem_weight_gb = max(0.0, stats.routed_weight_gb - hbm_hot_expert_gb)
+        cold_kv_total_gb = max(0.0, total_kv_gb - pinned_kv_gb)
 
         if active_ws_gb <= 1e-9:
-            hit_rate = 0.95 if (total_kv_gb - pinned_kv_gb) <= hbm_kv_pool_gb else 0.0
+            hit_rate = 0.95 if cold_kv_total_gb <= hbm_kv_pool_gb else 0.0
         else:
             ratio = hbm_kv_pool_gb / active_ws_gb
             # Smooth LRU saturation model capped realistically at 0.92 for sparse long-context access
@@ -76,16 +76,90 @@ def compute_memory_footprint(
         hbm_fixed_gb = 0.0
         hbm_kv_pool_gb = 0.0
         hbm_hot_expert_gb = 0.0
-        hbf_weight_gb = stats.non_routed_weight_gb + stats.draft_weight_gb + stats.routed_weight_gb
-        hbf_kv_gb = total_kv_gb + total_idx_gb
+        rem_weight_gb = stats.non_routed_weight_gb + stats.draft_weight_gb + stats.routed_weight_gb
+        cold_kv_total_gb = total_kv_gb + total_idx_gb
         # On-chip SRAM captures only minimal immediate temporal locality
         hit_rate = 0.0
         hot_expert_fraction = 0.0
         fits_hbm_fixed = True
         notes = "Pure-HBF + On-Chip SRAM (no HBM4)"
 
-    fits_weights = hbf_weight_gb <= hw.hbf_weight_zone_gb
-    fits_kv_zone = hbf_kv_gb <= hw.hbf_kv_zone_gb
+    # Optional non-routed FP8 dual-striping across HBM4 + HBF weight zone
+    non_routed_dual_striped = False
+    stripe_replica_gb = 0.0
+    if (
+        hw.dual_stripe_non_routed
+        and hw.hbm_stacks > 0
+        and hw.hbf_stacks > 0
+        and not hw.is_nvme_offload
+    ):
+        total_nr_bw = hw.hbm_eff_bw_gbs + hw.effective_hbf_sustained_bw_gbs
+        if total_nr_bw > 0:
+            share = hw.effective_hbf_sustained_bw_gbs / total_nr_bw
+            need_rep = stats.non_routed_weight_gb * share
+            if rem_weight_gb + need_rep <= hw.hbf_weight_zone_gb:
+                non_routed_dual_striped = True
+                stripe_replica_gb = need_rep
+
+    # Exact M0 2-tier path (preserved bit-for-bit when no L3 SSD and HBF stacks > 0)
+    ssd_weight_used_gb = 0.0
+    ssd_kv_used_gb = 0.0
+    hbf_kv_hit_rate = 1.0
+    fits_ssd_zone = True
+
+    if hw.has_l3_ssd or hw.hbf_stacks == 0:
+        if hw.hbf_stacks > 0 and not hw.is_nvme_offload:
+            avail_hbf_wt_gb = max(0.0, hw.hbf_weight_zone_gb - stripe_replica_gb)
+            hbf_weight_gb = min(rem_weight_gb, avail_hbf_wt_gb)
+            ssd_weight_used_gb = max(0.0, rem_weight_gb - hbf_weight_gb)
+            hbf_kv_gb = min(cold_kv_total_gb, hw.hbf_kv_zone_gb)
+            ssd_kv_used_gb = max(0.0, cold_kv_total_gb - hbf_kv_gb)
+            if ssd_kv_used_gb <= 1e-9:
+                hbf_kv_hit_rate = 1.0
+            else:
+                cap_ratio = hw.hbf_kv_zone_gb / max(1e-9, cold_kv_total_gb)
+                hbf_kv_hit_rate = min(
+                    0.98, cap_ratio + (1.0 - cap_ratio) * 0.55 * (1.0 - math.exp(-2.0 * cap_ratio))
+                )
+            notes = (
+                "3-Tier HBM4 + HBF + NVMe SSD"
+                if hw.hbm_stacks > 0
+                else "2-Tier HBF + NVMe SSD (no HBM4)"
+            )
+        else:
+            hbf_weight_gb = 0.0
+            hbf_kv_gb = 0.0
+            hbf_kv_hit_rate = 0.0
+            ssd_weight_used_gb = rem_weight_gb
+            ssd_kv_used_gb = cold_kv_total_gb
+            notes = "2-Tier HBM4 + NVMe SSD (no HBF)" if hw.has_l3_ssd else "Pure HBM4 (no HBF/SSD)"
+
+        if hw.has_l3_ssd:
+            ssd_total_used_gb = ssd_weight_used_gb + ssd_kv_used_gb
+            fits_ssd_zone = ssd_total_used_gb <= hw.ssd_total_gb
+            fits_weights = (ssd_weight_used_gb <= 1e-9) or fits_ssd_zone
+            fits_kv_zone = (ssd_kv_used_gb <= 1e-9) or fits_ssd_zone
+        else:
+            fits_weights = ssd_weight_used_gb <= 1e-9
+            fits_kv_zone = ssd_kv_used_gb <= 1e-9
+    else:
+        hbf_weight_gb = rem_weight_gb
+        hbf_kv_gb = cold_kv_total_gb
+        fits_weights = (hbf_weight_gb + stripe_replica_gb) <= hw.hbf_weight_zone_gb
+        fits_kv_zone = hbf_kv_gb <= hw.hbf_kv_zone_gb
+
+    if non_routed_dual_striped:
+        notes += " + Dual-Striped NR"
+
+    if hw.hbf_stacks > 0 or hw.has_l3_ssd:
+        avail_kv_total_gb = hw.hbf_kv_zone_gb + max(0.0, hw.ssd_total_gb - ssd_weight_used_gb)
+        max_1m_sessions = int(max(0.0, avail_kv_total_gb) / max(1e-9, stats.kv_1m_gb))
+    else:
+        avail_hbm_kv = max(
+            0.0,
+            hw.hbm_total_gb - stats.non_routed_weight_gb - stats.draft_weight_gb - stats.routed_weight_gb,
+        )
+        max_1m_sessions = int(avail_hbm_kv / max(1e-9, stats.kv_1m_gb))
 
     return MemoryFootprint(
         non_routed_weight_gb=stats.non_routed_weight_gb,
@@ -105,6 +179,12 @@ def compute_memory_footprint(
         fits_kv_zone=fits_kv_zone,
         fits_hbm_fixed=fits_hbm_fixed,
         notes=notes,
+        ssd_weight_used_gb=ssd_weight_used_gb,
+        ssd_kv_used_gb=ssd_kv_used_gb,
+        hbf_kv_hit_rate=hbf_kv_hit_rate,
+        fits_ssd_zone=fits_ssd_zone,
+        non_routed_dual_striped=non_routed_dual_striped,
+        max_1m_resident_sessions=max_1m_sessions,
     )
 
 
@@ -158,6 +238,47 @@ def model_hbf_expert_stream_us(
     xfer_us = total_bytes / (eff_bw_gbs * 1e3)
     overhead_us = hw.ucie_rtt_us + hw.ecc_decode_us
     return init_sense_us + xfer_us + overhead_us
+
+
+def model_ssd_kv_fetch_us(
+    num_blocks: int,
+    block_bytes: int,
+    hw: HardwareConfig,
+) -> Tuple[float, float, float, float]:
+    """Model parallel random 4 KiB KV block reads from L3 PCIe Gen5/Gen6 NVMe SSD tier."""
+    if num_blocks <= 0:
+        return (0.0, 0.0, 0.0, 0.0)
+    if not hw.has_l3_ssd:
+        return (1e9, 1e9, 0.0, 0.0)
+
+    total_planes = hw.ssd_total_planes
+    rounds = math.ceil(num_blocks / total_planes)
+    nand_sense_us = rounds * hw.ssd_tR_4kb_us
+    total_bytes = num_blocks * block_bytes
+    eff_bw_gbs = max(1e-6, hw.ssd_eff_bw_gbs)
+    xfer_us = total_bytes / (eff_bw_gbs * 1e3)
+    overhead_us = hw.ssd_rtt_us + 3.0  # PCIe + NVMe controller + ECC
+    if rounds == 1:
+        total_fetch_us = nand_sense_us + xfer_us + overhead_us
+    else:
+        total_fetch_us = max(nand_sense_us, xfer_us) + min(hw.ssd_tR_4kb_us, xfer_us / rounds) + overhead_us
+    return (total_fetch_us, nand_sense_us, xfer_us, overhead_us)
+
+
+def model_ssd_expert_stream_us(
+    unique_experts: float,
+    expert_bytes: float,
+    hw: HardwareConfig,
+) -> float:
+    """Model MoE expert streaming from L3 PCIe Gen5/Gen6 NVMe SSD tier."""
+    if unique_experts <= 0.0 or expert_bytes <= 0.0:
+        return 0.0
+    if not hw.has_l3_ssd:
+        return 1e9
+    total_bytes = unique_experts * expert_bytes
+    eff_bw_gbs = max(1e-6, hw.ssd_eff_bw_gbs)
+    xfer_us = total_bytes / (eff_bw_gbs * 1e3)
+    return hw.ssd_tR_4kb_us + xfer_us + hw.ssd_rtt_us + 3.0
 
 
 def model_nand_endurance(

@@ -70,14 +70,33 @@ flowchart LR
 
 ---
 
+## 3-Tier Memory Architecture DSE (`HBM4 × SK hynix HBF × NVMe SSD`)
+
+`290`개 조합 탐색 결과(엄격 제약 통과 `44`개, Pareto 2D `5`개)와 전체 아키타입/스트라이핑 비교는 [m1_memory_dse_report.md](docs/reports/m1_memory_dse_report.md) 및 [openhbf_sip_v2_optimal.json](configs/hardware/openhbf_sip_v2_optimal.json) · [openhbf_sip_v2_compact.json](configs/hardware/openhbf_sip_v2_compact.json) 에서 확인할 수 있습니다.
+
+| 목적 / 프로필 | 최적 구성 | B=1 | B=32 | B=64 | Sys W | BOM ($) | tok/s/$k | tok/s/W | 1M Sessions |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Flagship Optimal (종합/가성비)** | `4HBM4+6HBF-G3+2SSD-Gen5+Stripe` (`SiP-v2-Opt`) | **677.7** | 1,728 | **2,629** | 428 W | **$12,895** | **203.9** | 6.14 | 917 |
+| **Compact Shoreline-Safe (4× HBF)** | `4HBM4+4HBF-G3+2SSD-Gen5+Stripe` (`SiP-v2-Cmp`) | 504.7 | 1,203 | 1,864 | 327 W | $11,156 | 167.1 | 5.70 | 903 |
+| **Massive Agent (64 TB L3 SSD)** | `4HBM4+6HBF-G3+4SSD-Gen6+Stripe` | 677.7 | 1,728 | 2,629 | 457 W | $17,095 | 153.8 | 5.75 | **3,547** |
+| **Low-Cost ≤B=32 (최소 원가)** | `2HBM4+6HBF-G2+0SSD-None+Stripe` | 356.4 | 962 | OVF | 302 W | **$7,877** | 122.2 (B32) | — | 41 |
+
+- **아키타입 대비**: `HBM4+SSD` (`8× HBM4 + 8× Gen6 SSD`, `$22,003`)는 B=64 **`34 tok/s`** 에 그쳐 Flagship 대비 약 **77× 느림**; `Pure-HBM` (`2× HBM4`)은 1-패키지 용량 불가; `Tier-3`가 Zero Stall(`0.00 ms`)과 초대용량(917~3,547 세션)에서 Pareto 지배.
+- **`RISK-001` Dual-Striping 효과**: Non-Routed FP8 가중치를 HBM4+HBF에 이중 스트라이핑하면 동일 BOM으로 B=1 속도가 **`+33.4%` (`SiP-v2-Cmp`) / `+51.0%` (`SiP-v2-Opt`)** 상승합니다.
+- **Cold-Burst & 클러스터 대비**: 최악 Cold-Burst B=64에서는 `4× Gen5 SSD`(`$14,295`) 이상에서 `0.0 ms` stall을 달성하며, `Jalapeño-Class 10-Chip` (`~$80,000`, `5.5 kW`) 대비 Flagship은 **약 6.2× BOM 절감 / 12.8× 전력 절감**입니다.
+
+![3-Tier Memory DSE Pareto Frontier](docs/reports/m1_memory_dse_pareto.svg)
+
+---
+
 ## 디렉터리 구조
 
 ```text
 .
-├── .github/workflows/ci.yml      # 시뮬레이터 + Roofline + Ontology/VCRM 4-file 드리프트 검증 CI
+├── .github/workflows/ci.yml      # 시뮬레이터 + Roofline + 3-Tier DSE + Ontology/VCRM 4-file 드리프트 검증 CI
 ├── configs/
 │   ├── models/                   # minimax_m4.json, glm_5_3.json
-│   └── hardware/                 # openhbf_sip_v1_{grade2,grade3,pure_hbf}.json, nvme_ssd_offload_ref.json
+│   └── hardware/                 # openhbf_sip_v1_{grade2,grade3,pure_hbf}.json, openhbf_sip_v2_{optimal,compact}.json, nvme_ssd_offload_ref.json
 ├── docs/
 │   ├── ROADMAP.md                # M0 → M3 단계별 개발 로드맵
 │   ├── TRACKER.md                # [자동 생성] Palantir-style Ontology 진행 현황 보드
@@ -85,7 +104,7 @@ flowchart LR
 │   ├── references/
 │   │   └── SPEC_CATALOG.md       # [자동 생성] 참조 스펙 카탈로그 및 조항 추출 추적성
 │   ├── architecture/             # 01_system ~ 05_pdk_and_gds_strategy 스펙 문서
-│   └── reports/                  # M0 시뮬레이션 & Roofline 리포트 (MD/JSON/SVG)
+│   └── reports/                  # M0 시뮬레이션, Roofline & M1 3-Tier DSE 리포트 (MD/JSON/SVG)
 ├── ontology/
 │   ├── schema.json               # v1.1.0: 10 Object Types · 12 Link Types · 4 Kinetic Actions
 │   ├── data/                     # ReferenceSpecs, Milestones, Requirements(18), Chiplets, Blocks, Interfaces, WorkItems, Gates, Artifacts, ADR/Risks, Links
@@ -94,7 +113,7 @@ flowchart LR
 │   ├── render.py                 # 결정론적 TRACKER/SPEC_CATALOG/VCRM/snapshot.json 생성기
 │   ├── sync_github.py            # GitHub Milestones / Labels / Issues 멱등(idempotent) 동기화
 │   └── tests/                    # Ontology · ReferenceSpec · VCRM unittest (9/9)
-├── sim/arch_model/               # 순수 Python 3.12 표준 라이브러리 시뮬레이터 & Roofline 분석기 (11/11)
+├── sim/arch_model/               # 순수 Python 3.12 표준 라이브러리 시뮬레이터, Roofline & 3-Tier DSE (15/15)
 ├── rtl/                          # [M1 예정] Parameterized SystemVerilog RTL
 ├── verif/                        # [M1 예정] Verilator + Python Golden Co-Sim
 └── phys/                         # [M2 예정] OpenROAD (ASAP7, GT2N) + 2.5D Interposer GDS
@@ -133,7 +152,7 @@ flowchart LR
 ## 빠른 실행 (외부 pip 의존성 없음)
 
 ```bash
-# 전체 단위 테스트 실행 (시뮬레이터 + Roofline 11/11, Ontology + VCRM 9/9)
+# 전체 단위 테스트 실행 (시뮬레이터 + Roofline + DSE 15/15, Ontology + VCRM 9/9)
 python3 -m unittest discover -s sim/arch_model/tests -v
 python3 -m unittest discover -s ontology/tests -v
 
@@ -148,11 +167,17 @@ python3 -m sim.arch_model.roofline \
   --out-json docs/reports/m0_roofline_report.json \
   --out-svg docs/reports/m0_roofline_chart.svg
 
-# 단일 구성 시뮬레이션 예시 (MiniMax-M4, Grade-3 HBF, Batch=16, 1M Context)
+# 3-Tier 메모리 조합(HBM4 x HBF x SSD) DSE 탐색 및 Pareto 리포트/SVG 생성
+python3 -m sim.arch_model.dse \
+  --out-md docs/reports/m1_memory_dse_report.md \
+  --out-json docs/reports/m1_memory_dse_report.json \
+  --out-svg docs/reports/m1_memory_dse_pareto.svg
+
+# 단일 구성 시뮬레이션 예시 (MiniMax-M4, SiP-v2-Opt, Batch=64, 1M Context)
 python3 -m sim.arch_model.run_sim \
   --model configs/models/minimax_m4.json \
-  --hw configs/hardware/openhbf_sip_v1_grade3.json \
-  --batch 16 --context 1048576
+  --hw configs/hardware/openhbf_sip_v2_optimal.json \
+  --batch 64 --context 1048576
 ```
 
 ---

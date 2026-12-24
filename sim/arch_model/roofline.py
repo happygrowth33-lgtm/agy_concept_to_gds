@@ -87,16 +87,27 @@ def compute_hardware_ceilings(hw: HardwareConfig) -> Tuple[float, float, List[Ro
                 ridge_fp8_flop_per_byte=eff_fp8 / hbm_tbs,
             )
         )
-    hbf_tbs = max(1e-6, hw.effective_hbf_sustained_bw_gbs / 1000.0)
-    tier_name = "L2_NVMe" if hw.is_nvme_offload else "L2_HBF"
-    ceilings.append(
-        RooflineCeiling(
-            tier=tier_name,
-            bw_tbs=hbf_tbs,
-            ridge_fp4_flop_per_byte=eff_fp4 / hbf_tbs,
-            ridge_fp8_flop_per_byte=eff_fp8 / hbf_tbs,
+    if hw.hbf_stacks > 0:
+        hbf_tbs = max(1e-6, hw.effective_hbf_sustained_bw_gbs / 1000.0)
+        tier_name = "L2_NVMe" if hw.is_nvme_offload else "L2_HBF"
+        ceilings.append(
+            RooflineCeiling(
+                tier=tier_name,
+                bw_tbs=hbf_tbs,
+                ridge_fp4_flop_per_byte=eff_fp4 / hbf_tbs,
+                ridge_fp8_flop_per_byte=eff_fp8 / hbf_tbs,
+            )
         )
-    )
+    if hw.has_l3_ssd:
+        ssd_tbs = max(1e-6, hw.ssd_eff_bw_gbs / 1000.0)
+        ceilings.append(
+            RooflineCeiling(
+                tier="L3_NVMe_SSD",
+                bw_tbs=ssd_tbs,
+                ridge_fp4_flop_per_byte=eff_fp4 / ssd_tbs,
+                ridge_fp8_flop_per_byte=eff_fp8 / ssd_tbs,
+            )
+        )
     return eff_fp4, eff_fp8, ceilings
 
 

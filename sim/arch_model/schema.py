@@ -137,11 +137,38 @@ class HardwareConfig:
     base_die_sched_us: float
     ucie_energy_pj_per_bit: float
     is_nvme_offload: bool = False
+    ssd_drives: int = 0
+    ssd_tier_type: str = "None"
+    ssd_capacity_gb_per_drive: float = 0.0
+    ssd_bw_gbs_per_drive: float = 0.0
+    ssd_planes_per_drive: int = 16
+    ssd_tR_4kb_us: float = 85.0
+    ssd_rtt_us: float = 12.0
+    ssd_protocol_efficiency: float = 0.82
+    ssd_static_power_w_per_drive: float = 5.0
+    ssd_dynamic_power_w_per_drive: float = 15.0
+    dual_stripe_non_routed: bool = False
 
     @classmethod
     def from_json(cls, path: str | Path) -> "HardwareConfig":
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         return cls(**data)
+
+    @property
+    def has_l3_ssd(self) -> bool:
+        return self.ssd_drives > 0 and self.ssd_capacity_gb_per_drive > 0.0
+
+    @property
+    def ssd_total_gb(self) -> float:
+        return self.ssd_drives * self.ssd_capacity_gb_per_drive
+
+    @property
+    def ssd_eff_bw_gbs(self) -> float:
+        return self.ssd_drives * self.ssd_bw_gbs_per_drive * self.ssd_protocol_efficiency
+
+    @property
+    def ssd_total_planes(self) -> int:
+        return max(1, self.ssd_drives * self.ssd_planes_per_drive)
 
     @property
     def hbm_total_gb(self) -> float:
@@ -189,6 +216,8 @@ class HardwareConfig:
     @property
     def effective_hbf_sustained_bw_gbs(self) -> float:
         """Sustained weight/KV streaming BW bounded by both NAND and interconnect."""
+        if self.hbf_stacks <= 0:
+            return 0.0
         if self.is_nvme_offload:
             return self.hbf_total_bw_gbs * self.ucie_protocol_efficiency
         return min(self.hbf_total_bw_gbs, self.ucie_eff_bw_gbs)
@@ -213,6 +242,12 @@ class MemoryFootprint:
     fits_kv_zone: bool
     fits_hbm_fixed: bool
     notes: str = ""
+    ssd_weight_used_gb: float = 0.0
+    ssd_kv_used_gb: float = 0.0
+    hbf_kv_hit_rate: float = 1.0
+    fits_ssd_zone: bool = True
+    non_routed_dual_striped: bool = False
+    max_1m_resident_sessions: int = 0
 
 
 @dataclass(frozen=True)
@@ -272,6 +307,11 @@ class PPAReport:
     hbf_nand_power_w: float
     total_package_power_w: float
     tokens_per_sec_per_watt: float
+    ssd_power_w: float = 0.0
+    total_system_power_w: float = 0.0
+    interposer_reticle_mult: float = 0.0
+    shoreline_fits: bool = True
+    estimated_bom_usd: float = 0.0
 
 
 @dataclass(frozen=True)
