@@ -148,6 +148,16 @@ class HardwareConfig:
     ssd_static_power_w_per_drive: float = 5.0
     ssd_dynamic_power_w_per_drive: float = 15.0
     dual_stripe_non_routed: bool = False
+    hbf_cell_mode: str = "dual_zone_tlc_pslc"
+    hbf_read_energy_pj_per_bit: float = 0.0
+    hbf_refresh_write_energy_pj_per_bit: float = 40.0
+    hbf_read_disturb_interval: int = 0
+    hbf_pages_per_block: int = 256
+    hbf_refresh_policy: str = "selective_hbfresh"
+    hbf_wear_level_full_stack: bool = True
+    hbf_thermal_limit_w_per_stack: float = 80.0
+    moe_zipf_alpha: float = 0.0
+    hbm_reserve_for_hot_experts_gb: float = 0.0
 
     @classmethod
     def from_json(cls, path: str | Path) -> "HardwareConfig":
@@ -248,6 +258,7 @@ class MemoryFootprint:
     fits_ssd_zone: bool = True
     non_routed_dual_striped: bool = False
     max_1m_resident_sessions: int = 0
+    hot_expert_hit_rate: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -284,6 +295,11 @@ class EnduranceReport:
     daily_tb_written: float
     dwpd: float
     estimated_lifetime_years: float
+    read_disturb_erases_per_day: float = 0.0
+    read_disturb_lifetime_years: float = 999.0
+    kv_write_lifetime_years: float = 999.0
+    limiting_mechanism: str = "kv_write"
+    refresh_write_gbs: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -312,6 +328,10 @@ class PPAReport:
     interposer_reticle_mult: float = 0.0
     shoreline_fits: bool = True
     estimated_bom_usd: float = 0.0
+    hbf_refresh_power_w: float = 0.0
+    hbf_watts_per_stack: float = 0.0
+    hbf_thermal_throttled: bool = False
+    hbf_thermal_throttle_ratio: float = 1.0
 
 
 @dataclass(frozen=True)

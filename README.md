@@ -89,33 +89,66 @@ flowchart LR
 
 ---
 
+## v3 Realistic OCP HBF v0.7.0 Physics (`Read-Disturb × 6.5 pJ/bit × 80 W/stk × Zipf`)
+
+현실 2026 NAND 물리 전제(**`6.5 pJ/bit` read**, **`40 pJ/bit` refresh**, **스택당 `80 W` 열 상한**, **Read-Disturb Refresh**, **Zipf `α=1.1` Hot-Expert HBM4 캐시**) 하에서의 60개 조합 탐색 결과(생존 `29`개, 비스로틀링 Cool `6`개)는 [m1_v3_realistic_hbf_report.md](docs/reports/m1_v3_realistic_hbf_report.md) 및 [openhbf_sip_v3_realistic.json](configs/hardware/openhbf_sip_v3_realistic.json) 에서 확인할 수 있습니다.
+
+- **Progressive Physics Audit (`4HBM4+6HBF-G3+2SSD-Gen5+Stripe`, B=64 1M)**:
+  - `A` Optimistic v2 → `2,628.7 tok/s`, `410.8 W`, `19.99 yr` (RD 미반영)
+  - `B` TLC + RD (`whole_block`) → `1,363.6 tok/s`, `627.0 W` (`80.0 W/stk`, `0.47×`), **`0.00 yr`** (~1~2일 내 마모 붕괴)
+  - `C` Full-SLC + RD (`whole_block`) → `1,422.0 tok/s`, `630.4 W` (`0.49×`), `4.64 yr` (< 5년 미달)
+  - `D` Full-SLC + **HBFresh (`4.2×`)** → `1,423.6 tok/s`, `630.5 W` (`0.49×`), **`18.57 yr`**
+  - `E` Full-SLC + HBFresh + **Zipf (`r=90 GB`)** → **`2,646.3 tok/s`**, `720.9 W` (`80.3 W/stk`, `0.54×`), **`17.60 yr`** (Hot Hit `64.6%`)
+
+| 역할 | Config ID | B=1 | B=64 | Pkg W | W/stk (Thr) | 수명 | BOM ($) | tok/s/$k |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Flagship (`SiP-v3-Real`)** | `4HBM4+6HBF-G2+2SSD-Gen5+dual_slc+Stripe` | 528.0 | **2,609.3** | 717.7 W | 80.1 W (`0.99×`) | **17.85 yr** | **$11,637** | **224.2** |
+| **Unthrottled Cool SKU** | `4HBM4+6HBF-G1+2SSD-Gen5+dual_slc+Stripe` | 478.7 | 1,444.2 | **442.9 W** | **46.9 W (NO)** | **32.43 yr** | $11,008 | 131.2 |
+| **Compact (4× HBF)** | `4HBM4+4HBF-G2+2SSD-Gen5+weight_only_slc+Stripe` | 499.1 | 1,746.1 | 501.3 W | 80.1 W (`0.93×`) | 20.03 yr | $10,318 | 169.2 |
+
+![v3 Realistic OCP HBF v0.7.0 Physics Audit & DSE](docs/reports/m1_v3_realistic_hbf_chart.svg)
+
+---
+
+## M1 RTL 진행 현황 (`WI-M1-01` 완료 · Verilator 5.020 `-Wall` Clean)
+
+- **공통 프리미티브 (`rtl/common/`)**: `openhbf_pkg.sv`, `sync_fifo.sv` (FWFT), `crc32c_256b.sv` (Castagnoli), `prio_arbiter_4vc.sv` (`VC0>VC1>VC2>VC3`, burst cap 16), `fp4_fp8_mac.sv` (FP4 E2M1 / FP8 E4M3 + 4-bit block scale)
+- **UCIe 4.0 `UCIe.mem` D2D Adapter (`rtl/ucie/ucie_d2d_adapter.sv`)**: 4-VC TX/RX FIFOs, 선점형 ACK/NAK/Credit 주입, CRC-32C TX/RX, 64-entry Retry/Replay 버퍼, 6-state Link FSM (`RESET → SB_INIT → MB_TRAIN → LINK_ACTIVE ↔ RETRY_REPLAY / L1_LOWPWR`)
+- **검증 (`verif/Makefile`)**:
+  - `tb_ucie_d2d_adapter.cpp`: **6/6 PASS** (FSM Training, Strict VC Priority, 16-beat 4 KiB KV Burst, CRC-32C Single-Bit-Flip Lossless Retry/Replay `tx=85, rx=85, crc_err=1, replays=1`, Credit Flow Control Zero-HoL, L1 Low-Power + Sideband Wakeup)
+  - `tb_fp4_fp8_mac.cpp`: **81,986/81,986** 전수 검증 PASS (FP4/FP8 × E4M3, 누적 및 포화)
+
+---
+
 ## 디렉터리 구조
 
 ```text
 .
-├── .github/workflows/ci.yml      # 시뮬레이터 + Roofline + 3-Tier DSE + Ontology/VCRM 4-file 드리프트 검증 CI
+├── .github/workflows/ci.yml      # 시뮬레이터(v1/v2/v3) + Ontology/VCRM 4-file 드리프트 + Verilator RTL CI
 ├── configs/
 │   ├── models/                   # minimax_m4.json, glm_5_3.json
-│   └── hardware/                 # openhbf_sip_v1_{grade2,grade3,pure_hbf}.json, openhbf_sip_v2_{optimal,compact}.json, nvme_ssd_offload_ref.json
+│   └── hardware/                 # openhbf_sip_v1_*.json, openhbf_sip_v2_*.json, openhbf_sip_v3_realistic.json, nvme_ssd_offload_ref.json
 ├── docs/
 │   ├── ROADMAP.md                # M0 → M3 단계별 개발 로드맵
 │   ├── TRACKER.md                # [자동 생성] Palantir-style Ontology 진행 현황 보드
 │   ├── VCRM.md                   # [자동 생성] Verification Cross-Reference Matrix (A/S/I/T + Margin %)
 │   ├── references/
-│   │   └── SPEC_CATALOG.md       # [자동 생성] 참조 스펙 카탈로그 및 조항 추출 추적성
+│   │   └── SPEC_CATALOG.md       # [자동 생성] 참조 스펙 카탈로그 (Active 11 + Excluded 2)
 │   ├── architecture/             # 01_system ~ 05_pdk_and_gds_strategy 스펙 문서
-│   └── reports/                  # M0 시뮬레이션, Roofline & M1 3-Tier DSE 리포트 (MD/JSON/SVG)
+│   └── reports/                  # M0 시뮬레이션, Roofline, v2 DSE & v3 Realistic Physics 리포트 (MD/JSON/SVG)
 ├── ontology/
 │   ├── schema.json               # v1.1.0: 10 Object Types · 12 Link Types · 4 Kinetic Actions
-│   ├── data/                     # ReferenceSpecs, Milestones, Requirements(18), Chiplets, Blocks, Interfaces, WorkItems, Gates, Artifacts, ADR/Risks, Links
+│   ├── data/                     # ReferenceSpecs(13), Milestones, Requirements(18), Chiplets, Blocks, Interfaces, WorkItems, Gates, Artifacts, ADR/Risks, Links
 │   ├── vcrm.py                   # 라이브 M0/Roofline 지표 기반 VCRM 마진 & A/S/I/T 평가기
 │   ├── engine.py                 # 그래프/DAG/스펙 커버리지/VCRM 검증, Rollup, Critical Path, Kinetic Action CLI
 │   ├── render.py                 # 결정론적 TRACKER/SPEC_CATALOG/VCRM/snapshot.json 생성기
-│   ├── sync_github.py            # GitHub Milestones / Labels / Issues 멱등(idempotent) 동기화
+│   ├── sync_github.py            # GitHub Milestones / Labels / Issues 멱등(idempotent) 동기화 (verified 자동 Close)
 │   └── tests/                    # Ontology · ReferenceSpec · VCRM unittest (9/9)
-├── sim/arch_model/               # 순수 Python 3.12 표준 라이브러리 시뮬레이터, Roofline & 3-Tier DSE (15/15)
-├── rtl/                          # [M1 예정] Parameterized SystemVerilog RTL
-├── verif/                        # [M1 예정] Verilator + Python Golden Co-Sim
+├── sim/arch_model/               # 순수 Python 3.12 표준 라이브러리 시뮬레이터, Roofline, v2 DSE & v3 Realistic Physics (19/19)
+├── rtl/
+│   ├── common/                   # openhbf_pkg, sync_fifo, crc32c_256b, prio_arbiter_4vc, fp4_fp8_mac
+│   └── ucie/                     # ucie_d2d_adapter.sv (WI-M1-01 완료)
+├── verif/                        # Makefile + Verilator C++ 테스트벤치 (tb_ucie_d2d_adapter, tb_fp4_fp8_mac)
 └── phys/                         # [M2 예정] OpenROAD (ASAP7, GT2N) + 2.5D Interposer GDS
 ```
 
@@ -126,7 +159,7 @@ flowchart LR
 단순 체크리스트 대신 **Semantic Layer(10 Object Types · 12 Typed Links) + Kinetic Layer(가드레일 Action) + Operational Board / VCRM / Spec Catalog** 구조로 Concept-to-GDS 전체 추적성을 관리합니다.
 
 - **진행 현황 보드**: [docs/TRACKER.md](docs/TRACKER.md) · **VCRM**: [docs/VCRM.md](docs/VCRM.md) · **Spec Catalog**: [docs/references/SPEC_CATALOG.md](docs/references/SPEC_CATALOG.md) (CI에서 4-file 드리프트 자동 검증)
-- **GitHub 추적**: [Milestones](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/milestones) & [Issues](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues) (`WI-M1-01` .. `WI-M3-02` 자동 동기화)
+- **GitHub 추적**: [Milestones](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/milestones) & [Issues](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues) (`#1` `WI-M1-01` & `#6` `WI-M1-06` Closed; `#2` `WI-M1-02` & `#3` `WI-M1-03` Ready)
 - **주요 명령어**:
   ```bash
   # Ontology 무결성·Spec 커버리지·VCRM 마진·M0 지표 검증 및 KPI 요약
@@ -139,12 +172,12 @@ flowchart LR
     --out-vcrm docs/VCRM.md \
     --out-snapshot ontology/snapshot.json
 
-  # GitHub Milestones / Labels / Issues 멱등 동기화 (미리보기 / 반영)
+  # GitHub Milestones / Labels / Issues 멱등 동기화 (미리보기 / 반영 + verified 이슈 자동 close)
   python3 -m ontology.sync_github --dry-run
   python3 -m ontology.sync_github --apply
 
   # Kinetic Action 예시 (의존성/게이트 가드레일 통과 시에만 상태 전환)
-  python3 -m ontology.engine --action transition --id WI-M1-01 --status in_progress --note "start RTL" --save
+  python3 -m ontology.engine --action transition --id WI-M1-02 --status in_progress --note "start HBF base die RTL" --save
   ```
 
 ---
@@ -152,9 +185,12 @@ flowchart LR
 ## 빠른 실행 (외부 pip 의존성 없음)
 
 ```bash
-# 전체 단위 테스트 실행 (시뮬레이터 + Roofline + DSE 15/15, Ontology + VCRM 9/9)
+# 전체 단위 테스트 실행 (시뮬레이터 + Roofline + DSE + v3 Physics 19/19, Ontology + VCRM 9/9)
 python3 -m unittest discover -s sim/arch_model/tests -v
 python3 -m unittest discover -s ontology/tests -v
+
+# Verilator -Wall Lint 및 M1 RTL 시뮬레이션 (UCIe 4.0 D2D Adapter + FP4/FP8 MAC)
+make -C verif clean lint sim_ucie sim_mac
 
 # 전체 M0 벤치마크 스위트 및 리포트 생성
 python3 -m sim.arch_model.run_sim --suite \
@@ -167,16 +203,20 @@ python3 -m sim.arch_model.roofline \
   --out-json docs/reports/m0_roofline_report.json \
   --out-svg docs/reports/m0_roofline_chart.svg
 
-# 3-Tier 메모리 조합(HBM4 x HBF x SSD) DSE 탐색 및 Pareto 리포트/SVG 생성
+# 3-Tier 메모리 조합(HBM4 x HBF x SSD) v2 DSE 탐색 및 Pareto 리포트/SVG 생성
 python3 -m sim.arch_model.dse \
   --out-md docs/reports/m1_memory_dse_report.md \
   --out-json docs/reports/m1_memory_dse_report.json \
   --out-svg docs/reports/m1_memory_dse_pareto.svg
 
-# 단일 구성 시뮬레이션 예시 (MiniMax-M4, SiP-v2-Opt, Batch=64, 1M Context)
+# v3 Realistic OCP HBF v0.7.0 물리 감사 & DSE 탐색 (리포트/SVG/Config 생성)
+python3 -m sim.arch_model.dse_v3_physics \
+  --write-config configs/hardware/openhbf_sip_v3_realistic.json
+
+# 단일 구성 시뮬레이션 예시 (MiniMax-M4, SiP-v3-Real, Batch=64, 1M Context)
 python3 -m sim.arch_model.run_sim \
   --model configs/models/minimax_m4.json \
-  --hw configs/hardware/openhbf_sip_v2_optimal.json \
+  --hw configs/hardware/openhbf_sip_v3_realistic.json \
   --batch 64 --context 1048576
 ```
 
@@ -185,7 +225,7 @@ python3 -m sim.arch_model.run_sim \
 ## 마일스톤 현황
 
 - [x] **M0**: 아키텍처 스펙, MiniMax-M4/GLM-5.3 + SK hynix HBF/UCIe/PPA 시뮬레이터, GitHub CI 구축
-- [ ] **M1**: `npu_tile` · `ucie_d2d_adapter` · `hbf_base_die` SystemVerilog RTL & Verilator Co-Simulation
+- [ ] **M1** *(진행 중)*: `WI-M1-01` (`rtl/common/`, `ucie_d2d_adapter.sv`, Verilator) & `WI-M1-06` (v2/v3 DSE) 완료 · 다음: `WI-M1-02` (`hbf_base_die`) / `WI-M1-03` (`npu_tile`)
 - [ ] **M2**: ASAP7 (7nm) + GT2N (2nm GAA/BSPDN) OpenROAD RTL-to-GDSII & 2.5D Interposer GDS 어셈블리
 - [ ] **M3**: STA/Power/IR Signoff 역피드백 및 최종 릴리스 아티팩트 배포
 

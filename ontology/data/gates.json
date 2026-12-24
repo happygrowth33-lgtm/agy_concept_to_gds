@@ -1,12 +1,12 @@
 [
   {
     "id": "GATE-M0-SIM-UNIT",
-    "title": "M0 Simulator Unit Tests (11/11)",
+    "title": "M0/M1 Simulator Unit Tests (19/19)",
     "milestone_id": "MS-M0",
     "gate_type": "CI_UnitTest",
     "status": "passing",
     "command_or_check": "python3 -m unittest discover -s sim/arch_model/tests -v",
-    "result_summary": "11/11 OK (8 arch_model + 3 roofline)"
+    "result_summary": "19/19 OK (8 arch_model + 3 roofline + 4 dse + 4 v3_physics)"
   },
   {
     "id": "GATE-M0-SIM-SUITE",
@@ -33,16 +33,16 @@
     "gate_type": "GovernanceGate",
     "status": "passing",
     "command_or_check": "python3 -m ontology.engine --validate && python3 -m unittest discover -s ontology/tests -v",
-    "result_summary": "10 Object Types, 12 ReferenceSpecs, 18 Requirements, VCRM margins, DAG & 4-file zero-drift checks active"
+    "result_summary": "10 Object Types, 13 ReferenceSpecs, 18 Requirements, VCRM margins, DAG & 4-file zero-drift checks active"
   },
   {
     "id": "GATE-M1-RTL-LINT",
-    "title": "Verilator RTL Lint Clean",
+    "title": "Verilator RTL Lint & Unit Tests Clean",
     "milestone_id": "MS-M1",
     "gate_type": "Lint",
-    "status": "pending",
-    "command_or_check": "verilator --lint-only -Wall rtl/...",
-    "result_summary": "Pending M1 RTL implementation"
+    "status": "passing",
+    "command_or_check": "make -C verif lint sim_ucie sim_mac",
+    "result_summary": "Verilator 5.020 -Wall clean (0 warnings); 6/6 UCIe 4.0 D2D adapter tests + 81,986/81,986 fp4_fp8_mac checks PASS"
   },
   {
     "id": "GATE-M1-COSIM",

@@ -10,7 +10,7 @@
 | **총 요구사항 (Requirements)** | **18** | Spec Coverage **100.0%** (18/18) |
 | **M0 정량 검증 (Analysis)** | **11 / 11 PASS** | FAIL: `0` · M1-M3 Pending: `7` |
 | **A — Analysis (M0)** | PASS `12` / PLAN `0` / FAIL `0` | N/A `6` |
-| **S — Sim/Co-Sim (M1)** | PASS `0` / PLAN `5` / FAIL `0` | N/A `13` |
+| **S — Sim/Co-Sim (M1)** | PASS `1` / PLAN `4` / FAIL `0` | N/A `13` |
 | **I — Inspection/GDS (M2)** | PASS `0` / PLAN `6` / FAIL `0` | N/A `12` |
 | **T — Test/Signoff (M3)** | PASS `0` / PLAN `4` / FAIL `0` | N/A `14` |
 
@@ -36,7 +36,7 @@
 | `REQ-ROOF-002` | **P0** | `REF-MSA2`<br/>§2.4.2 & OCP HBF BW Scaling | Confirms FP4 MoE streaming transitions from HBF memory-bound decode to compute-bound prefill and beats NVMe by >100x. | Prefill 32K OI >= 216.7 FLOP/B (G3 FP4 ridge) | Prefill 32K OI=1349.27 FLOP/B (2600 TFLOPS); Decode B=32 G3 82.2 vs NVMe 0.31 TFLOPS (261.3x) | +522.7% | **`PASS`** | PASS | - | - | - | `GATE-M0-ROOFLINE` |
 | `REQ-ROOF-003` | **P1** | `REF-MSA2`<br/>§3.1 Eq.(13) | Enlarged head dims (d_k=256, d_v=192) amortize non-matrix exponential SFU cost under low-precision MMA. | >= 896 FLOP/exp | 896 FLOP/exp (vs GLM-5.3 1024 FLOP/exp) | 0.0% | **`PASS`** | PASS | - | - | - | `GATE-M0-ROOFLINE` |
 | `REQ-RTL-001` | **P0** | `REF-MFLASHKV`<br/>§3 GPU-Driven Async Transport | Confirms zero-CPU autonomous prefetch and multi-plane NAND read semantics before physical tapeout. | 100% golden match across npu_tile <-> ucie_adapter <-> hbf_base_die <-> NAND model | - | - | **`PENDING`** | - | PLAN | - | PLAN | `GATE-M1-COSIM` |
-| `REQ-UCI-001` | **P0** | `REF-UCIE-4`<br/>Physical Layer & UCIe.mem | 16 beats x 256B = 4 KiB exact KV block; VC priority prevents head-of-line blocking during MoE bursts. | 256B Flit pack/unpack, CRC-32C, VC0>VC1>VC2>VC3 arbitration, lossless retry | - | - | **`PENDING`** | PASS | PLAN | - | PLAN | `GATE-M1-RTL-LINT` |
+| `REQ-UCI-001` | **P0** | `REF-UCIE-4`<br/>Physical Layer & UCIe.mem | 16 beats x 256B = 4 KiB exact KV block; VC priority prevents head-of-line blocking during MoE bursts. | 256B Flit pack/unpack, CRC-32C, VC0>VC1>VC2>VC3 arbitration, lossless retry | Verilator 5.020 -Wall clean: 6/6 UCIe tests (FSM, VC0>VC1>VC2>VC3, 16-beat 4KiB, CRC-32C retry/replay, zero-HoL credits, L1 wake) | - | **`PENDING`** | PASS | PASS | - | PLAN | `GATE-M1-RTL-LINT` |
 | `REQ-UCI-002` | **P1** | `REF-UCIE-4`<br/>UCIe.mem Density (2.5 TB/s/mm) | Ensures 16x (G2) to 32x (G3) x64 modules fit physically on West/East edges of 22x26 mm NPU die. | Shoreline per side <= 26.0 mm (G3: 16x x64 @ 1.1 mm = 17.6 mm) | G3: 17.6 mm/side (16x x64 @ 1.1 mm); G2: 8.8 mm/side | +32.3% | **`PASS`** | PASS | - | PLAN | - | `GATE-M0-SIM-SUITE` |
 
 ## 3. Roofline-Linked Requirements Snapshot

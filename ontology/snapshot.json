@@ -89,24 +89,24 @@
     "ucie_g3_edge_mm": 17.6
   },
   "rollups": {
-    "total_objects": 127,
-    "total_links": 266,
-    "reference_specs_active": 10,
+    "total_objects": 134,
+    "total_links": 280,
+    "reference_specs_active": 11,
     "reference_specs_excluded": 2,
     "overall_work_items_total": 18,
-    "overall_work_items_verified": 6,
-    "overall_completion_pct": 33.3,
+    "overall_work_items_verified": 8,
+    "overall_completion_pct": 44.4,
     "requirements_total": 18,
-    "requirements_verified": 11,
+    "requirements_verified": 12,
     "gates_total": 10,
-    "gates_passing": 4,
-    "open_risks_total": 4,
+    "gates_passing": 5,
+    "open_risks_total": 3,
     "open_risks_by_severity": {
       "high": 1,
-      "medium": 2,
+      "medium": 1,
       "low": 1
     },
-    "adrs_accepted": 5,
+    "adrs_accepted": 6,
     "vcrm_summary": {
       "total": 18,
       "evaluated_m0": 11,
@@ -123,8 +123,8 @@
           "na": 6
         },
         "S": {
-          "pass": 0,
-          "planned": 5,
+          "pass": 1,
+          "planned": 4,
           "fail": 0,
           "na": 13
         },
@@ -176,12 +176,12 @@
         "status": "in_progress",
         "github_milestone_number": 2,
         "total": 6,
-        "verified": 0,
+        "verified": 2,
         "in_progress": 0,
         "ready": 2,
         "blocked": 0,
-        "planned": 4,
-        "completion_pct": 0.0
+        "planned": 2,
+        "completion_pct": 33.3
       },
       {
         "id": "MS-M2",
@@ -214,34 +214,33 @@
     ],
     "ready_queue": [
       {
-        "id": "WI-M1-01",
-        "title": "Implement Common SV Primitives & UCIe 4.0 D2D Adapter RTL",
+        "id": "WI-M1-02",
+        "title": "Implement 7nm HBF Base Logic Die RTL & SK hynix 16-Hi Behavioral NAND",
         "milestone_id": "MS-M1",
         "priority": "P0",
         "status": "ready",
-        "owner_domain": "ucie_link",
-        "github_issue_number": 1,
-        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/1",
+        "owner_domain": "hbf_ctrl",
+        "github_issue_number": 2,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/2",
         "dependencies": [
-          "WI-M0-01"
+          "WI-M1-01"
         ]
       },
       {
-        "id": "WI-M1-06",
-        "title": "Evaluate Dual-Striped Non-Routed Weights & 4x HBM4 Option in Sim",
+        "id": "WI-M1-03",
+        "title": "Implement Parameterized 2nm NPU Tile RTL (FP4/FP8 SA, Indexer, SFU)",
         "milestone_id": "MS-M1",
-        "priority": "P1",
+        "priority": "P0",
         "status": "ready",
-        "owner_domain": "modeling",
-        "github_issue_number": 6,
-        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/6",
+        "owner_domain": "npu_compute",
+        "github_issue_number": 3,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/3",
         "dependencies": [
-          "WI-M0-04"
+          "WI-M1-01"
         ]
       }
     ],
     "critical_path": [
-      "WI-M1-01",
       "WI-M1-02",
       "WI-M1-04",
       "WI-M2-02",
@@ -256,11 +255,11 @@
         "applicable": 11
       },
       "stage_rtl": {
-        "done": 0,
+        "done": 1,
         "applicable": 10
       },
       "stage_verif": {
-        "done": 0,
+        "done": 1,
         "applicable": 10
       },
       "stage_asap7": {
@@ -294,8 +293,8 @@
           "na": 6
         },
         "S": {
-          "pass": 0,
-          "planned": 5,
+          "pass": 1,
+          "planned": 4,
           "fail": 0,
           "na": 13
         },
@@ -324,6 +323,7 @@
         "source_clause": "V9/V10 Dual-Zone pSLC Mode",
         "extraction_rationale": "Continuous decode KV appends wear out direct TLC in <0.5 yr; pSLC partition + append-only ring is mandatory.",
         "spec_links": [
+          "REF-HBF-PHYSICS",
           "REF-OCP-HBF",
           "REF-SKH-NAND"
         ],
@@ -914,7 +914,7 @@
         "title": "UCIe 4.0 UCIe.mem 256B Flit & Retry Protocol Compliance",
         "category": "Interconnect",
         "priority": "P0",
-        "status": "proposed",
+        "status": "verified_rtl",
         "source_spec_id": "REF-UCIE-4",
         "source_clause": "Physical Layer & UCIe.mem",
         "extraction_rationale": "16 beats x 256B = 4 KiB exact KV block; VC priority prevents head-of-line blocking during MoE bursts.",
@@ -923,7 +923,7 @@
         ],
         "target": "256B Flit pack/unpack, CRC-32C, VC0>VC1>VC2>VC3 arbitration, lossless retry",
         "unit": "boolean",
-        "measured_value": "-",
+        "measured_value": "Verilator 5.020 -Wall clean: 6/6 UCIe tests (FSM, VC0>VC1>VC2>VC3, 16-beat 4KiB, CRC-32C retry/replay, zero-HoL credits, L1 wake)",
         "observed_raw": null,
         "rule": null,
         "rule_detail": "Pending M1-M3 evidence",
@@ -931,7 +931,7 @@
         "verdict": "PENDING",
         "verification_methods": {
           "A": "pass",
-          "S": "planned",
+          "S": "pass",
           "I": "na",
           "T": "planned"
         },
@@ -3704,11 +3704,32 @@
         "repo_path": "configs/hardware/openhbf_sip_v1_pure_hbf.json"
       },
       {
+        "id": "ART-CFG-V3",
+        "title": "SiP-v3 Realistic Optimal Hardware Config",
+        "artifact_type": "config_json",
+        "status": "verified",
+        "repo_path": "configs/hardware/openhbf_sip_v3_realistic.json"
+      },
+      {
         "id": "ART-CI-YML",
         "title": "GitHub Actions CI Workflow",
         "artifact_type": "ci_config",
         "status": "verified",
         "repo_path": ".github/workflows/ci.yml"
+      },
+      {
+        "id": "ART-DSE-V2-MD",
+        "title": "3-Tier Memory DSE Report (v2, MD)",
+        "artifact_type": "report_md",
+        "status": "verified",
+        "repo_path": "docs/reports/m1_memory_dse_report.md"
+      },
+      {
+        "id": "ART-DSE-V3-MD",
+        "title": "Realistic OCP HBF v0.7.0 Physics DSE Report (v3, MD)",
+        "artifact_type": "report_md",
+        "status": "verified",
+        "repo_path": "docs/reports/m1_v3_realistic_hbf_report.md"
       },
       {
         "id": "ART-GDS-HBF",
@@ -3833,7 +3854,7 @@
         "id": "ART-RTL-UCIE",
         "title": "UCIe 4.0 D2D Adapter RTL",
         "artifact_type": "rtl_sv",
-        "status": "planned",
+        "status": "verified",
         "repo_path": "rtl/ucie/ucie_d2d_adapter.sv"
       },
       {
@@ -3905,6 +3926,13 @@
         "artifact_type": "verif_cpp",
         "status": "planned",
         "repo_path": "verif/tb_sip_top.cpp"
+      },
+      {
+        "id": "ART-VERIF-UCIE",
+        "title": "Verilator UCIe 4.0 D2D Adapter Testbench",
+        "artifact_type": "verif_cpp",
+        "status": "verified",
+        "repo_path": "verif/ucie/tb_ucie_d2d_adapter.cpp"
       }
     ],
     "Chiplet": [
@@ -3913,7 +3941,7 @@
         "title": "HBF Base Logic Die (x4 stacks)",
         "node_pdk": "ASAP7 (7nm FinFET)",
         "role": "Smart NAND controller: UCIe endpoint, MFlashKV coalescer, 16 MB SRAM cache, ECC, 16-ch TSV scheduler",
-        "status": "spec_frozen",
+        "status": "rtl_dev",
         "target_area_mm2": 154.0,
         "die_limit_mm2": 154.0,
         "measured_area_mm2": 38.4,
@@ -3957,7 +3985,7 @@
         "title": "NPU Compute Chiplet (64 Tiles, 256 MB SRAM)",
         "node_pdk": "GT2N (2nm GAAFET + BSPDN)",
         "role": "Primary AI compute die: 2.0 PF FP8 / 4.0 PF FP4 @ 1.8 GHz, HW MSA2 Lookahead Indexer",
-        "status": "spec_frozen",
+        "status": "rtl_dev",
         "target_area_mm2": 572.0,
         "die_limit_mm2": 858.0,
         "measured_area_mm2": 400.8,
@@ -4011,22 +4039,31 @@
         "mitigation_or_rationale": "Aligns 16 beats x 256B = 4,096 B exact MSA2 KV block size and prevents head-of-line blocking."
       },
       {
+        "id": "ADR-006",
+        "kind": "ADR",
+        "title": "Adopt SiP-v3-Real (4HBM4+6HBF-G2+2SSD-Gen5, Full-SLC + HBFresh + Zipf)",
+        "status": "accepted",
+        "severity": "info",
+        "summary": "Under realistic OCP HBF v0.7.0 physics (6.5 pJ/bit read, 40 pJ/bit refresh, 80 W/stack cap, Read-Disturb refresh), adopt SiP-v3-Real (4HBM4+6HBF-G2+2SSD-Gen5+dual_slc+Stripe, Full-SLC 100k P/E + selective HBFresh 4.2x + Zipf r=90 GB).",
+        "mitigation_or_rationale": "Delivers 2,609.3 tok/s (B=64 1M), 717.7 W pkg (80.1 W/stk @ 0.99x), 17.85 yr life, 0.000 ms stall, and $11,637 BOM (224.2 tok/s/$k, $1,258 cheaper than throttled G3)."
+      },
+      {
         "id": "RISK-001",
         "kind": "RISK",
         "title": "2x HBM4 (4 TB/s) Bandwidth Imbalance vs 4x HBF Grade-3 (12 TB/s)",
-        "status": "open",
+        "status": "closed",
         "severity": "high",
         "summary": "M0 revealed Pure-HBF Grade-3 achieves 330.8 tok/s vs SiP-v1-G3 246.4 tok/s at batch=1 because 37.9 GB non-routed FP8 weights stream faster on 12 TB/s HBF than 4 TB/s HBM4.",
-        "mitigation_or_rationale": "Assigned to WI-M1-06: evaluate dual-striping non-routed FP8 weights across HBM4+HBF or upgrading package to 4x HBM4."
+        "mitigation_or_rationale": "Resolved by WI-M1-06: Dual-Striping non-routed FP8 weights across HBM4+HBF + 4x HBM4 upgrade boosts B=1 by +33.4% (SiP-v2-Cmp) to +51.0% (SiP-v2-Opt)."
       },
       {
         "id": "RISK-002",
         "kind": "RISK",
         "title": "1M-Context KV Zone Overflow Above ~28 Concurrent Sessions",
-        "status": "mitigating",
+        "status": "closed",
         "severity": "medium",
         "summary": "At batch=32 x 1M context, MiniMax-M4 requires 566.9 GB KV vs 500 GB pSLC KV zone (OVERFLOW); batch=16 (283.5 GB) passes cleanly.",
-        "mitigation_or_rationale": "Cap 1M-ctx concurrency at <=24 sessions, apply dynamic KV eviction/compression, or scale HBF to 6-8 stacks in v2."
+        "mitigation_or_rationale": "Resolved by WI-M1-06: Tier-3 L3 NVMe SSD spill + 6x HBF scaling supports 917-3,547 concurrent 1M-context sessions with 0.00 ms stall."
       },
       {
         "id": "RISK-003",
@@ -4045,6 +4082,15 @@
         "severity": "low",
         "summary": "Total/active params (2.74T/66B), 68L, and MSA2 dims are paper-verified; hidden_size=7168, 512 experts, top_k=6 are analytically derived (<2% delta).",
         "mitigation_or_rationale": "Keep model dimensions isolated in configs/models/minimax_m4.json for single-file update once safetensors config.json ships."
+      },
+      {
+        "id": "RISK-005",
+        "kind": "RISK",
+        "title": "HBF Read-Disturb Wear (TLC 0.00 yr) & 6.5 pJ/bit Thermal Throttling",
+        "status": "open",
+        "severity": "high",
+        "summary": "Under realistic 6.5 pJ/bit NAND read energy and Read-Disturb refresh, TLC whole-block collapses to 0.00 yr (~1-2 days) and G3 throttles to 0.54x at 80 W/stack.",
+        "mitigation_or_rationale": "Mitigated at architecture level by SiP-v3-Real (Full-SLC + HBFresh 4.2x + Zipf HBM4 cache, 17.85 yr, G2 @ 0.99x). Track MAXPEC/AVGPEC & host-managed refresh scheduler in WI-M1-02 base-die RTL."
       }
     ],
     "HardwareBlock": [
@@ -4162,8 +4208,8 @@
         "chiplet_id": "CHIP-NPU-2NM",
         "owner_domain": "ucie_link",
         "stage_spec": "done",
-        "stage_rtl": "not_started",
-        "stage_verif": "not_started",
+        "stage_rtl": "done",
+        "stage_verif": "done",
         "stage_asap7": "not_started",
         "stage_gt2n": "not_started",
         "stage_signoff": "not_started"
@@ -4174,7 +4220,7 @@
         "chiplet_id": "CHIP-HBF-BASE-7NM",
         "owner_domain": "ucie_link",
         "stage_spec": "done",
-        "stage_rtl": "not_started",
+        "stage_rtl": "in_progress",
         "stage_verif": "not_started",
         "stage_asap7": "not_started",
         "stage_gt2n": "na",
@@ -4194,7 +4240,7 @@
         "id": "IFC-RDI-256B",
         "title": "Raw Die-to-Die Interface (RDI) RTL Boundary",
         "protocol": "UCIe RDI 256-bit Stream",
-        "status": "frozen",
+        "status": "rtl_verified",
         "spec_path": "docs/architecture/02_ucie_protocol_spec.md",
         "key_params": "lp_irdy/valid/data[255:0], pl_trdy/valid/data[255:0]/error, 64-flit retry buffer"
       },
@@ -4218,7 +4264,7 @@
         "id": "IFC-UCIE-MEM",
         "title": "UCIe 4.0 UCIe.mem HBF Extension Protocol",
         "protocol": "UCIe-A 4.0 / 64 GT/s / x64 / 256B Flit",
-        "status": "frozen",
+        "status": "rtl_verified",
         "spec_path": "docs/architecture/02_ucie_protocol_spec.md",
         "key_params": "4 VC (KV Prefetch > Expert Stream > KV Write > Mgmt), CRC-32C, 800 MT/s Sideband, ~450 GB/s eff/x64"
       }
@@ -4283,6 +4329,30 @@
           {
             "clause": "MoE & MTP",
             "fact": "256 routed + 1 shared expert (top-8, FFN=2048), dense FFN=12288, MTP acceptance ~5 tokens."
+          }
+        ]
+      },
+      {
+        "id": "REF-HBF-PHYSICS",
+        "title": "HBF Read-Disturb Endurance, Power & Zipf Caching Literature (2026)",
+        "category": "Memory System",
+        "authority": "primary_paper",
+        "author_or_org": "HBFresh (arXiv:2611.36929), HBF Sucks? (arXiv:2608.11668), HBFound (arXiv:2612.39128)",
+        "date": "2026-12-01",
+        "status": "active",
+        "source_url": "https://arxiv.org/abs/2611.36929",
+        "extracted_clauses": [
+          {
+            "clause": "Read/Refresh Energy",
+            "fact": "Realistic NAND read energy ~6.5 pJ/bit (6-8 pJ/bit range) and refresh program energy ~40 pJ/bit drive an ~80 W/stack steady-state thermal ceiling."
+          },
+          {
+            "clause": "Read-Disturb Wear (HBFresh)",
+            "fact": "TLC (3k P/E, R=10^5, 768 pg/blk) collapses under continuous read-disturb refresh (<1 week); Full-SLC (100k P/E, R=10^6, 256 pg/blk) + selective HBFresh (4.2x wear reduction) achieves >17 yr."
+          },
+          {
+            "clause": "Zipf MoE Hot-Expert Caching",
+            "fact": "Reserving HBM4 capacity for Zipf-skewed hot experts (alpha=1.1, r=90-200 GB) absorbs >60% expert traffic, keeping thermal-regulated HBF within 80 W/stack while restoring B=64 throughput."
           }
         ]
       },
@@ -4372,29 +4442,29 @@
       },
       {
         "id": "REF-OCP-HBF",
-        "title": "OCP High Bandwidth Flash (HBF) v1.0 Technical Specification",
+        "title": "OCP High Bandwidth Flash (HBF) High-Level Base Die Specification v0.7.0",
         "category": "Memory Spec",
         "authority": "industry_spec",
-        "author_or_org": "SK hynix, Sandisk, OCP (FMS 2026)",
-        "date": "2026-08-04",
+        "author_or_org": "OCP / SK hynix, Sandisk (Ballapuram & Lee, 130 pp)",
+        "date": "2026-08-03",
         "status": "active",
         "source_url": "https://news.skhynix.com/en/hbf-at-fms-2026/",
         "extracted_clauses": [
           {
-            "clause": "Stack Capacity",
-            "fact": "8-Hi / 16-Hi specialized HBF core die stacks delivering up to 512 GB per package."
+            "clause": "Stack Capacity & Grades",
+            "fact": "8-Hi / 16-Hi specialized HBF core die stacks up to 512 GB/package spanning ~0.4-3.0 TB/s (Grade-1 ~0.8 TB/s, Grade-2 ~1.6 TB/s, Grade-3 3.0 TB/s) over UCIe."
           },
           {
-            "clause": "Bandwidth Grades",
-            "fact": "Three performance grades spanning ~0.4 TB/s to 3.0 TB/s (Grade-2 ~1.6 TB/s, Grade-3 3.0 TB/s)."
+            "clause": "Cell Mode (Product Specific)",
+            "fact": "No mandatory SLC mode in v0.7.0 base-die spec; cell mode (TLC/pSLC/Full-SLC) is declared Product Specific."
           },
           {
-            "clause": "Host Interconnect",
-            "fact": "Adopts UCIe standard interface for heterogeneous xPU-to-HBF integration."
+            "clause": "§5.4 4 KiB Seq Write & §9 PEC",
+            "fact": "4 KiB sequential write with Page-0 auto-erase semantics; exposes MAXPEC and AVGPEC endurance registers (§9) and host-managed Read-Disturb refresh."
           },
           {
-            "clause": "Reliability & I/O",
-            "fact": "Defines electrical rules, stacked-die packaging reliability, and software read/write I/O guidelines."
+            "clause": "Table 33 Retention",
+            "fact": "85°C 24h powered retention with non-persistent power-off retention ('equivalent to HBM')."
           }
         ]
       },
@@ -4944,7 +5014,7 @@
         "id": "REQ-UCI-001",
         "title": "UCIe 4.0 UCIe.mem 256B Flit & Retry Protocol Compliance",
         "category": "Interconnect",
-        "status": "proposed",
+        "status": "verified_rtl",
         "priority": "P0",
         "source_spec_id": "REF-UCIE-4",
         "source_clause": "Physical Layer & UCIe.mem",
@@ -4954,13 +5024,13 @@
         "verification_method": "Verilator Unit TB",
         "verification_methods": {
           "A": "pass",
-          "S": "planned",
+          "S": "pass",
           "I": "na",
           "T": "planned"
         },
         "verifiable_rule": null,
         "metric_key": null,
-        "measured_value": null
+        "measured_value": "Verilator 5.020 -Wall clean: 6/6 UCIe tests (FSM, VC0>VC1>VC2>VC3, 16-beat 4KiB, CRC-32C retry/replay, zero-HoL credits, L1 wake)"
       },
       {
         "id": "REQ-UCI-002",
@@ -4997,7 +5067,7 @@
         "gate_type": "GovernanceGate",
         "status": "passing",
         "command_or_check": "python3 -m ontology.engine --validate && python3 -m unittest discover -s ontology/tests -v",
-        "result_summary": "10 Object Types, 12 ReferenceSpecs, 18 Requirements, VCRM margins, DAG & 4-file zero-drift checks active"
+        "result_summary": "10 Object Types, 13 ReferenceSpecs, 18 Requirements, VCRM margins, DAG & 4-file zero-drift checks active"
       },
       {
         "id": "GATE-M0-ROOFLINE",
@@ -5019,12 +5089,12 @@
       },
       {
         "id": "GATE-M0-SIM-UNIT",
-        "title": "M0 Simulator Unit Tests (11/11)",
+        "title": "M0/M1 Simulator Unit Tests (19/19)",
         "milestone_id": "MS-M0",
         "gate_type": "CI_UnitTest",
         "status": "passing",
         "command_or_check": "python3 -m unittest discover -s sim/arch_model/tests -v",
-        "result_summary": "11/11 OK (8 arch_model + 3 roofline)"
+        "result_summary": "19/19 OK (8 arch_model + 3 roofline + 4 dse + 4 v3_physics)"
       },
       {
         "id": "GATE-M1-COSIM",
@@ -5037,12 +5107,12 @@
       },
       {
         "id": "GATE-M1-RTL-LINT",
-        "title": "Verilator RTL Lint Clean",
+        "title": "Verilator RTL Lint & Unit Tests Clean",
         "milestone_id": "MS-M1",
         "gate_type": "Lint",
-        "status": "pending",
-        "command_or_check": "verilator --lint-only -Wall rtl/...",
-        "result_summary": "Pending M1 RTL implementation"
+        "status": "passing",
+        "command_or_check": "make -C verif lint sim_ucie sim_mac",
+        "result_summary": "Verilator 5.020 -Wall clean (0 warnings); 6/6 UCIe 4.0 D2D adapter tests + 81,986/81,986 fp4_fp8_mac checks PASS"
       },
       {
         "id": "GATE-M2-ASAP7-GDS",
@@ -5153,7 +5223,7 @@
         "title": "Implement Common SV Primitives & UCIe 4.0 D2D Adapter RTL",
         "milestone_id": "MS-M1",
         "priority": "P0",
-        "status": "ready",
+        "status": "verified",
         "owner_domain": "ucie_link",
         "acceptance_criteria": "rtl/common/ (FP4/FP8 units, FIFO, CRC-32C, Arbiter) and rtl/ucie/ucie_d2d_adapter.sv (256B Flit, Retry Buffer, VC FSM, RDI boundary) pass Verilator lint.",
         "github_issue_number": 1,
@@ -5164,7 +5234,7 @@
         "title": "Implement 7nm HBF Base Logic Die RTL & SK hynix 16-Hi Behavioral NAND",
         "milestone_id": "MS-M1",
         "priority": "P0",
-        "status": "planned",
+        "status": "ready",
         "owner_domain": "hbf_ctrl",
         "acceptance_criteria": "rtl/hbf_base_die/hbf_base_die_top.sv integrates UCIe endpoint, MFlashKV coalescer, SRAM page cache, ECC-lite, 16-ch TSV scheduler, and behavioral 16-Hi NAND latency model.",
         "github_issue_number": 2,
@@ -5175,7 +5245,7 @@
         "title": "Implement Parameterized 2nm NPU Tile RTL (FP4/FP8 SA, Indexer, SFU)",
         "milestone_id": "MS-M1",
         "priority": "P0",
-        "status": "planned",
+        "status": "ready",
         "owner_domain": "npu_compute",
         "acceptance_criteria": "rtl/npu_tile/npu_tile_top.sv (SYSTOLIC_N=8 default) implements FP4/FP8 MAC array, HW MSA2 Lookahead Indexer/Top-K, Vector/SFU, and DMA/NoC bridge.",
         "github_issue_number": 3,
@@ -5208,7 +5278,7 @@
         "title": "Evaluate Dual-Striped Non-Routed Weights & 4x HBM4 Option in Sim",
         "milestone_id": "MS-M1",
         "priority": "P1",
-        "status": "ready",
+        "status": "verified",
         "owner_domain": "modeling",
         "acceptance_criteria": "Resolve RISK-001 by adding 4x HBM4 and dual-striped FP8 weight configs to sim/arch_model and documenting trade-offs for M2 floorplan.",
         "github_issue_number": 6,
@@ -5625,6 +5695,16 @@
     },
     {
       "type": "derived_from_spec",
+      "from": "ADR-006",
+      "to": "REF-HBF-PHYSICS"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "ADR-006",
+      "to": "REF-OCP-HBF"
+    },
+    {
+      "type": "derived_from_spec",
       "from": "IFC-HBM4-2048B",
       "to": "REF-OCP-HBF"
     },
@@ -5652,6 +5732,11 @@
       "type": "derived_from_spec",
       "from": "IFC-UCIE-MEM",
       "to": "REF-UCIE-4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-END-001",
+      "to": "REF-HBF-PHYSICS"
     },
     {
       "type": "derived_from_spec",
@@ -5809,6 +5894,16 @@
       "to": "REF-MINIMAX-M4"
     },
     {
+      "type": "derived_from_spec",
+      "from": "RISK-005",
+      "to": "REF-HBF-PHYSICS"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "RISK-005",
+      "to": "REF-OCP-HBF"
+    },
+    {
       "type": "governed_by_contract",
       "from": "BLK-HBF-SCHED",
       "to": "IFC-TSV-16CH"
@@ -5880,6 +5975,21 @@
     },
     {
       "type": "impacts_object",
+      "from": "ADR-006",
+      "to": "CHIP-HBF-NAND-16HI"
+    },
+    {
+      "type": "impacts_object",
+      "from": "ADR-006",
+      "to": "CHIP-HBM4"
+    },
+    {
+      "type": "impacts_object",
+      "from": "ADR-006",
+      "to": "REQ-END-001"
+    },
+    {
+      "type": "impacts_object",
       "from": "RISK-001",
       "to": "CHIP-HBM4"
     },
@@ -5912,6 +6022,16 @@
       "type": "impacts_object",
       "from": "RISK-004",
       "to": "REQ-MOD-001"
+    },
+    {
+      "type": "impacts_object",
+      "from": "RISK-005",
+      "to": "REQ-END-001"
+    },
+    {
+      "type": "impacts_object",
+      "from": "RISK-005",
+      "to": "WI-M1-02"
     },
     {
       "type": "implements_requirement",
@@ -6285,6 +6405,11 @@
     },
     {
       "type": "produces_artifact",
+      "from": "WI-M1-01",
+      "to": "ART-VERIF-UCIE"
+    },
+    {
+      "type": "produces_artifact",
       "from": "WI-M1-02",
       "to": "ART-RTL-HBF"
     },
@@ -6297,6 +6422,21 @@
       "type": "produces_artifact",
       "from": "WI-M1-04",
       "to": "ART-VERIF-TB"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M1-06",
+      "to": "ART-CFG-V3"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M1-06",
+      "to": "ART-DSE-V2-MD"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M1-06",
+      "to": "ART-DSE-V3-MD"
     },
     {
       "type": "produces_artifact",

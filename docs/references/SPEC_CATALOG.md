@@ -3,7 +3,7 @@
 > 자동 생성 파일입니다 (`python3 -m ontology.render --out-specs docs/references/SPEC_CATALOG.md`).
 > 원본 데이터: `ontology/data/reference_specs.json` · 다운스트림 연결: [VCRM](../VCRM.md) · [TRACKER](../TRACKER.md)
 
-- **Active Specs**: **10** (AI Model / Memory / Interconnect / Open PDK)
+- **Active Specs**: **11** (AI Model / Memory / Interconnect / Open PDK)
 - **Excluded Audit Specs**: **2** (오픈소스 RTL→GDS 경로 제외 사유 기록)
 
 ## 1. Active Reference Specifications
@@ -11,10 +11,11 @@
 | Spec ID | Category | Authority | Title | Source / Org | Date | Clauses | Downstream Lineage |
 | :--- | :---: | :---: | :--- | :--- | :---: | :---: | :--- |
 | `REF-GLM-5-3` | `AI Model` | `vendor_disclosure` | [GLM-5.2 / GLM-5.3 Open-Weight MoE Architecture Reference](https://inferencex.semianalysis.com/model/glm-5-3) | Z.ai / Zhipu AI & SemiAnalysis InferenceX | `2026-08-14` | 3 | `ADR-001`, `REQ-MOD-002` |
+| `REF-HBF-PHYSICS` | `Memory System` | `primary_paper` | [HBF Read-Disturb Endurance, Power & Zipf Caching Literature (2026)](https://arxiv.org/abs/2611.36929) | HBFresh (arXiv:2611.36929), HBF Sucks? (arXiv:2608.11668), HBFound (arXiv:2612.39128) | `2026-12-01` | 3 | `ADR-006`, `REQ-END-001`, `RISK-005` |
 | `REF-MFLASHKV` | `Memory System` | `primary_paper` | [MFlashKV: LLM Model and Storage Infrastructure Co-Design](https://github.com/MiniMax-AI/MFlashKV) | MiniMax-AI/MFlashKV (arXiv:2612.09588) | `2026-12-05` | 3 | `REQ-LAT-001`, `REQ-MEM-001`, `REQ-RTL-001` |
 | `REF-MINIMAX-M4` | `AI Model` | `primary_paper` | [MiniMax-M4: Scaling Model Intelligence Under Compute Constraints](https://arxiv.org/html/2612.11484v1) | MiniMax Team (arXiv:2612.11484v1) | `2026-12-07` | 5 | `ADR-001`, `IFC-TILE-NOC`, `REQ-LAT-001`, `REQ-MOD-001`, `REQ-MOD-003`, `RISK-004` |
 | `REF-MSA2` | `AI Model` | `primary_paper` | [MiniMax Sparse Attention 2 (MSA2) Specification & Roofline Equations](https://arxiv.org/html/2612.11484v1) | MiniMax (Lai et al., arXiv:2612.07395 / M4 §2.1, §3.1) | `2026-12-04` | 4 | `REQ-MOD-001`, `REQ-ROOF-001`, `REQ-ROOF-002`, `REQ-ROOF-003`, `RISK-001` |
-| `REF-OCP-HBF` | `Memory Spec` | `industry_spec` | [OCP High Bandwidth Flash (HBF) v1.0 Technical Specification](https://news.skhynix.com/en/hbf-at-fms-2026/) | SK hynix, Sandisk, OCP (FMS 2026) | `2026-08-04` | 4 | `ADR-002`, `IFC-HBM4-2048B`, `IFC-TSV-16CH`, `REQ-END-001`, `REQ-HBF-001`, `REQ-MEM-001`, `REQ-ROOF-002`, `REQ-RTL-001`, `RISK-002` |
+| `REF-OCP-HBF` | `Memory Spec` | `industry_spec` | [OCP High Bandwidth Flash (HBF) High-Level Base Die Specification v0.7.0](https://news.skhynix.com/en/hbf-at-fms-2026/) | OCP / SK hynix, Sandisk (Ballapuram & Lee, 130 pp) | `2026-08-03` | 4 | `ADR-002`, `ADR-006`, `IFC-HBM4-2048B`, `IFC-TSV-16CH`, `REQ-END-001`, `REQ-HBF-001`, `REQ-MEM-001`, `REQ-ROOF-002`, `REQ-RTL-001`, `RISK-002`, `RISK-005` |
 | `REF-PDK-ASAP7` | `Open PDK` | `open_pdk_repo` | [ASAP7 7nm FinFET Predictive PDK & OpenROAD-flow-scripts Platform](https://github.com/The-OpenROAD-Project/asap7) | Arizona State Univ. / The-OpenROAD-Project (BSD-3-Clause) | `2026-10-26` | 3 | `ADR-003`, `REQ-GDS-001`, `REQ-PHY-001`, `REQ-PPA-001` |
 | `REF-PDK-GT2N` | `Open PDK` | `open_pdk_repo` | [GT2N: Open-Source 2nm GAA Nanosheet PDK with BPR/BSPDN](https://github.com/siliconcompiler/lambdapdk) | Georgia Tech Naeemi Group (ISCAS 2026) / LambdaPDK | `2026-10-01` | 3 | `ADR-003`, `REQ-GDS-002`, `REQ-PPA-001`, `RISK-003` |
 | `REF-PDK-INTERPOSER` | `Open PDK` | `open_pdk_repo` | [ZeroASIC Open Interposer PDK (Multi-Layer Bump Assembly)](https://github.com/siliconcompiler/lambdapdk) | ZeroASIC / SiliconCompiler LambdaPDK (Apache-2.0) | `2024-06-01` | 1 | `REQ-PKG-001` |
@@ -41,6 +42,18 @@
 | **Config Backbone** | 744B total / ~40B active MoE, 78 layers (3 dense + 75 MoE), hidden_size=6144, vocab=154880. |
 | **Attention MLA+DSA** | H_q=64, kv_lora=512 + rope=64 (576-dim latent), top-2048 sparse attention, IndexShare 4-layer reuse, no KV lookahead (m=0). |
 | **MoE & MTP** | 256 routed + 1 shared expert (top-8, FFN=2048), dense FFN=12288, MTP acceptance ~5 tokens. |
+
+### `REF-HBF-PHYSICS` — HBF Read-Disturb Endurance, Power & Zipf Caching Literature (2026)
+
+- **Authority / Date**: `primary_paper` · `2026-12-01` · HBFresh (arXiv:2611.36929), HBF Sucks? (arXiv:2608.11668), HBFound (arXiv:2612.39128)
+- **Source URL**: <https://arxiv.org/abs/2611.36929>
+- **Derived Objects**: Reqs=`REQ-END-001` | Interfaces=- | ADR/Risk=`ADR-006`, `RISK-005`
+
+| Clause | Extracted Fact / Quantitative Basis |
+| :--- | :--- |
+| **Read/Refresh Energy** | Realistic NAND read energy ~6.5 pJ/bit (6-8 pJ/bit range) and refresh program energy ~40 pJ/bit drive an ~80 W/stack steady-state thermal ceiling. |
+| **Read-Disturb Wear (HBFresh)** | TLC (3k P/E, R=10^5, 768 pg/blk) collapses under continuous read-disturb refresh (<1 week); Full-SLC (100k P/E, R=10^6, 256 pg/blk) + selective HBFresh (4.2x wear reduction) achieves >17 yr. |
+| **Zipf MoE Hot-Expert Caching** | Reserving HBM4 capacity for Zipf-skewed hot experts (alpha=1.1, r=90-200 GB) absorbs >60% expert traffic, keeping thermal-regulated HBF within 80 W/stack while restoring B=64 throughput. |
 
 ### `REF-MFLASHKV` — MFlashKV: LLM Model and Storage Infrastructure Co-Design
 
@@ -81,18 +94,18 @@
 | **§3.1 Eq.(11)-(12)** | G = H_q / H_kv = 128 yields F_MMA/IO = 2*G*(d_k+d_v)/s_KV (~404 FLOP/B exact with Q/O terms). |
 | **§3.1 Eq.(13)** | Head dimension 256 (d_k=256, d_v=192) yields F_MMA/N_exp = 2*(256+192) = 896 FLOP/exp to amortize SFU softmax. |
 
-### `REF-OCP-HBF` — OCP High Bandwidth Flash (HBF) v1.0 Technical Specification
+### `REF-OCP-HBF` — OCP High Bandwidth Flash (HBF) High-Level Base Die Specification v0.7.0
 
-- **Authority / Date**: `industry_spec` · `2026-08-04` · SK hynix, Sandisk, OCP (FMS 2026)
+- **Authority / Date**: `industry_spec` · `2026-08-03` · OCP / SK hynix, Sandisk (Ballapuram & Lee, 130 pp)
 - **Source URL**: <https://news.skhynix.com/en/hbf-at-fms-2026/>
-- **Derived Objects**: Reqs=`REQ-END-001`, `REQ-HBF-001`, `REQ-MEM-001`, `REQ-ROOF-002`, `REQ-RTL-001` | Interfaces=`IFC-HBM4-2048B`, `IFC-TSV-16CH` | ADR/Risk=`ADR-002`, `RISK-002`
+- **Derived Objects**: Reqs=`REQ-END-001`, `REQ-HBF-001`, `REQ-MEM-001`, `REQ-ROOF-002`, `REQ-RTL-001` | Interfaces=`IFC-HBM4-2048B`, `IFC-TSV-16CH` | ADR/Risk=`ADR-002`, `ADR-006`, `RISK-002`, `RISK-005`
 
 | Clause | Extracted Fact / Quantitative Basis |
 | :--- | :--- |
-| **Stack Capacity** | 8-Hi / 16-Hi specialized HBF core die stacks delivering up to 512 GB per package. |
-| **Bandwidth Grades** | Three performance grades spanning ~0.4 TB/s to 3.0 TB/s (Grade-2 ~1.6 TB/s, Grade-3 3.0 TB/s). |
-| **Host Interconnect** | Adopts UCIe standard interface for heterogeneous xPU-to-HBF integration. |
-| **Reliability & I/O** | Defines electrical rules, stacked-die packaging reliability, and software read/write I/O guidelines. |
+| **Stack Capacity & Grades** | 8-Hi / 16-Hi specialized HBF core die stacks up to 512 GB/package spanning ~0.4-3.0 TB/s (Grade-1 ~0.8 TB/s, Grade-2 ~1.6 TB/s, Grade-3 3.0 TB/s) over UCIe. |
+| **Cell Mode (Product Specific)** | No mandatory SLC mode in v0.7.0 base-die spec; cell mode (TLC/pSLC/Full-SLC) is declared Product Specific. |
+| **§5.4 4 KiB Seq Write & §9 PEC** | 4 KiB sequential write with Page-0 auto-erase semantics; exposes MAXPEC and AVGPEC endurance registers (§9) and host-managed Read-Disturb refresh. |
+| **Table 33 Retention** | 85°C 24h powered retention with non-persistent power-off retention ('equivalent to HBM'). |
 
 ### `REF-PDK-ASAP7` — ASAP7 7nm FinFET Predictive PDK & OpenROAD-flow-scripts Platform
 

@@ -89,10 +89,10 @@ class TestOntologySystem(unittest.TestCase):
     def test_kinetic_transition_guardrails(self) -> None:
         g = copy.deepcopy(self.graph)
         with self.assertRaises(OntologyValidationError):
-            g.transition_work_item("WI-M1-02", "in_progress")
+            g.transition_work_item("WI-M1-04", "in_progress")
         with self.assertRaises(OntologyValidationError):
-            g.transition_work_item("WI-M1-01", "verified")
-        res = g.transition_work_item("WI-M1-01", "in_progress", reason="start RTL", save=False)
+            g.transition_work_item("WI-M1-02", "verified")
+        res = g.transition_work_item("WI-M1-02", "in_progress", reason="start HBF base die RTL", save=False)
         self.assertEqual(res["to"], "in_progress")
 
     def test_live_m0_and_roofline_metrics_ingested(self) -> None:
@@ -115,10 +115,10 @@ class TestOntologySystem(unittest.TestCase):
     def test_ready_queue_and_critical_path(self) -> None:
         rollups = self.graph.compute_rollups()
         ready_ids = {r["id"] for r in rollups["ready_queue"]}
-        self.assertEqual(ready_ids, {"WI-M1-01", "WI-M1-06"})
+        self.assertEqual(ready_ids, {"WI-M1-02", "WI-M1-03"})
         cp = rollups["critical_path"]
         self.assertGreaterEqual(len(cp), 5)
-        self.assertEqual(cp[0], "WI-M1-01")
+        self.assertEqual(cp[0], "WI-M1-02")
         self.assertEqual(cp[-1], "WI-M3-02")
 
     def test_render_all_views_deterministic(self) -> None:

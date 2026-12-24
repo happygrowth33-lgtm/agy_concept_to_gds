@@ -190,7 +190,7 @@
     "id": "REQ-UCI-001",
     "title": "UCIe 4.0 UCIe.mem 256B Flit & Retry Protocol Compliance",
     "category": "Interconnect",
-    "status": "proposed",
+    "status": "verified_rtl",
     "priority": "P0",
     "source_spec_id": "REF-UCIE-4",
     "source_clause": "Physical Layer & UCIe.mem",
@@ -198,10 +198,10 @@
     "target": "256B Flit pack/unpack, CRC-32C, VC0>VC1>VC2>VC3 arbitration, lossless retry",
     "unit": "boolean",
     "verification_method": "Verilator Unit TB",
-    "verification_methods": {"A": "pass", "S": "planned", "I": "na", "T": "planned"},
+    "verification_methods": {"A": "pass", "S": "pass", "I": "na", "T": "planned"},
     "verifiable_rule": null,
     "metric_key": null,
-    "measured_value": null
+    "measured_value": "Verilator 5.020 -Wall clean: 6/6 UCIe tests (FSM, VC0>VC1>VC2>VC3, 16-beat 4KiB, CRC-32C retry/replay, zero-HoL credits, L1 wake)"
   },
   {
     "id": "REQ-UCI-002",

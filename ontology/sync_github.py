@@ -162,9 +162,27 @@ def sync(repo: str = REPO_SLUG, apply: bool = False) -> Dict[str, Any]:
 
         if wi_id in existing_by_wi:
             iss = existing_by_wi[wi_id]
-            wi["github_issue_number"] = int(iss["number"])
+            num = int(iss["number"])
+            wi["github_issue_number"] = num
             wi["github_issue_url"] = iss["url"]
-            actions.append(f"issue:exists:{wi_id}->#{iss['number']}")
+            if apply and wi["status"] in ("verified", "ready"):
+                _run_gh(["issue", "edit", str(num), "--repo", repo, "--body", body])
+                actions.append(f"issue:edit:{wi_id}->#{num}({wi['status']})")
+            if apply and wi["status"] == "verified" and str(iss.get("state", "")).upper() == "OPEN":
+                _run_gh(
+                    [
+                        "issue",
+                        "close",
+                        str(num),
+                        "--repo",
+                        repo,
+                        "--comment",
+                        f"Verified via OpenHBF-NPU Ontology & automated verification gates (`{wi_id}`).",
+                    ]
+                )
+                actions.append(f"issue:close:{wi_id}->#{num}")
+            else:
+                actions.append(f"issue:exists:{wi_id}->#{num}({iss.get('state', 'unknown')})")
         else:
             if apply:
                 url = _run_gh(

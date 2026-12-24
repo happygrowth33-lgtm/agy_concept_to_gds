@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import math
-from typing import List
+from typing import List, Tuple
 
 from .memory_model import (
     compute_memory_footprint,
@@ -30,6 +31,31 @@ def _expected_unique_experts(num_experts: int, top_k: int, batch_tokens: float) 
         return 0.0
     p_not_picked = max(0.0, 1.0 - (top_k / num_experts))
     return num_experts * (1.0 - (p_not_picked ** batch_tokens))
+
+
+def _zipf_expected_hot_cold_experts(
+    num_experts: int,
+    top_k: int,
+    batch_tokens: float,
+    cached_frac: float,
+    alpha: float,
+) -> Tuple[float, float]:
+    """Expected unique hot (HBM-cached) and cold (HBF/SSD) experts under Zipf skew."""
+    if num_experts <= 0 or batch_tokens <= 0:
+        return (0.0, 0.0)
+    weights = [(i + 1) ** (-alpha) for i in range(num_experts)]
+    z = sum(weights)
+    k_cached = max(0, min(num_experts, int(round(cached_frac * num_experts))))
+    hot_u = 0.0
+    cold_u = 0.0
+    for i, w in enumerate(weights):
+        q_i = min(0.99, top_k * (w / z))
+        prob_hit = 1.0 - ((1.0 - q_i) ** batch_tokens)
+        if i < k_cached:
+            hot_u += prob_hit
+        else:
+            cold_u += prob_hit
+    return (hot_u, cold_u)
 
 
 def simulate_prefill(
@@ -101,6 +127,8 @@ def simulate_decode(
     override_hbm_kv_hit_rate: float | None = None,
     override_lookahead_layers: int | None = None,
     override_hbf_kv_hit_rate: float | None = None,
+    _thermal_pass: int = 0,
+    _bw_scale: float = 1.0,
 ) -> SimulationResult:
     """Run layer-by-layer cycle-approximate decode simulation."""
     stats = compute_model_stats(model)
@@ -117,8 +145,8 @@ def simulate_decode(
 
     fp8_tflops = max(1e-6, hw.npu_peak_tflops_fp8 * hw.npu_compute_efficiency)
     fp4_tflops = max(1e-6, hw.npu_peak_tflops_fp4 * hw.npu_compute_efficiency)
-    hbm_bw_gbs = max(1e-6, hw.hbm_eff_bw_gbs) if hw.hbm_stacks > 0 else hw.effective_hbf_sustained_bw_gbs
-    hbf_bw_gbs = max(1e-6, hw.effective_hbf_sustained_bw_gbs)
+    hbf_bw_gbs = max(1e-6, hw.effective_hbf_sustained_bw_gbs * _bw_scale)
+    hbm_bw_gbs = max(1e-6, hw.hbm_eff_bw_gbs) if hw.hbm_stacks > 0 else hbf_bw_gbs
 
     def _striped_non_routed_read_us(nbytes: float) -> float:
         t_hbm = nbytes / (hbm_bw_gbs * 1e3) + hw.hbm_latency_us
@@ -197,8 +225,18 @@ def simulate_decode(
     expert_params = stats.routed_expert_params_m * 1e6
     expert_bytes = expert_params * model.routed_weight_bytes_per_param
 
-    hot_experts = unique_experts * footprint.hot_expert_fraction
-    cold_experts = unique_experts - hot_experts
+    if hw.moe_zipf_alpha > 0.0 and footprint.hot_expert_fraction > 0.0:
+        hot_experts, cold_experts = _zipf_expected_hot_cold_experts(
+            model.num_routed_experts,
+            model.top_k_experts,
+            b_eff,
+            footprint.hot_expert_fraction,
+            hw.moe_zipf_alpha,
+        )
+        unique_experts = hot_experts + cold_experts
+    else:
+        hot_experts = unique_experts * footprint.hot_expert_fraction
+        cold_experts = unique_experts - hot_experts
 
     if use_l3_path:
         cold_total_gb = footprint.hbf_weight_used_gb + footprint.ssd_weight_used_gb
@@ -214,7 +252,7 @@ def simulate_decode(
 
     hot_expert_mem_us = (hot_experts * expert_bytes) / (hbm_bw_gbs * 1e3) if hw.hbm_stacks > 0 else 0.0
     cold_expert_mem_us = (
-        model_hbf_expert_stream_us(hbf_experts, expert_bytes, hw)
+        model_hbf_expert_stream_us(hbf_experts, expert_bytes, hw, bw_scale=_bw_scale)
         if (hbf_experts > 0.0 and hw.hbf_stacks > 0)
         else 0.0
     )
@@ -267,7 +305,13 @@ def simulate_decode(
             l2_blocks = int(round(kv_miss_blocks * hbf_kv_hit_rate)) if hw.hbf_stacks > 0 else 0
             l3_blocks = max(0, kv_miss_blocks - l2_blocks)
             l2_fetch_us, l2_sense_us, l2_xfer_us, l2_ovh_us = (
-                model_hbf_kv_fetch_us(l2_blocks, model.kv_block_bytes, hw, override_tR_4kb_us=override_tR_4kb_us)
+                model_hbf_kv_fetch_us(
+                    l2_blocks,
+                    model.kv_block_bytes,
+                    hw,
+                    override_tR_4kb_us=override_tR_4kb_us,
+                    bw_scale=_bw_scale,
+                )
                 if hw.hbf_stacks > 0
                 else (0.0, 0.0, 0.0, 0.0)
             )
@@ -283,7 +327,11 @@ def simulate_decode(
             hbf_kv_miss_bytes = l2_blocks * model.kv_block_bytes
         else:
             kv_fetch_us, kv_sense_us, kv_xfer_us, kv_ovh_us = model_hbf_kv_fetch_us(
-                kv_miss_blocks, model.kv_block_bytes, hw, override_tR_4kb_us=override_tR_4kb_us
+                kv_miss_blocks,
+                model.kv_block_bytes,
+                hw,
+                override_tR_4kb_us=override_tR_4kb_us,
+                bw_scale=_bw_scale,
             )
             hbf_kv_xfer_for_cont = kv_xfer_us
             hbf_kv_miss_bytes = kv_miss_blocks * model.kv_block_bytes
@@ -420,7 +468,18 @@ def simulate_decode(
         else 0.0
     )
 
-    endurance = model_nand_endurance(model, hw, sustained_total_tps=total_package_tps)
+    sustained_hbf_read_gbs = (
+        (total_hbf_bytes / (max(1e-6, total_step_us) * 1e3))
+        if hw.hbf_stacks > 0
+        else 0.0
+    )
+    endurance = model_nand_endurance(
+        model,
+        hw,
+        sustained_total_tps=total_package_tps,
+        sustained_hbf_read_gbs=sustained_hbf_read_gbs,
+        weight_footprint_gb=footprint.hbf_weight_used_gb,
+    )
     ppa = estimate_ppa(
         hw,
         active_compute_util=compute_util,
@@ -428,7 +487,35 @@ def simulate_decode(
         active_hbm_bw_util=hbm_bw_util,
         total_package_tps=total_package_tps,
         active_ssd_util=ssd_active_util,
+        refresh_write_gbs=endurance.refresh_write_gbs,
+        bw_scale=_bw_scale,
     )
+    if (
+        hw.hbf_read_energy_pj_per_bit > 0.0
+        and ppa.hbf_watts_per_stack > hw.hbf_thermal_limit_w_per_stack + 0.25
+        and _thermal_pass < 3
+        and hw.hbf_stacks > 0
+    ):
+        next_scale = max(0.15, _bw_scale * ppa.hbf_thermal_throttle_ratio)
+        return simulate_decode(
+            model,
+            hw,
+            batch_size=batch_size,
+            context_len=context_len,
+            use_draft=use_draft,
+            override_tR_4kb_us=override_tR_4kb_us,
+            override_hbm_kv_hit_rate=override_hbm_kv_hit_rate,
+            override_lookahead_layers=override_lookahead_layers,
+            override_hbf_kv_hit_rate=override_hbf_kv_hit_rate,
+            _thermal_pass=_thermal_pass + 1,
+            _bw_scale=next_scale,
+        )
+    if _bw_scale < 1.0:
+        ppa = replace(
+            ppa,
+            hbf_thermal_throttled=True,
+            hbf_thermal_throttle_ratio=_bw_scale,
+        )
     prefill_32k = simulate_prefill(model, hw, prompt_len=32768)
 
     return SimulationResult(

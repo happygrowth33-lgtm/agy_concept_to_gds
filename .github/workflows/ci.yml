@@ -49,6 +49,19 @@ jobs:
           test -s /tmp/dse.json
           test -s /tmp/dse.svg
 
+      - name: Run v3 realistic OCP HBF v0.7.0 physics DSE smoke & drift check
+        run: |
+          python3 -m sim.arch_model.dse_v3_physics \
+            --out-md /tmp/v3.md \
+            --out-json /tmp/v3.json \
+            --out-svg /tmp/v3.svg
+          test -s /tmp/v3.md
+          test -s /tmp/v3.json
+          test -s /tmp/v3.svg
+          diff -u docs/reports/m1_v3_realistic_hbf_report.md /tmp/v3.md
+          diff -u docs/reports/m1_v3_realistic_hbf_report.json /tmp/v3.json
+          diff -u docs/reports/m1_v3_realistic_hbf_chart.svg /tmp/v3.svg
+
   ontology-check:
     runs-on: ubuntu-latest
     steps:
@@ -77,3 +90,18 @@ jobs:
           diff -u docs/references/SPEC_CATALOG.md /tmp/SPEC_CATALOG.md
           diff -u docs/VCRM.md /tmp/VCRM.md
           diff -u ontology/snapshot.json /tmp/snapshot.json
+
+  rtl-verilator:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Verilator
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq verilator
+          verilator --version
+
+      - name: Run Verilator -Wall lint and M1 RTL simulations
+        run: make -C verif lint sim_ucie sim_mac

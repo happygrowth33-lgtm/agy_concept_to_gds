@@ -9,6 +9,7 @@ venv/
 
 # Verilator / RTL simulation outputs
 obj_dir/
+verif/obj_dir*/
 sim_build/
 *.vcd
 *.fst

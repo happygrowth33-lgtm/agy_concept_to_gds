@@ -45,22 +45,31 @@
     "mitigation_or_rationale": "Aligns 16 beats x 256B = 4,096 B exact MSA2 KV block size and prevents head-of-line blocking."
   },
   {
+    "id": "ADR-006",
+    "kind": "ADR",
+    "title": "Adopt SiP-v3-Real (4HBM4+6HBF-G2+2SSD-Gen5, Full-SLC + HBFresh + Zipf)",
+    "status": "accepted",
+    "severity": "info",
+    "summary": "Under realistic OCP HBF v0.7.0 physics (6.5 pJ/bit read, 40 pJ/bit refresh, 80 W/stack cap, Read-Disturb refresh), adopt SiP-v3-Real (4HBM4+6HBF-G2+2SSD-Gen5+dual_slc+Stripe, Full-SLC 100k P/E + selective HBFresh 4.2x + Zipf r=90 GB).",
+    "mitigation_or_rationale": "Delivers 2,609.3 tok/s (B=64 1M), 717.7 W pkg (80.1 W/stk @ 0.99x), 17.85 yr life, 0.000 ms stall, and $11,637 BOM (224.2 tok/s/$k, $1,258 cheaper than throttled G3)."
+  },
+  {
     "id": "RISK-001",
     "kind": "RISK",
     "title": "2x HBM4 (4 TB/s) Bandwidth Imbalance vs 4x HBF Grade-3 (12 TB/s)",
-    "status": "open",
+    "status": "closed",
     "severity": "high",
     "summary": "M0 revealed Pure-HBF Grade-3 achieves 330.8 tok/s vs SiP-v1-G3 246.4 tok/s at batch=1 because 37.9 GB non-routed FP8 weights stream faster on 12 TB/s HBF than 4 TB/s HBM4.",
-    "mitigation_or_rationale": "Assigned to WI-M1-06: evaluate dual-striping non-routed FP8 weights across HBM4+HBF or upgrading package to 4x HBM4."
+    "mitigation_or_rationale": "Resolved by WI-M1-06: Dual-Striping non-routed FP8 weights across HBM4+HBF + 4x HBM4 upgrade boosts B=1 by +33.4% (SiP-v2-Cmp) to +51.0% (SiP-v2-Opt)."
   },
   {
     "id": "RISK-002",
     "kind": "RISK",
     "title": "1M-Context KV Zone Overflow Above ~28 Concurrent Sessions",
-    "status": "mitigating",
+    "status": "closed",
     "severity": "medium",
     "summary": "At batch=32 x 1M context, MiniMax-M4 requires 566.9 GB KV vs 500 GB pSLC KV zone (OVERFLOW); batch=16 (283.5 GB) passes cleanly.",
-    "mitigation_or_rationale": "Cap 1M-ctx concurrency at <=24 sessions, apply dynamic KV eviction/compression, or scale HBF to 6-8 stacks in v2."
+    "mitigation_or_rationale": "Resolved by WI-M1-06: Tier-3 L3 NVMe SSD spill + 6x HBF scaling supports 917-3,547 concurrent 1M-context sessions with 0.00 ms stall."
   },
   {
     "id": "RISK-003",
@@ -79,5 +88,14 @@
     "severity": "low",
     "summary": "Total/active params (2.74T/66B), 68L, and MSA2 dims are paper-verified; hidden_size=7168, 512 experts, top_k=6 are analytically derived (<2% delta).",
     "mitigation_or_rationale": "Keep model dimensions isolated in configs/models/minimax_m4.json for single-file update once safetensors config.json ships."
+  },
+  {
+    "id": "RISK-005",
+    "kind": "RISK",
+    "title": "HBF Read-Disturb Wear (TLC 0.00 yr) & 6.5 pJ/bit Thermal Throttling",
+    "status": "open",
+    "severity": "high",
+    "summary": "Under realistic 6.5 pJ/bit NAND read energy and Read-Disturb refresh, TLC whole-block collapses to 0.00 yr (~1-2 days) and G3 throttles to 0.54x at 80 W/stack.",
+    "mitigation_or_rationale": "Mitigated at architecture level by SiP-v3-Real (Full-SLC + HBFresh 4.2x + Zipf HBM4 cache, 17.85 yr, G2 @ 0.99x). Track MAXPEC/AVGPEC & host-managed refresh scheduler in WI-M1-02 base-die RTL."
   }
 ]

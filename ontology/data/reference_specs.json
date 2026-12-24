@@ -64,18 +64,33 @@
   },
   {
     "id": "REF-OCP-HBF",
-    "title": "OCP High Bandwidth Flash (HBF) v1.0 Technical Specification",
+    "title": "OCP High Bandwidth Flash (HBF) High-Level Base Die Specification v0.7.0",
     "category": "Memory Spec",
     "authority": "industry_spec",
-    "author_or_org": "SK hynix, Sandisk, OCP (FMS 2026)",
-    "date": "2026-08-04",
+    "author_or_org": "OCP / SK hynix, Sandisk (Ballapuram & Lee, 130 pp)",
+    "date": "2026-08-03",
     "status": "active",
     "source_url": "https://news.skhynix.com/en/hbf-at-fms-2026/",
     "extracted_clauses": [
-      {"clause": "Stack Capacity", "fact": "8-Hi / 16-Hi specialized HBF core die stacks delivering up to 512 GB per package."},
-      {"clause": "Bandwidth Grades", "fact": "Three performance grades spanning ~0.4 TB/s to 3.0 TB/s (Grade-2 ~1.6 TB/s, Grade-3 3.0 TB/s)."},
-      {"clause": "Host Interconnect", "fact": "Adopts UCIe standard interface for heterogeneous xPU-to-HBF integration."},
-      {"clause": "Reliability & I/O", "fact": "Defines electrical rules, stacked-die packaging reliability, and software read/write I/O guidelines."}
+      {"clause": "Stack Capacity & Grades", "fact": "8-Hi / 16-Hi specialized HBF core die stacks up to 512 GB/package spanning ~0.4-3.0 TB/s (Grade-1 ~0.8 TB/s, Grade-2 ~1.6 TB/s, Grade-3 3.0 TB/s) over UCIe."},
+      {"clause": "Cell Mode (Product Specific)", "fact": "No mandatory SLC mode in v0.7.0 base-die spec; cell mode (TLC/pSLC/Full-SLC) is declared Product Specific."},
+      {"clause": "§5.4 4 KiB Seq Write & §9 PEC", "fact": "4 KiB sequential write with Page-0 auto-erase semantics; exposes MAXPEC and AVGPEC endurance registers (§9) and host-managed Read-Disturb refresh."},
+      {"clause": "Table 33 Retention", "fact": "85°C 24h powered retention with non-persistent power-off retention ('equivalent to HBM')."}
+    ]
+  },
+  {
+    "id": "REF-HBF-PHYSICS",
+    "title": "HBF Read-Disturb Endurance, Power & Zipf Caching Literature (2026)",
+    "category": "Memory System",
+    "authority": "primary_paper",
+    "author_or_org": "HBFresh (arXiv:2611.36929), HBF Sucks? (arXiv:2608.11668), HBFound (arXiv:2612.39128)",
+    "date": "2026-12-01",
+    "status": "active",
+    "source_url": "https://arxiv.org/abs/2611.36929",
+    "extracted_clauses": [
+      {"clause": "Read/Refresh Energy", "fact": "Realistic NAND read energy ~6.5 pJ/bit (6-8 pJ/bit range) and refresh program energy ~40 pJ/bit drive an ~80 W/stack steady-state thermal ceiling."},
+      {"clause": "Read-Disturb Wear (HBFresh)", "fact": "TLC (3k P/E, R=10^5, 768 pg/blk) collapses under continuous read-disturb refresh (<1 week); Full-SLC (100k P/E, R=10^6, 256 pg/blk) + selective HBFresh (4.2x wear reduction) achieves >17 yr."},
+      {"clause": "Zipf MoE Hot-Expert Caching", "fact": "Reserving HBM4 capacity for Zipf-skewed hot experts (alpha=1.1, r=90-200 GB) absorbs >60% expert traffic, keeping thermal-regulated HBF within 80 W/stack while restoring B=64 throughput."}
     ]
   },
   {

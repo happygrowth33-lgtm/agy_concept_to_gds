@@ -26,6 +26,11 @@ from .dse import (
     render_dse_svg,
     run_dse_sweep,
 )
+from .dse_v3_physics import (
+    render_v3_md,
+    render_v3_svg,
+    run_v3_physics_dse,
+)
 from .ppa_model import estimate_ppa
 from .roofline import (
     KernelRooflinePoint,
@@ -64,6 +69,9 @@ __all__ = [
     "run_dse_sweep",
     "render_dse_md",
     "render_dse_svg",
+    "run_v3_physics_dse",
+    "render_v3_md",
+    "render_v3_svg",
     "compute_hardware_ceilings",
     "analyze_roofline",
     "build_roofline_suite",

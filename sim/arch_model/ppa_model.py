@@ -44,6 +44,8 @@ def estimate_ppa(
     active_hbm_bw_util: float,
     total_package_tps: float = 0.0,
     active_ssd_util: float = 0.0,
+    refresh_write_gbs: float = 0.0,
+    bw_scale: float = 1.0,
 ) -> PPAReport:
     """Estimate die area (2nm NPU + 7nm HBF base die), interposer size, power, and BOM."""
     compute_scale = _LOGIC_DENSITY_SCALE_VS_7NM.get(hw.npu_node_nm, 1.0)
@@ -108,7 +110,7 @@ def estimate_ppa(
     npu_power_w = hw.npu_static_power_w + hw.npu_dynamic_power_max_w * comp_u + pcie_power_w
 
     # UCIe / PCIe PHY dynamic energy = (bits/sec) * (J/bit) = GB/s * 8e9 * pJ * 1e-12 = GB/s * pJ * 8e-3
-    hbf_actual_gbs = hw.effective_hbf_sustained_bw_gbs * hbf_u
+    hbf_actual_gbs = hw.effective_hbf_sustained_bw_gbs * bw_scale * hbf_u
     ucie_power_w = hbf_actual_gbs * hw.ucie_energy_pj_per_bit * 8e-3
 
     # HBM4 stack + PHY power
@@ -120,11 +122,29 @@ def estimate_ppa(
     hbf_base_die_power_w = (
         0.0
         if not has_hbf
-        else hw.hbf_stacks * (hw.hbf_base_die_static_w + hw.hbf_base_die_dynamic_w * hbf_u)
+        else hw.hbf_stacks * (hw.hbf_base_die_static_w + hw.hbf_base_die_dynamic_w * hbf_u * bw_scale)
     )
-    hbf_nand_power_w = hw.hbf_stacks * (
-        hw.hbf_static_power_w_per_stack + hw.hbf_dynamic_power_w_per_stack * hbf_u
-    )
+    hbf_refresh_power_w = 0.0
+    hbf_thermal_throttled = False
+    hbf_thermal_throttle_ratio = 1.0
+    if has_hbf and hw.hbf_read_energy_pj_per_bit > 0.0:
+        hbf_read_dyn_w = hbf_actual_gbs * hw.hbf_read_energy_pj_per_bit * 8e-3
+        hbf_refresh_power_w = refresh_write_gbs * hw.hbf_refresh_write_energy_pj_per_bit * 8e-3
+        hbf_nand_power_w = hw.hbf_stacks * hw.hbf_static_power_w_per_stack + hbf_read_dyn_w + hbf_refresh_power_w
+        hbf_watts_per_stack = (hbf_nand_power_w + hbf_base_die_power_w) / max(1, hw.hbf_stacks)
+        if hbf_watts_per_stack > hw.hbf_thermal_limit_w_per_stack:
+            hbf_thermal_throttled = True
+            static_per_stack = hw.hbf_static_power_w_per_stack + hw.hbf_base_die_static_w
+            dyn_per_stack = max(1e-6, hbf_watts_per_stack - static_per_stack)
+            headroom_per_stack = max(0.0, hw.hbf_thermal_limit_w_per_stack - static_per_stack)
+            hbf_thermal_throttle_ratio = max(0.15, min(1.0, headroom_per_stack / dyn_per_stack))
+    else:
+        hbf_nand_power_w = hw.hbf_stacks * (
+            hw.hbf_static_power_w_per_stack + hw.hbf_dynamic_power_w_per_stack * hbf_u
+        )
+        hbf_watts_per_stack = (
+            (hbf_nand_power_w + hbf_base_die_power_w) / max(1, hw.hbf_stacks) if has_hbf else 0.0
+        )
 
     ssd_power_w = (
         hw.ssd_drives * (hw.ssd_static_power_w_per_drive + hw.ssd_dynamic_power_w_per_drive * active_ssd_util)
@@ -139,7 +159,11 @@ def estimate_ppa(
     # Transparent 2026 analytical BOM model (USD)
     npu_bom = 1200.0 * ((npu_total_mm2 / 400.0) ** 1.15)
     hbm_bom = hw.hbm_stacks * 1100.0
-    hbf_unit = 650.0 if hw.hbf_bw_gbs_per_stack <= 1800.0 else 850.0
+    hbf_unit = (
+        550.0
+        if hw.hbf_bw_gbs_per_stack <= 900.0
+        else (650.0 if hw.hbf_bw_gbs_per_stack <= 1800.0 else 850.0)
+    )
     hbf_bom = hw.hbf_stacks * hbf_unit if has_hbf else 0.0
     interposer_bom = 250.0 + 0.12 * interposer_area * ((interposer_area / 2500.0) ** 0.7)
     ssd_unit = (
@@ -175,4 +199,8 @@ def estimate_ppa(
         interposer_reticle_mult=interposer_reticle_mult,
         shoreline_fits=shoreline_fits,
         estimated_bom_usd=estimated_bom_usd,
+        hbf_refresh_power_w=hbf_refresh_power_w,
+        hbf_watts_per_stack=hbf_watts_per_stack,
+        hbf_thermal_throttled=hbf_thermal_throttled,
+        hbf_thermal_throttle_ratio=hbf_thermal_throttle_ratio,
     )

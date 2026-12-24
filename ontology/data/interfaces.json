@@ -3,7 +3,7 @@
     "id": "IFC-UCIE-MEM",
     "title": "UCIe 4.0 UCIe.mem HBF Extension Protocol",
     "protocol": "UCIe-A 4.0 / 64 GT/s / x64 / 256B Flit",
-    "status": "frozen",
+    "status": "rtl_verified",
     "spec_path": "docs/architecture/02_ucie_protocol_spec.md",
     "key_params": "4 VC (KV Prefetch > Expert Stream > KV Write > Mgmt), CRC-32C, 800 MT/s Sideband, ~450 GB/s eff/x64"
   },
@@ -11,7 +11,7 @@
     "id": "IFC-RDI-256B",
     "title": "Raw Die-to-Die Interface (RDI) RTL Boundary",
     "protocol": "UCIe RDI 256-bit Stream",
-    "status": "frozen",
+    "status": "rtl_verified",
     "spec_path": "docs/architecture/02_ucie_protocol_spec.md",
     "key_params": "lp_irdy/valid/data[255:0], pl_trdy/valid/data[255:0]/error, 64-flit retry buffer"
   },
