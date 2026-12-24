@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Verilator / RTL simulation outputs
+obj_dir/
+sim_build/
+*.vcd
+*.fst
+*.ghw
+*.vvp
+*.out
+
+# OpenROAD / EDA intermediate artifacts
+build/
+results/
+work/
+logs/
+*.odb
+*.def
+*.spef
+*.sdf
+*.drc
+*.rpt.tmp
+*.log
+*.gds.gz
+
+# Generated GDS/images are ignored by default except curated releases/docs
+*.gds
+!docs/**/*.gds
+!phys/releases/**/*.gds
+
+# OS / Editor
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
