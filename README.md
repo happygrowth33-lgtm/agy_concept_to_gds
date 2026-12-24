@@ -1,0 +1,110 @@
+# OpenHBF-NPU (`agy_concept_to_gds`)
+
+**Concept-to-GDS** 오픈소스 이기종 칩렛 프로젝트 — **2.74조 파라미터(66B Active) MiniMax-M4** 및 **GLM-5.3 (744B / 40B Active)** 수준의 초대형 Sparse MoE + 1M Context 모델을 단일 2.5D 패키지(SiP)에서 구동하기 위한 **SK hynix OCP HBF 16-Hi + UCIe 4.0 (`UCIe.mem`) + 2nm GT2N NPU Chiplet** 설계 저장소입니다.
+
+---
+
+## 패키지 아키텍처 개요
+
+```mermaid
+flowchart LR
+    subgraph SIP["OpenHBF-NPU SiP v1 (2.5D Silicon Interposer)"]
+        direction LR
+        HBF0["HBF Stack 0<br/>SK hynix 16-Hi 512GB<br/>7nm ASAP7 Base Die"]
+        HBF1["HBF Stack 1<br/>SK hynix 16-Hi 512GB<br/>7nm ASAP7 Base Die"]
+        HBM0["HBM4 Stack 0<br/>64GB · 2.0 TB/s"]
+        NPU["NPU Compute Chiplet<br/>2nm GT2N GAA / BSPDN<br/>64 Tiles · 256MB SRAM<br/>2.0 PF FP8 / 4.0 PF FP4"]
+        HBM1["HBM4 Stack 1<br/>64GB · 2.0 TB/s"]
+        HBF2["HBF Stack 2<br/>SK hynix 16-Hi 512GB<br/>7nm ASAP7 Base Die"]
+        HBF3["HBF Stack 3<br/>SK hynix 16-Hi 512GB<br/>7nm ASAP7 Base Die"]
+
+        HBF0 <-->|"UCIe 4.0 x64"| NPU
+        HBF1 <-->|"UCIe 4.0 x64"| NPU
+        HBM0 <-->|"HBM4 2048b"| NPU
+        NPU <-->|"HBM4 2048b"| HBM1
+        NPU <-->|"UCIe 4.0 x64"| HBF2
+        NPU <-->|"UCIe 4.0 x64"| HBF3
+    end
+```
+
+### 핵심 기술 조합
+- **타겟 모델 (Primary)**: **MiniMax-M4** (arXiv:2612.11484, 2026-12) — 2.74T/66B MoE, 68L **MSA2** (`4 KiB` FP8 16-token KV blocks, **2-layer lookahead `m=2`**), **MFlashKV**, Native FP4/FP8 QAT, DSpark 5-layer Draft. (보조 벤치마크: **GLM-5.3** 744B/40B, MLA+DSA+IndexShare)
+- **Tiered Memory**: `256 MB` NPU SRAM + `2× HBM4 (128 GB, 4.0 TB/s)` + `4× SK hynix OCP HBF 16-Hi (2,048 GB, 6.4–12.0 TB/s, 1,024 concurrent planes, pSLC KV Zone tR ≈ 12 µs)`
+- **Chiplet Interconnect**: **UCIe 4.0 `UCIe.mem`** (UCIe-A 64 GT/s, x64 modules, 256B Flit, Custom HBF `HBF_KV_PREFETCH_BATCH` / `HBF_EXPERT_STREAM_RD` opcodes)
+- **이기종 Open PDK 전략**:
+  - **7nm FinFET (`ASAP7`)**: HBF Base Logic Die Signoff 및 NPU 파이프라인 우선 검증
+  - **2nm GAAFET Nanosheet + BSPDN (`GT2N`, Georgia Tech ISCAS 2026)**: NPU Compute Tile 첨단 노드 구현
+  - **2.5D Interposer (`ZeroASIC Interposer PDK` / KLayout)**: 패키지 어셈블리 GDSII 통합
+  - *(참고: FreePDK3는 표준셀 라이브러리 부재, PROBE3.0은 상용 툴 기반이므로 오픈소스 RTL→GDS 경로에서 제외)*
+
+---
+
+## M0 베이스라인 시뮬레이션 주요 결과
+
+전체 표와 스윕 데이터는 [m0_baseline_sim_report.md](docs/reports/m0_baseline_sim_report.md) 에서 확인할 수 있습니다.
+
+| 지표 (MiniMax-M4, 1M Context, DSpark ON) | `SiP-v1-G2` (6.4 TB/s) | `SiP-v1-G3` (12.0 TB/s) | `NVMe-Ref` (PCIe Gen5) |
+| :--- | :---: | :---: | :---: |
+| 모델 파라미터 (검증값) | 2.723T / 67.26B Active | 2.723T / 67.26B Active | 2.723T / 67.26B Active |
+| KV Block / 1M-Ctx KV 크기 | 4,096 B / 18.25 GB (17.00 GiB) | 4,096 B / 18.25 GB (17.00 GiB) | 4,096 B / 18.25 GB (17.00 GiB) |
+| Batch=1 사용자 속도 (TPOT) | **190.2 tok/s** (5.26 ms) | **246.4 tok/s** (4.06 ms) | 3.0 tok/s (328.7 ms) |
+| Batch=32 패키지 처리량 | **650.2 tok/s** (211.5 W) | **1,151.6 tok/s** (270.8 W) | 5.1 tok/s (166.8 W) |
+| Batch=32 KV Stall / Max Fetch | **0.00 ms** / 12.6 µs | **0.00 ms** / 12.5 µs | 1.91 ms / 615.4 µs |
+| 전력 효율 (Batch=32 / 64) | 3.07 / **4.67 tok/s/W** | 4.25 / **6.29 tok/s/W** | 0.03 / 0.05 tok/s/W |
+| pSLC KV Zone 내구성 (5,000 tok/s) | **7.01 년** (50k P/E, WAF 1.3) | **7.01 년** | 0.22 년 (TLC Direct 기준) |
+| 2nm NPU / 7nm HBF Base Die 면적 | **390.6 mm²** / 32.9 mm² | **400.8 mm²** / 38.4 mm² | 400.1 mm² / — |
+
+> **M0 주요 설계 발견**: `Pure-HBF`(12 TB/s)는 Batch=1에서 37.9 GB Non-Routed FP8 가중치를 `2× HBM4`(4 TB/s)보다 빠르게 읽어 330.8 tok/s를 보이지만 **Weight/KV 파티션 오버플로(1,548.7 > 1,548 GB)** 및 **KV Stall 노출(0.13 ms)** 이 발생합니다. M1/M2에서는 Non-Routed 가중치의 HBM4+HBF 이중 스트라이핑 또는 4× HBM4 구성을 검토합니다.
+
+---
+
+## 디렉터리 구조
+
+```text
+.
+├── .github/workflows/ci.yml      # 자동 유닛 테스트 및 리포트 회귀 검증 CI
+├── configs/
+│   ├── models/                   # minimax_m4.json, glm_5_3.json
+│   └── hardware/                 # openhbf_sip_v1_{grade2,grade3,pure_hbf}.json, nvme_ssd_offload_ref.json
+├── docs/
+│   ├── ROADMAP.md                # M0 → M3 단계별 개발 로드맵
+│   ├── architecture/             # 01_system ~ 05_pdk_and_gds_strategy 스펙 문서
+│   └── reports/                  # M0 베이스라인 시뮬레이션 리포트 (Markdown + JSON)
+├── sim/arch_model/               # 순수 Python 3.12 표준 라이브러리 시뮬레이터 및 unittest
+├── rtl/                          # [M1 예정] Parameterized SystemVerilog RTL
+├── verif/                        # [M1 예정] Verilator + Python Golden Co-Sim
+└── phys/                         # [M2 예정] OpenROAD (ASAP7, GT2N) + 2.5D Interposer GDS
+```
+
+---
+
+## 빠른 실행 (외부 pip 의존성 없음)
+
+```bash
+# 단위 테스트 실행
+python3 -m unittest discover -s sim/arch_model/tests -v
+
+# 전체 M0 벤치마크 스위트 및 리포트 생성
+python3 -m sim.arch_model.run_sim --suite \
+  --out-md docs/reports/m0_baseline_sim_report.md \
+  --out-json docs/reports/m0_baseline_sim_report.json
+
+# 단일 구성 시뮬레이션 예시 (MiniMax-M4, Grade-3 HBF, Batch=16, 1M Context)
+python3 -m sim.arch_model.run_sim \
+  --model configs/models/minimax_m4.json \
+  --hw configs/hardware/openhbf_sip_v1_grade3.json \
+  --batch 16 --context 1048576
+```
+
+---
+
+## 마일스톤 현황
+
+- [x] **M0**: 아키텍처 스펙, MiniMax-M4/GLM-5.3 + SK hynix HBF/UCIe/PPA 시뮬레이터, GitHub CI 구축
+- [ ] **M1**: `npu_tile` · `ucie_d2d_adapter` · `hbf_base_die` SystemVerilog RTL & Verilator Co-Simulation
+- [ ] **M2**: ASAP7 (7nm) + GT2N (2nm GAA/BSPDN) OpenROAD RTL-to-GDSII & 2.5D Interposer GDS 어셈블리
+- [ ] **M3**: STA/Power/IR Signoff 역피드백 및 최종 릴리스 아티팩트 배포
+
+## 라이선스
+
+[Apache License 2.0](LICENSE)
