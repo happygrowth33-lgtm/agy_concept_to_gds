@@ -64,17 +64,19 @@ class TestOntologySystem(unittest.TestCase):
     def test_vcrm_evaluation_and_regression_detection(self) -> None:
         vcrm = evaluate_vcrm(self.graph)
         s = vcrm["summary"]
-        self.assertEqual(s["total"], 18)
-        self.assertEqual(s["evaluated_m0"], 11)
-        self.assertEqual(s["passed_m0"], 11)
+        self.assertEqual(s["total"], 28)
+        self.assertEqual(s["evaluated_m0"], 17)
+        self.assertEqual(s["passed_m0"], 17)
         self.assertEqual(s["failed_m0"], 0)
-        self.assertEqual(s["pending_m1_m3"], 7)
+        self.assertEqual(s["pending_m1_m3"], 11)
         self.assertEqual(s["spec_coverage_pct"], 100.0)
 
         rows = {r["id"]: r for r in vcrm["rows"]}
         self.assertEqual(rows["REQ-ROOF-001"]["verdict"], "PASS")
         self.assertGreater(rows["REQ-ROOF-001"]["margin_pct"], 0.0)
         self.assertEqual(rows["REQ-LAT-001"]["margin_pct"], 100.0)
+        self.assertEqual(rows["REQ-END-002"]["verdict"], "PASS")
+        self.assertEqual(rows["REQ-PWR-002"]["verdict"], "PASS")
 
         # Mutate a live metric to regress and confirm FAIL + validation error
         g_bad = copy.deepcopy(self.graph)
@@ -107,6 +109,10 @@ class TestOntologySystem(unittest.TestCase):
         self.assertGreaterEqual(m["m4_vs_glm_oi_ratio"], 3.5)
         self.assertEqual(m["m4_sfu_flops_per_exp"], 896.0)
         self.assertAlmostEqual(m["ucie_g3_edge_mm"], 17.6, places=1)
+        self.assertGreaterEqual(m["v2_opt_dual_stripe_b1_gain_pct"], 50.0)
+        self.assertGreaterEqual(m["v3_flagship_lifetime_years"], 17.0)
+        self.assertLessEqual(m["v3_flagship_hbf_w_per_stack"], 80.5)
+        self.assertGreaterEqual(m["v3_flagship_b64_tps"], 2500.0)
         _, req = self.graph.get("REQ-MOD-001")
         self.assertIn("2.723T", req["measured_value"])
         _, rreq = self.graph.get("REQ-ROOF-001")

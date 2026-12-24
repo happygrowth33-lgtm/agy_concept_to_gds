@@ -232,6 +232,50 @@ class OntologyGraph:
             metrics["m4_qkv_b1_tflops"] = round(m4_qkv_b1["attainable_tflops"], 1)
             metrics["m4_qkv_b1_pct_peak"] = round(m4_qkv_b1["pct_of_compute_peak"], 1)
 
+        # Ingest v2 3-Tier Memory DSE report
+        dse2_path = self.repo_root / "docs/reports/m1_memory_dse_report.json"
+        if dse2_path.exists():
+            d2 = json.loads(dse2_path.read_text(encoding="utf-8"))
+            cmp_rows = {r["config_id"]: r for r in d2.get("m0_and_striping_comparison", [])}
+            no_stripe = cmp_rows.get("4HBM4+6HBF-G3+2SSD-Gen5")
+            with_stripe = cmp_rows.get("4HBM4+6HBF-G3+2SSD-Gen5+Stripe")
+            if no_stripe and with_stripe and no_stripe["m4_b1_tps"] > 0:
+                gain = (with_stripe["m4_b1_tps"] - no_stripe["m4_b1_tps"]) / no_stripe["m4_b1_tps"] * 100.0
+                metrics["v2_opt_dual_stripe_b1_gain_pct"] = round(gain, 1)
+                metrics["v2_opt_b1_no_stripe_tps"] = round(no_stripe["m4_b1_tps"], 1)
+                metrics["v2_opt_b1_stripe_tps"] = round(with_stripe["m4_b1_tps"], 1)
+            flag2 = d2.get("winners", {}).get("flagship_optimal")
+            mass2 = d2.get("winners", {}).get("massive_agent_optimal")
+            if flag2:
+                metrics["v2_opt_max_1m_sessions"] = int(flag2["max_1m_resident_sessions"])
+            if mass2:
+                metrics["v2_massive_max_1m_sessions"] = int(mass2["max_1m_resident_sessions"])
+
+        # Ingest v3 Realistic OCP HBF v0.7.0 Physics DSE report
+        dse3_path = self.repo_root / "docs/reports/m1_v3_realistic_hbf_report.json"
+        if dse3_path.exists():
+            d3 = json.loads(dse3_path.read_text(encoding="utf-8"))
+            flag3 = d3.get("winners", {}).get("flagship")
+            cool3 = d3.get("winners", {}).get("unthrottled_cool")
+            audit_rows = {a["stage_id"]: a for a in d3.get("progressive_audit", [])}
+            if flag3:
+                metrics["v3_flagship_b64_tps"] = round(float(flag3["b64_tps"]), 1)
+                metrics["v3_flagship_b1_tps"] = round(float(flag3["b1_tps"]), 1)
+                metrics["v3_flagship_pkg_power_w"] = round(float(flag3["pkg_power_w"]), 1)
+                metrics["v3_flagship_hbf_w_per_stack"] = round(float(flag3["hbf_watts_per_stack"]), 2)
+                metrics["v3_flagship_lifetime_years"] = round(float(flag3["lifetime_years"]), 2)
+                metrics["v3_flagship_hot_hit_pct"] = round(float(flag3["hot_expert_hit_rate"]) * 100.0, 1)
+                metrics["v3_flagship_bom_usd"] = round(float(flag3["bom_usd"]), 1)
+                metrics["v3_flagship_tps_per_k_usd"] = round(float(flag3["tps_per_k_usd"]), 1)
+                metrics["v3_flagship_throttle_ratio"] = round(float(flag3["throttle_ratio"]), 2)
+            if cool3:
+                metrics["v3_cool_hbf_w_per_stack"] = round(float(cool3["hbf_watts_per_stack"]), 1)
+                metrics["v3_cool_pkg_power_w"] = round(float(cool3["pkg_power_w"]), 1)
+            if "B" in audit_rows:
+                metrics["v3_audit_tlc_lifetime_years"] = round(float(audit_rows["B"]["lifetime_years"]), 2)
+            if "C" in audit_rows:
+                metrics["v3_audit_slc_wb_lifetime_years"] = round(float(audit_rows["C"]["lifetime_years"]), 2)
+
         self.live_metrics = metrics
 
         req_bindings = {
@@ -271,6 +315,36 @@ class OntologyGraph:
             req_bindings["roofline_sfu_ratio"] = (
                 f"{metrics['m4_sfu_flops_per_exp']:.0f} FLOP/exp "
                 f"(vs GLM-5.3 {metrics['glm_sfu_flops_per_exp']:.0f} FLOP/exp)"
+            )
+        if "v2_opt_dual_stripe_b1_gain_pct" in metrics and "v3_flagship_b1_tps" in metrics:
+            req_bindings["v2_dual_stripe_b1_gain"] = (
+                f"+{metrics['v2_opt_dual_stripe_b1_gain_pct']:.1f}% B=1 "
+                f"({metrics['v2_opt_b1_no_stripe_tps']:.1f} -> {metrics['v2_opt_b1_stripe_tps']:.1f} tok/s); "
+                f"SiP-v3-Real B=1 {metrics['v3_flagship_b1_tps']:.1f} tok/s"
+            )
+        if "v2_opt_max_1m_sessions" in metrics and "v2_massive_max_1m_sessions" in metrics:
+            req_bindings["v2_l3_ssd_sessions"] = (
+                f"{metrics['v2_opt_max_1m_sessions']} sessions @ 2x Gen5 SSD "
+                f"({metrics['v2_massive_max_1m_sessions']} @ 4x Gen6); B=64 stall 0.00 ms, reticle 3.54-3.57x"
+            )
+        if "v3_flagship_b64_tps" in metrics:
+            req_bindings["v3_zipf_b64_tps"] = (
+                f"{metrics['v3_flagship_b64_tps']:.1f} tok/s (B=64), "
+                f"hot hit {metrics['v3_flagship_hot_hit_pct']:.1f}%, "
+                f"${metrics['v3_flagship_bom_usd']:,.0f} ({metrics['v3_flagship_tps_per_k_usd']:.1f} tok/s/$k)"
+            )
+            req_bindings["v3_rd_lifetime_years"] = (
+                f"{metrics['v3_flagship_lifetime_years']:.2f} yrs SiP-v3-Real "
+                f"(vs TLC {metrics.get('v3_audit_tlc_lifetime_years', 0.0):.2f} yr, "
+                f"SLC WB {metrics.get('v3_audit_slc_wb_lifetime_years', 0.0):.2f} yr)"
+            )
+            req_bindings["v3_pkg_power_w"] = (
+                f"{metrics['v3_flagship_pkg_power_w']:.1f} W SiP-v3-Real "
+                f"(Cool G1 {metrics.get('v3_cool_pkg_power_w', 0.0):.1f} W)"
+            )
+            req_bindings["v3_hbf_w_per_stack"] = (
+                f"{metrics['v3_flagship_hbf_w_per_stack']:.2f} W/stk @ {metrics['v3_flagship_throttle_ratio']:.2f}x "
+                f"(Cool G1 {metrics.get('v3_cool_hbf_w_per_stack', 0.0):.1f} W/stk unthrottled)"
             )
 
         for req in self.objects_by_type.get("Requirement", []):

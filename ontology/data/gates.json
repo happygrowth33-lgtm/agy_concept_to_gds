@@ -33,7 +33,7 @@
     "gate_type": "GovernanceGate",
     "status": "passing",
     "command_or_check": "python3 -m ontology.engine --validate && python3 -m unittest discover -s ontology/tests -v",
-    "result_summary": "10 Object Types, 13 ReferenceSpecs, 18 Requirements, VCRM margins, DAG & 4-file zero-drift checks active"
+    "result_summary": "10 Object Types, 18 ReferenceSpecs (16 active/2 excl), 28 Requirements, VCRM 17/17 PASS, DAG & 4-file zero-drift checks active"
   },
   {
     "id": "GATE-M1-RTL-LINT",

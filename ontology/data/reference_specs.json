@@ -72,25 +72,94 @@
     "status": "active",
     "source_url": "https://news.skhynix.com/en/hbf-at-fms-2026/",
     "extracted_clauses": [
-      {"clause": "Stack Capacity & Grades", "fact": "8-Hi / 16-Hi specialized HBF core die stacks up to 512 GB/package spanning ~0.4-3.0 TB/s (Grade-1 ~0.8 TB/s, Grade-2 ~1.6 TB/s, Grade-3 3.0 TB/s) over UCIe."},
-      {"clause": "Cell Mode (Product Specific)", "fact": "No mandatory SLC mode in v0.7.0 base-die spec; cell mode (TLC/pSLC/Full-SLC) is declared Product Specific."},
-      {"clause": "§5.4 4 KiB Seq Write & §9 PEC", "fact": "4 KiB sequential write with Page-0 auto-erase semantics; exposes MAXPEC and AVGPEC endurance registers (§9) and host-managed Read-Disturb refresh."},
+      {"clause": "Stack Capacity & Speed Grades", "fact": "8-Hi/16-Hi up to 512 GB/cube; 16 channels x 16 banks over UCIe-A x64 + AXI (AoU), 256 B flits, 48/96/192 GB/s per channel (0.384 / 1.536 / 3.072 TB/s per cube)."},
+      {"clause": "Read/Write Semantics (§5.4)", "fact": "Read 64 B-4 KiB (no 4 KiB page crossing, 2 cache buffers/bank); Write 4 KiB non-posted sequential in block with Page-0 auto-erase; direct local address & DLU striping (no internal GC)."},
+      {"clause": "Cell Mode & PEC (§9)", "fact": "Cell mode declared Product Specific (no mandatory SLC); exposes MAXPEC/AVGPEC endurance registers (§9), per-command error codes (Tables 12/13), CSR/MMIO thermal throttling, host-managed Read-Disturb refresh."},
       {"clause": "Table 33 Retention", "fact": "85°C 24h powered retention with non-persistent power-off retention ('equivalent to HBM')."}
     ]
   },
   {
-    "id": "REF-HBF-PHYSICS",
-    "title": "HBF Read-Disturb Endurance, Power & Zipf Caching Literature (2026)",
+    "id": "REF-JEDEC-HBM4",
+    "title": "JEDEC JESD270-4 High Bandwidth Memory (HBM4) Standard",
+    "category": "Memory Spec",
+    "authority": "industry_spec",
+    "author_or_org": "JEDEC Solid State Technology Association",
+    "date": "2025-04-16",
+    "status": "active",
+    "source_url": "https://www.jedec.org/standards-documents/docs/jesd270-4",
+    "extracted_clauses": [
+      {"clause": "Interface & Channels", "fact": "2,048-bit interface (2x HBM3), 32 independent channels (64 pseudo-channels), logic base die."},
+      {"clause": "Bandwidth & Stacking", "fact": "Up to 8 Gb/s/pin (~2.0 TB/s per stack), 4-Hi to 16-Hi stacking up to 64 GB/stack (256 GB / 6.8 TB/s eff @ 4x HBM4)."}
+    ]
+  },
+  {
+    "id": "REF-PCIE-NVME",
+    "title": "PCIe 5.0/6.0 & NVMe 2.1/2.3 (OCP Datacenter NVMe v2.6) Storage Spec",
+    "category": "Storage Spec",
+    "authority": "industry_spec",
+    "author_or_org": "PCI-SIG / NVM Express / OCP",
+    "date": "2026-08-14",
+    "status": "active",
+    "source_url": "https://nvmexpress.org/specifications/",
+    "extracted_clauses": [
+      {"clause": "PCIe Gen5 x4 / Gen6 x4", "fact": "Gen5 x4 ~14 GB/s (8-30.72 TB, ~20 W); Gen6 x4 64 GT/s PAM4/FLIT/FEC ~28 GB/s seq read, ~6.8M IOPS (16-61.44 TB, ~25 W; Micron 9650 / Samsung PM1763 / Kioxia CM10)."},
+      {"clause": "NVMe 2.1/2.3 FDP", "fact": "Flexible Data Placement (FDP) reduces GC overhead and stabilizes tail latency for L3 cold-KV / agent context spill (917-3,547 1M-ctx sessions)."}
+    ]
+  },
+  {
+    "id": "REF-HBFRESH",
+    "title": "HBFresh: Selective Refresh Management for LLM Inference on High-Bandwidth Flash",
     "category": "Memory System",
     "authority": "primary_paper",
-    "author_or_org": "HBFresh (arXiv:2611.36929), HBF Sucks? (arXiv:2608.11668), HBFound (arXiv:2612.39128)",
-    "date": "2026-12-01",
+    "author_or_org": "Zhu, Hu, Sun, Sun (arXiv:2611.36929)",
+    "date": "2026-11-27",
     "status": "active",
     "source_url": "https://arxiv.org/abs/2611.36929",
     "extracted_clauses": [
-      {"clause": "Read/Refresh Energy", "fact": "Realistic NAND read energy ~6.5 pJ/bit (6-8 pJ/bit range) and refresh program energy ~40 pJ/bit drive an ~80 W/stack steady-state thermal ceiling."},
-      {"clause": "Read-Disturb Wear (HBFresh)", "fact": "TLC (3k P/E, R=10^5, 768 pg/blk) collapses under continuous read-disturb refresh (<1 week); Full-SLC (100k P/E, R=10^6, 256 pg/blk) + selective HBFresh (4.2x wear reduction) achieves >17 yr."},
-      {"clause": "Zipf MoE Hot-Expert Caching", "fact": "Reserving HBM4 capacity for Zipf-skewed hot experts (alpha=1.1, r=90-200 GB) absorbs >60% expert traffic, keeping thermal-regulated HBF within 80 W/stack while restoring B=64 throughput."}
+      {"clause": "§3 SLC Read-Disturb (4.2x)", "fact": "SLC read-disturb simulation shows a block serves median 4.2x the 1M-read whole-block interval before its first page needs refresh."},
+      {"clause": "§3-§5 Markov Selective Refresh", "fact": "Markov model of per-page placement + read-disturb history with 5% free-block reserve and plane-striped refresh reduces page programs 18.75%-60.6%, erases 56.7%-73.8%, and worst-case latency 73 ms -> 17 ms."}
+    ]
+  },
+  {
+    "id": "REF-HBF-SUCKS",
+    "title": "HBF Sucks? A Full-Stack Characterization of High-Bandwidth Flash for KV-Centric LLM Serving",
+    "category": "Memory System",
+    "authority": "primary_paper",
+    "author_or_org": "Li et al., PKU/FDU (arXiv:2608.11668v5)",
+    "date": "2026-12-06",
+    "status": "active",
+    "source_url": "https://arxiv.org/abs/2608.11668",
+    "extracted_clauses": [
+      {"clause": "Near-Term Roadmap (HBF-1/2)", "fact": "Full-stack characterization on HBF-1 (2028) & HBF-2 (2030) for KV-centric multi-turn / prefix-reuse LLM serving."},
+      {"clause": "Read Energy & Thermal Ceiling", "fact": "Realistic 6-8 pJ/bit NAND read energy (~6.5 pJ/bit nominal, ~40 pJ/bit refresh) imposes an ~80 W/stack steady-state thermal ceiling; hot/cold HBM+HBF tiering cuts node read power and restores throughput."}
+    ]
+  },
+  {
+    "id": "REF-HBFOUND",
+    "title": "HBFound: Rebuilding the Foundations of HBF for Next-Generation AI Infrastructure",
+    "category": "Memory System",
+    "authority": "primary_paper",
+    "author_or_org": "Xu, Li et al., HKUST (arXiv:2612.39128v1)",
+    "date": "2026-12-23",
+    "status": "active",
+    "source_url": "https://arxiv.org/abs/2612.39128",
+    "extracted_clauses": [
+      {"clause": "§III-A History-Aware Read Classes", "fact": "Silicon characterization of >200L SLC 3D NAND yields 250 ns (same-WL), 350 ns (same-block), and 4-6 us (5 us rep, cross-block) read latency via retained WL precharge; access history shifts completion time 5-8x."},
+      {"clause": "§IV-B DALS & Block-Local Layout", "fact": "Device-Aware Locality Scheduling (DALS) in base die with cohort-fill reorder gates + LLM-aware layout boosts HBF bandwidth up to 2.72x over FIFO (placement shifts BW up to 24x)."}
+    ]
+  },
+  {
+    "id": "REF-HBF-DES",
+    "title": "A Discrete-Event Simulation Framework for High-Bandwidth Flash (OCP v0.7.0)",
+    "category": "Memory System",
+    "authority": "primary_paper",
+    "author_or_org": "HBF-DES Authors (arXiv:2612.04793v2)",
+    "date": "2026-12-05",
+    "status": "active",
+    "source_url": "https://arxiv.org/abs/2612.04793",
+    "extracted_clauses": [
+      {"clause": "§II-A OCP v0.7.0 Hardware Rules", "fact": "Models 16 ch x 16 banks x 256 B flits, 64 B-4 KiB no-crossing reads, 4 KiB sequential non-posted auto-erase writes, direct local DLU striping, matching peak user BW within 0.32%."},
+      {"clause": "§IV Write Interference & Program Suspend", "fact": "A 0.3% write stream degrades p99 read latency by 15x unless Program Suspend is combined with guaranteed write forward progress."}
     ]
   },
   {

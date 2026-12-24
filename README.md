@@ -62,8 +62,8 @@ flowchart LR
 
 | 단계 | 산출물 | 핵심 지표 |
 | :--- | :--- | :--- |
-| **1. Reference Spec Catalog** | [docs/references/SPEC_CATALOG.md](docs/references/SPEC_CATALOG.md) | Active **10개** (MiniMax-M4, MSA2, MFlashKV, GLM-5.3, OCP HBF, SK hynix V9/V10, UCIe 4.0, ASAP7, GT2N, Interposer) + Excluded Audit **2개** (FreePDK3, PROBE3.0) |
-| **2. Requirement Extraction & VCRM** | [docs/VCRM.md](docs/VCRM.md) | **18 Requirements** · Spec Coverage **100.0%** · M0 정량 검증 **11/11 PASS** (Margin % + `A/S/I/T` 4-method matrix) |
+| **1. Reference Spec Catalog** | [docs/references/SPEC_CATALOG.md](docs/references/SPEC_CATALOG.md) | Active **16개** (AI Model 3, Memory/Storage Spec 4, Memory System 5, Interconnect 1, Open PDK 3) + Excluded Audit **2개** (FreePDK3, PROBE3.0) |
+| **2. Requirement Extraction & VCRM** | [docs/VCRM.md](docs/VCRM.md) | **28 Requirements** · Spec Coverage **100.0%** · M0/v2/v3 정량 검증 **17/17 PASS** (Margin % + `A/S/I/T` 4-method matrix) |
 | **3. Hierarchical Multi-Tier Roofline** | [m0_roofline_report.md](docs/reports/m0_roofline_report.md) · [m0_roofline_chart.svg](docs/reports/m0_roofline_chart.svg) | MSA2 Core OI **`403.83 FLOP/B`** (**3.65×** vs GLM `110.70`, `compute_bound` @ B=1) · SFU **`896 FLOP/exp`** · MoE Prefill 32K OI **`1349.27`** (`compute_bound`) |
 
 ![Hierarchical Multi-Tier Roofline](docs/reports/m0_roofline_chart.svg)
@@ -131,14 +131,14 @@ flowchart LR
 ├── docs/
 │   ├── ROADMAP.md                # M0 → M3 단계별 개발 로드맵
 │   ├── TRACKER.md                # [자동 생성] Palantir-style Ontology 진행 현황 보드
-│   ├── VCRM.md                   # [자동 생성] Verification Cross-Reference Matrix (A/S/I/T + Margin %)
+│   ├── VCRM.md                   # [자동 생성] Verification Cross-Reference Matrix (28 Reqs, 17/17 PASS)
 │   ├── references/
-│   │   └── SPEC_CATALOG.md       # [자동 생성] 참조 스펙 카탈로그 (Active 11 + Excluded 2)
+│   │   └── SPEC_CATALOG.md       # [자동 생성] 참조 스펙 카탈로그 (Active 16 + Excluded 2)
 │   ├── architecture/             # 01_system ~ 05_pdk_and_gds_strategy 스펙 문서
 │   └── reports/                  # M0 시뮬레이션, Roofline, v2 DSE & v3 Realistic Physics 리포트 (MD/JSON/SVG)
 ├── ontology/
 │   ├── schema.json               # v1.1.0: 10 Object Types · 12 Link Types · 4 Kinetic Actions
-│   ├── data/                     # ReferenceSpecs(13), Milestones, Requirements(18), Chiplets, Blocks, Interfaces, WorkItems, Gates, Artifacts, ADR/Risks, Links
+│   ├── data/                     # ReferenceSpecs(18), Milestones, Requirements(28), Chiplets, Blocks, Interfaces, WorkItems, Gates, Artifacts, ADR/Risks, Links
 │   ├── vcrm.py                   # 라이브 M0/Roofline 지표 기반 VCRM 마진 & A/S/I/T 평가기
 │   ├── engine.py                 # 그래프/DAG/스펙 커버리지/VCRM 검증, Rollup, Critical Path, Kinetic Action CLI
 │   ├── render.py                 # 결정론적 TRACKER/SPEC_CATALOG/VCRM/snapshot.json 생성기

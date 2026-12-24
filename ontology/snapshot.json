@@ -86,18 +86,36 @@
     "pure_hbf_b1_tps": 330.8,
     "tlc_lifetime_years": 0.22,
     "ucie_g2_edge_mm": 8.8,
-    "ucie_g3_edge_mm": 17.6
+    "ucie_g3_edge_mm": 17.6,
+    "v2_massive_max_1m_sessions": 3547,
+    "v2_opt_b1_no_stripe_tps": 448.9,
+    "v2_opt_b1_stripe_tps": 677.7,
+    "v2_opt_dual_stripe_b1_gain_pct": 51.0,
+    "v2_opt_max_1m_sessions": 917,
+    "v3_audit_slc_wb_lifetime_years": 4.64,
+    "v3_audit_tlc_lifetime_years": 0.0,
+    "v3_cool_hbf_w_per_stack": 46.9,
+    "v3_cool_pkg_power_w": 442.9,
+    "v3_flagship_b1_tps": 528.0,
+    "v3_flagship_b64_tps": 2609.3,
+    "v3_flagship_bom_usd": 11637.0,
+    "v3_flagship_hbf_w_per_stack": 80.13,
+    "v3_flagship_hot_hit_pct": 64.6,
+    "v3_flagship_lifetime_years": 17.85,
+    "v3_flagship_pkg_power_w": 717.7,
+    "v3_flagship_throttle_ratio": 0.99,
+    "v3_flagship_tps_per_k_usd": 224.2
   },
   "rollups": {
-    "total_objects": 134,
-    "total_links": 280,
-    "reference_specs_active": 11,
+    "total_objects": 149,
+    "total_links": 334,
+    "reference_specs_active": 16,
     "reference_specs_excluded": 2,
     "overall_work_items_total": 18,
     "overall_work_items_verified": 8,
     "overall_completion_pct": 44.4,
-    "requirements_total": 18,
-    "requirements_verified": 12,
+    "requirements_total": 28,
+    "requirements_verified": 18,
     "gates_total": 10,
     "gates_passing": 5,
     "open_risks_total": 3,
@@ -108,37 +126,37 @@
     },
     "adrs_accepted": 6,
     "vcrm_summary": {
-      "total": 18,
-      "evaluated_m0": 11,
-      "passed_m0": 11,
+      "total": 28,
+      "evaluated_m0": 17,
+      "passed_m0": 17,
       "failed_m0": 0,
-      "pending_m1_m3": 7,
-      "spec_grounded": 18,
+      "pending_m1_m3": 11,
+      "spec_grounded": 28,
       "spec_coverage_pct": 100.0,
       "by_method": {
         "A": {
-          "pass": 12,
+          "pass": 18,
           "planned": 0,
           "fail": 0,
-          "na": 6
+          "na": 10
         },
         "S": {
           "pass": 1,
-          "planned": 4,
+          "planned": 11,
           "fail": 0,
-          "na": 13
+          "na": 16
         },
         "I": {
           "pass": 0,
           "planned": 6,
           "fail": 0,
-          "na": 12
+          "na": 22
         },
         "T": {
           "pass": 0,
-          "planned": 4,
+          "planned": 10,
           "fail": 0,
-          "na": 14
+          "na": 18
         }
       }
     },
@@ -278,37 +296,37 @@
   },
   "vcrm": {
     "summary": {
-      "total": 18,
-      "evaluated_m0": 11,
-      "passed_m0": 11,
+      "total": 28,
+      "evaluated_m0": 17,
+      "passed_m0": 17,
       "failed_m0": 0,
-      "pending_m1_m3": 7,
-      "spec_grounded": 18,
+      "pending_m1_m3": 11,
+      "spec_grounded": 28,
       "spec_coverage_pct": 100.0,
       "by_method": {
         "A": {
-          "pass": 12,
+          "pass": 18,
           "planned": 0,
           "fail": 0,
-          "na": 6
+          "na": 10
         },
         "S": {
           "pass": 1,
-          "planned": 4,
+          "planned": 11,
           "fail": 0,
-          "na": 13
+          "na": 16
         },
         "I": {
           "pass": 0,
           "planned": 6,
           "fail": 0,
-          "na": 12
+          "na": 22
         },
         "T": {
           "pass": 0,
-          "planned": 4,
+          "planned": 10,
           "fail": 0,
-          "na": 14
+          "na": 18
         }
       }
     },
@@ -323,7 +341,6 @@
         "source_clause": "V9/V10 Dual-Zone pSLC Mode",
         "extraction_rationale": "Continuous decode KV appends wear out direct TLC in <0.5 yr; pSLC partition + append-only ring is mandatory.",
         "spec_links": [
-          "REF-HBF-PHYSICS",
           "REF-OCP-HBF",
           "REF-SKH-NAND"
         ],
@@ -352,6 +369,46 @@
           "BLK-HBF-SCHED",
           "WI-M0-03",
           "WI-M1-02"
+        ]
+      },
+      {
+        "id": "REQ-END-002",
+        "title": "Realistic Read-Disturb Endurance >= 5 Years (Full-SLC + HBFresh 4.2x)",
+        "category": "Reliability",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-HBFRESH",
+        "source_clause": "§3-§5 SLC Read-Disturb & Markov Selective Refresh (4.2x)",
+        "extraction_rationale": "TLC whole-block refresh collapses to 0.00 yr (~1-2 days); Full-SLC (100k P/E) + selective HBFresh (4.2x) is mandatory for >= 5 yr service life.",
+        "spec_links": [
+          "REF-HBFRESH",
+          "REF-OCP-HBF"
+        ],
+        "target": ">= 5.0 years realistic lifetime at B=64 1M (Full-SLC 100k P/E + HBFresh 4.2x vs TLC 0.00 yr)",
+        "unit": "years",
+        "measured_value": "17.85 yrs SiP-v3-Real (vs TLC 0.00 yr, SLC WB 4.64 yr)",
+        "observed_raw": 17.85,
+        "rule": {
+          "metric": "v3_flagship_lifetime_years",
+          "op": ">=",
+          "threshold": 5.0
+        },
+        "rule_detail": "17.85 >= 5",
+        "margin_pct": 257.0,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "planned",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-SIM-UNIT"
+        ],
+        "implementing": [
+          "BLK-HBF-SCHED",
+          "WI-M1-02",
+          "WI-M1-06"
         ]
       },
       {
@@ -461,6 +518,110 @@
         ]
       },
       {
+        "id": "REQ-HBF-002",
+        "title": "OCP HBF v0.7.0 Base-Die Semantics, PEC CSR & Error Codes",
+        "category": "Protocol",
+        "priority": "P0",
+        "status": "proposed",
+        "source_spec_id": "REF-OCP-HBF",
+        "source_clause": "§5.4 4 KiB Seq Write, §9 MAXPEC/AVGPEC, Table 33",
+        "extraction_rationale": "Aligns hbf_base_die_top RTL with OCP v0.7.0 no-crossing read, sequential auto-erase write, endurance telemetry CSRs, and error reporting.",
+        "spec_links": [
+          "REF-OCP-HBF"
+        ],
+        "target": "64 B-4 KiB no-crossing read, 4 KiB seq write w/ Page-0 auto-erase, MAXPEC/AVGPEC CSR, Table 12/13 error codes",
+        "unit": "boolean",
+        "measured_value": "-",
+        "observed_raw": null,
+        "rule": null,
+        "rule_detail": "Pending M1-M3 evidence",
+        "margin_pct": null,
+        "verdict": "PENDING",
+        "verification_methods": {
+          "A": "na",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "gates": [
+          "GATE-M1-COSIM"
+        ],
+        "implementing": [
+          "BLK-HBF-SCHED",
+          "WI-M1-02"
+        ]
+      },
+      {
+        "id": "REQ-HBF-003",
+        "title": "History-Aware Read-Class & Cohort-Gated DALS Scheduler (HBFound)",
+        "category": "RTL/Scheduling",
+        "priority": "P0",
+        "status": "proposed",
+        "source_spec_id": "REF-HBFOUND",
+        "source_clause": "§III-A 250ns/350ns/5us Read Classes & §IV-B DALS",
+        "extraction_rationale": "Exploits retained wordline precharge (250/350 ns vs 5 us cross-block) across 16 ch x 16 banks to recover up to 2.72x effective bandwidth over FIFO.",
+        "spec_links": [
+          "REF-HBFOUND"
+        ],
+        "target": "Per-bank retained-WL/block state tracking + cohort-gated DALS reorder across 16 ch x 16 banks in hbf_tsv_scheduler",
+        "unit": "boolean / speedup",
+        "measured_value": "-",
+        "observed_raw": null,
+        "rule": null,
+        "rule_detail": "Pending M1-M3 evidence",
+        "margin_pct": null,
+        "verdict": "PENDING",
+        "verification_methods": {
+          "A": "na",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "gates": [
+          "GATE-M1-COSIM"
+        ],
+        "implementing": [
+          "BLK-HBF-COAL",
+          "BLK-HBF-SCHED",
+          "WI-M1-02"
+        ]
+      },
+      {
+        "id": "REQ-HBF-004",
+        "title": "Program Suspend Preemption & Bounded Write Progress (HBF-DES)",
+        "category": "RTL/QoS",
+        "priority": "P1",
+        "status": "proposed",
+        "source_spec_id": "REF-HBF-DES",
+        "source_clause": "§IV 0.3% Write Interference & Program Suspend Progress",
+        "extraction_rationale": "Prevents 15x p99 KV read tail inflation during concurrent KV append or refresh writes without starving write completion.",
+        "spec_links": [
+          "REF-HBF-DES"
+        ],
+        "target": "VC0 KV read preempts VC2/refresh program via Program Suspend with bounded max-suspend write-progress guarantee",
+        "unit": "boolean / latency",
+        "measured_value": "-",
+        "observed_raw": null,
+        "rule": null,
+        "rule_detail": "Pending M1-M3 evidence",
+        "margin_pct": null,
+        "verdict": "PENDING",
+        "verification_methods": {
+          "A": "na",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "gates": [
+          "GATE-M1-COSIM"
+        ],
+        "implementing": [
+          "BLK-HBF-CACHE",
+          "BLK-HBF-SCHED",
+          "WI-M1-02"
+        ]
+      },
+      {
         "id": "REQ-LAT-001",
         "title": "Zero Exposed KV Stall via MSA2 2-Layer Lookahead",
         "category": "Performance",
@@ -538,6 +699,120 @@
         ],
         "implementing": [
           "WI-M0-03",
+          "WI-M1-06"
+        ]
+      },
+      {
+        "id": "REQ-MEM-002",
+        "title": "4x HBM4 (JESD270-4) Capacity & Dual-Striping B=1 Acceleration",
+        "category": "Memory",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-JEDEC-HBM4",
+        "source_clause": "JESD270-4: 2048b, 2 TB/s, 64 GB/stack & Dual-Striping",
+        "extraction_rationale": "Resolves RISK-001 bandwidth imbalance by upgrading to 4x HBM4 (256 GB, 6.8 TB/s eff) and striping non-routed FP8 weights across HBM4+HBF.",
+        "spec_links": [
+          "REF-JEDEC-HBM4",
+          "REF-MSA2"
+        ],
+        "target": "Dual-striping B=1 gain >= 30% on 4x HBM4 (256 GB) + 6x HBF; SiP-v3-Real B=1 >= 500 tok/s",
+        "unit": "% / tok/s",
+        "measured_value": "+51.0% B=1 (448.9 -> 677.7 tok/s); SiP-v3-Real B=1 528.0 tok/s",
+        "observed_raw": 51.0,
+        "rule": {
+          "metric": "v2_opt_dual_stripe_b1_gain_pct",
+          "op": ">=",
+          "threshold": 30.0
+        },
+        "rule_detail": "51 >= 30",
+        "margin_pct": 70.0,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-SIM-SUITE"
+        ],
+        "implementing": [
+          "WI-M1-06"
+        ]
+      },
+      {
+        "id": "REQ-MEM-003",
+        "title": "L3 PCIe Gen5/Gen6 NVMe SSD Spill for Massive 1M-Ctx Concurrency",
+        "category": "Memory",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-PCIE-NVME",
+        "source_clause": "PCIe Gen5/Gen6 x4 & NVMe 2.1/2.3 FDP",
+        "extraction_rationale": "Resolves RISK-002 KV zone overflow above ~28 sessions using FDP-friendly L3 NVMe cold-KV spill while keeping reticle <= 4.0x.",
+        "spec_links": [
+          "REF-MFLASHKV",
+          "REF-PCIE-NVME"
+        ],
+        "target": ">= 500 resident 1M-ctx sessions via L3 NVMe SSD spill; B=64 stall <= 0.05 ms; reticle <= 4.0x",
+        "unit": "sessions",
+        "measured_value": "917 sessions @ 2x Gen5 SSD (3547 @ 4x Gen6); B=64 stall 0.00 ms, reticle 3.54-3.57x",
+        "observed_raw": 917,
+        "rule": {
+          "metric": "v2_opt_max_1m_sessions",
+          "op": ">=",
+          "threshold": 500
+        },
+        "rule_detail": "917 >= 500",
+        "margin_pct": 83.4,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-SIM-SUITE"
+        ],
+        "implementing": [
+          "WI-M1-06"
+        ]
+      },
+      {
+        "id": "REQ-MEM-004",
+        "title": "Zipf Hot-Expert HBM4 Caching Under Realistic HBF Power Budget",
+        "category": "Performance",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-HBF-SUCKS",
+        "source_clause": "Hot/Cold Tiering & Zipf Expert Caching",
+        "extraction_rationale": "HBM4 reservation absorbs Zipf-skewed hot MoE experts (alpha=1.1, r=90 GB) to cut HBF read traffic and restore B=64 throughput inside 80 W/stack.",
+        "spec_links": [
+          "REF-HBF-SUCKS",
+          "REF-JEDEC-HBM4"
+        ],
+        "target": "SiP-v3-Real B=64 >= 2,000 tok/s with Zipf (alpha=1.1, r=90 GB) hot-expert hit >= 50% & 0.00 ms stall",
+        "unit": "tok/s / %",
+        "measured_value": "2609.3 tok/s (B=64), hot hit 64.6%, $11,637 (224.2 tok/s/$k)",
+        "observed_raw": 2609.3,
+        "rule": {
+          "metric": "v3_flagship_b64_tps",
+          "op": ">=",
+          "threshold": 2000.0
+        },
+        "rule_detail": "2609.3 >= 2000",
+        "margin_pct": 30.47,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "gates": [
+          "GATE-M0-SIM-UNIT"
+        ],
+        "implementing": [
           "WI-M1-06"
         ]
       },
@@ -656,6 +931,43 @@
         ]
       },
       {
+        "id": "REQ-NPU-001",
+        "title": "NPU Tile HW MSA2 Lookahead Indexer, Partial RoPE & SFU Pipeline",
+        "category": "RTL/Compute",
+        "priority": "P0",
+        "status": "proposed",
+        "source_spec_id": "REF-MSA2",
+        "source_clause": "§2.1 Eq.(3)-(6) Compressed Indexer & Partial RoPE (64/256)",
+        "extraction_rationale": "Realizes zero-CPU m=2 KV prefetch generation, rotary-free V pass-through, Online Softmax, SwiGLU, and MoE routing in parameterized npu_tile_top.",
+        "spec_links": [
+          "REF-MINIMAX-M4",
+          "REF-MSA2"
+        ],
+        "target": "Parameterized npu_tile_top (SYSTOLIC_N=8): HW m=2 Indexer (no exp), Top-K, Partial RoPE, Online Softmax, SwiGLU, Router",
+        "unit": "boolean / bit-exact",
+        "measured_value": "-",
+        "observed_raw": null,
+        "rule": null,
+        "rule_detail": "Pending M1-M3 evidence",
+        "margin_pct": null,
+        "verdict": "PENDING",
+        "verification_methods": {
+          "A": "na",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "gates": [
+          "GATE-M1-COSIM"
+        ],
+        "implementing": [
+          "BLK-NPU-DMA",
+          "BLK-NPU-IDX",
+          "BLK-NPU-VPU",
+          "WI-M1-03"
+        ]
+      },
+      {
         "id": "REQ-PHY-001",
         "title": "Track ASAP7 FILLERxp5 0.5 nm GATE.S.1 DRC Quirk",
         "category": "Physical",
@@ -760,6 +1072,82 @@
         "implementing": [
           "WI-M0-03",
           "WI-M3-01"
+        ]
+      },
+      {
+        "id": "REQ-PWR-001",
+        "title": "Package Power Envelope <= 750 W at 6.5 pJ/bit Read + 40 pJ/bit Refresh",
+        "category": "Power/Thermal",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-HBF-SUCKS",
+        "source_clause": "Read Energy & Thermal Ceiling (6.5 pJ/bit)",
+        "extraction_rationale": "Realistic NAND read/refresh energy dominates SiP power; package must stay within 750 W TDP at B=64 1M context.",
+        "spec_links": [
+          "REF-HBF-SUCKS"
+        ],
+        "target": "Total package power <= 750.0 W at B=64 1M under realistic 6.5 pJ/bit read + 40 pJ/bit refresh",
+        "unit": "W",
+        "measured_value": "717.7 W SiP-v3-Real (Cool G1 442.9 W)",
+        "observed_raw": 717.7,
+        "rule": {
+          "metric": "v3_flagship_pkg_power_w",
+          "op": "<=",
+          "threshold": 750.0
+        },
+        "rule_detail": "717.7 <= 750",
+        "margin_pct": 4.31,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "gates": [
+          "GATE-M0-SIM-UNIT"
+        ],
+        "implementing": [
+          "WI-M1-02",
+          "WI-M1-06"
+        ]
+      },
+      {
+        "id": "REQ-PWR-002",
+        "title": "Per-Stack HBF Thermal Ceiling <= 80.5 W (Closed-Loop Throttle)",
+        "category": "Power/Thermal",
+        "priority": "P0",
+        "status": "verified_sim",
+        "source_spec_id": "REF-OCP-HBF",
+        "source_clause": "Management: CSR/MMIO Thermal Throttling",
+        "extraction_rationale": "Prevents thermal runaway in 16-Hi stacked NAND by regulating sustained bandwidth via 3-iteration closed-loop thermal throttling (and offering cool G1 SKU).",
+        "spec_links": [
+          "REF-OCP-HBF"
+        ],
+        "target": "Steady-state HBF stack power <= 80.5 W/stack (closed-loop throttle); Cool G1 SKU unthrottled (<65 W/stk)",
+        "unit": "W/stack",
+        "measured_value": "80.13 W/stk @ 0.99x (Cool G1 46.9 W/stk unthrottled)",
+        "observed_raw": 80.13,
+        "rule": {
+          "metric": "v3_flagship_hbf_w_per_stack",
+          "op": "<=",
+          "threshold": 80.5
+        },
+        "rule_detail": "80.13 <= 80.5",
+        "margin_pct": 0.46,
+        "verdict": "PASS",
+        "verification_methods": {
+          "A": "pass",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "gates": [
+          "GATE-M0-SIM-UNIT"
+        ],
+        "implementing": [
+          "WI-M1-02",
+          "WI-M1-06"
         ]
       },
       {
@@ -4333,26 +4721,102 @@
         ]
       },
       {
-        "id": "REF-HBF-PHYSICS",
-        "title": "HBF Read-Disturb Endurance, Power & Zipf Caching Literature (2026)",
+        "id": "REF-HBF-DES",
+        "title": "A Discrete-Event Simulation Framework for High-Bandwidth Flash (OCP v0.7.0)",
         "category": "Memory System",
         "authority": "primary_paper",
-        "author_or_org": "HBFresh (arXiv:2611.36929), HBF Sucks? (arXiv:2608.11668), HBFound (arXiv:2612.39128)",
-        "date": "2026-12-01",
+        "author_or_org": "HBF-DES Authors (arXiv:2612.04793v2)",
+        "date": "2026-12-05",
+        "status": "active",
+        "source_url": "https://arxiv.org/abs/2612.04793",
+        "extracted_clauses": [
+          {
+            "clause": "§II-A OCP v0.7.0 Hardware Rules",
+            "fact": "Models 16 ch x 16 banks x 256 B flits, 64 B-4 KiB no-crossing reads, 4 KiB sequential non-posted auto-erase writes, direct local DLU striping, matching peak user BW within 0.32%."
+          },
+          {
+            "clause": "§IV Write Interference & Program Suspend",
+            "fact": "A 0.3% write stream degrades p99 read latency by 15x unless Program Suspend is combined with guaranteed write forward progress."
+          }
+        ]
+      },
+      {
+        "id": "REF-HBF-SUCKS",
+        "title": "HBF Sucks? A Full-Stack Characterization of High-Bandwidth Flash for KV-Centric LLM Serving",
+        "category": "Memory System",
+        "authority": "primary_paper",
+        "author_or_org": "Li et al., PKU/FDU (arXiv:2608.11668v5)",
+        "date": "2026-12-06",
+        "status": "active",
+        "source_url": "https://arxiv.org/abs/2608.11668",
+        "extracted_clauses": [
+          {
+            "clause": "Near-Term Roadmap (HBF-1/2)",
+            "fact": "Full-stack characterization on HBF-1 (2028) & HBF-2 (2030) for KV-centric multi-turn / prefix-reuse LLM serving."
+          },
+          {
+            "clause": "Read Energy & Thermal Ceiling",
+            "fact": "Realistic 6-8 pJ/bit NAND read energy (~6.5 pJ/bit nominal, ~40 pJ/bit refresh) imposes an ~80 W/stack steady-state thermal ceiling; hot/cold HBM+HBF tiering cuts node read power and restores throughput."
+          }
+        ]
+      },
+      {
+        "id": "REF-HBFOUND",
+        "title": "HBFound: Rebuilding the Foundations of HBF for Next-Generation AI Infrastructure",
+        "category": "Memory System",
+        "authority": "primary_paper",
+        "author_or_org": "Xu, Li et al., HKUST (arXiv:2612.39128v1)",
+        "date": "2026-12-23",
+        "status": "active",
+        "source_url": "https://arxiv.org/abs/2612.39128",
+        "extracted_clauses": [
+          {
+            "clause": "§III-A History-Aware Read Classes",
+            "fact": "Silicon characterization of >200L SLC 3D NAND yields 250 ns (same-WL), 350 ns (same-block), and 4-6 us (5 us rep, cross-block) read latency via retained WL precharge; access history shifts completion time 5-8x."
+          },
+          {
+            "clause": "§IV-B DALS & Block-Local Layout",
+            "fact": "Device-Aware Locality Scheduling (DALS) in base die with cohort-fill reorder gates + LLM-aware layout boosts HBF bandwidth up to 2.72x over FIFO (placement shifts BW up to 24x)."
+          }
+        ]
+      },
+      {
+        "id": "REF-HBFRESH",
+        "title": "HBFresh: Selective Refresh Management for LLM Inference on High-Bandwidth Flash",
+        "category": "Memory System",
+        "authority": "primary_paper",
+        "author_or_org": "Zhu, Hu, Sun, Sun (arXiv:2611.36929)",
+        "date": "2026-11-27",
         "status": "active",
         "source_url": "https://arxiv.org/abs/2611.36929",
         "extracted_clauses": [
           {
-            "clause": "Read/Refresh Energy",
-            "fact": "Realistic NAND read energy ~6.5 pJ/bit (6-8 pJ/bit range) and refresh program energy ~40 pJ/bit drive an ~80 W/stack steady-state thermal ceiling."
+            "clause": "§3 SLC Read-Disturb (4.2x)",
+            "fact": "SLC read-disturb simulation shows a block serves median 4.2x the 1M-read whole-block interval before its first page needs refresh."
           },
           {
-            "clause": "Read-Disturb Wear (HBFresh)",
-            "fact": "TLC (3k P/E, R=10^5, 768 pg/blk) collapses under continuous read-disturb refresh (<1 week); Full-SLC (100k P/E, R=10^6, 256 pg/blk) + selective HBFresh (4.2x wear reduction) achieves >17 yr."
+            "clause": "§3-§5 Markov Selective Refresh",
+            "fact": "Markov model of per-page placement + read-disturb history with 5% free-block reserve and plane-striped refresh reduces page programs 18.75%-60.6%, erases 56.7%-73.8%, and worst-case latency 73 ms -> 17 ms."
+          }
+        ]
+      },
+      {
+        "id": "REF-JEDEC-HBM4",
+        "title": "JEDEC JESD270-4 High Bandwidth Memory (HBM4) Standard",
+        "category": "Memory Spec",
+        "authority": "industry_spec",
+        "author_or_org": "JEDEC Solid State Technology Association",
+        "date": "2025-04-16",
+        "status": "active",
+        "source_url": "https://www.jedec.org/standards-documents/docs/jesd270-4",
+        "extracted_clauses": [
+          {
+            "clause": "Interface & Channels",
+            "fact": "2,048-bit interface (2x HBM3), 32 independent channels (64 pseudo-channels), logic base die."
           },
           {
-            "clause": "Zipf MoE Hot-Expert Caching",
-            "fact": "Reserving HBM4 capacity for Zipf-skewed hot experts (alpha=1.1, r=90-200 GB) absorbs >60% expert traffic, keeping thermal-regulated HBF within 80 W/stack while restoring B=64 throughput."
+            "clause": "Bandwidth & Stacking",
+            "fact": "Up to 8 Gb/s/pin (~2.0 TB/s per stack), 4-Hi to 16-Hi stacking up to 64 GB/stack (256 GB / 6.8 TB/s eff @ 4x HBM4)."
           }
         ]
       },
@@ -4451,20 +4915,40 @@
         "source_url": "https://news.skhynix.com/en/hbf-at-fms-2026/",
         "extracted_clauses": [
           {
-            "clause": "Stack Capacity & Grades",
-            "fact": "8-Hi / 16-Hi specialized HBF core die stacks up to 512 GB/package spanning ~0.4-3.0 TB/s (Grade-1 ~0.8 TB/s, Grade-2 ~1.6 TB/s, Grade-3 3.0 TB/s) over UCIe."
+            "clause": "Stack Capacity & Speed Grades",
+            "fact": "8-Hi/16-Hi up to 512 GB/cube; 16 channels x 16 banks over UCIe-A x64 + AXI (AoU), 256 B flits, 48/96/192 GB/s per channel (0.384 / 1.536 / 3.072 TB/s per cube)."
           },
           {
-            "clause": "Cell Mode (Product Specific)",
-            "fact": "No mandatory SLC mode in v0.7.0 base-die spec; cell mode (TLC/pSLC/Full-SLC) is declared Product Specific."
+            "clause": "Read/Write Semantics (§5.4)",
+            "fact": "Read 64 B-4 KiB (no 4 KiB page crossing, 2 cache buffers/bank); Write 4 KiB non-posted sequential in block with Page-0 auto-erase; direct local address & DLU striping (no internal GC)."
           },
           {
-            "clause": "§5.4 4 KiB Seq Write & §9 PEC",
-            "fact": "4 KiB sequential write with Page-0 auto-erase semantics; exposes MAXPEC and AVGPEC endurance registers (§9) and host-managed Read-Disturb refresh."
+            "clause": "Cell Mode & PEC (§9)",
+            "fact": "Cell mode declared Product Specific (no mandatory SLC); exposes MAXPEC/AVGPEC endurance registers (§9), per-command error codes (Tables 12/13), CSR/MMIO thermal throttling, host-managed Read-Disturb refresh."
           },
           {
             "clause": "Table 33 Retention",
             "fact": "85°C 24h powered retention with non-persistent power-off retention ('equivalent to HBM')."
+          }
+        ]
+      },
+      {
+        "id": "REF-PCIE-NVME",
+        "title": "PCIe 5.0/6.0 & NVMe 2.1/2.3 (OCP Datacenter NVMe v2.6) Storage Spec",
+        "category": "Storage Spec",
+        "authority": "industry_spec",
+        "author_or_org": "PCI-SIG / NVM Express / OCP",
+        "date": "2026-08-14",
+        "status": "active",
+        "source_url": "https://nvmexpress.org/specifications/",
+        "extracted_clauses": [
+          {
+            "clause": "PCIe Gen5 x4 / Gen6 x4",
+            "fact": "Gen5 x4 ~14 GB/s (8-30.72 TB, ~20 W); Gen6 x4 64 GT/s PAM4/FLIT/FEC ~28 GB/s seq read, ~6.8M IOPS (16-61.44 TB, ~25 W; Micron 9650 / Samsung PM1763 / Kioxia CM10)."
+          },
+          {
+            "clause": "NVMe 2.1/2.3 FDP",
+            "fact": "Flexible Data Placement (FDP) reduces GC overhead and stabilizes tail latency for L3 cold-KV / agent context spill (917-3,547 1M-ctx sessions)."
           }
         ]
       },
@@ -4643,6 +5127,32 @@
         "measured_value": "7.01 yrs pSLC (vs 0.22 yrs TLC direct)"
       },
       {
+        "id": "REQ-END-002",
+        "title": "Realistic Read-Disturb Endurance >= 5 Years (Full-SLC + HBFresh 4.2x)",
+        "category": "Reliability",
+        "status": "verified_sim",
+        "priority": "P0",
+        "source_spec_id": "REF-HBFRESH",
+        "source_clause": "§3-§5 SLC Read-Disturb & Markov Selective Refresh (4.2x)",
+        "extraction_rationale": "TLC whole-block refresh collapses to 0.00 yr (~1-2 days); Full-SLC (100k P/E) + selective HBFresh (4.2x) is mandatory for >= 5 yr service life.",
+        "target": ">= 5.0 years realistic lifetime at B=64 1M (Full-SLC 100k P/E + HBFresh 4.2x vs TLC 0.00 yr)",
+        "unit": "years",
+        "verification_method": "v3 Endurance Sim + Unit Test",
+        "verification_methods": {
+          "A": "pass",
+          "S": "planned",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "v3_flagship_lifetime_years",
+          "op": ">=",
+          "threshold": 5.0
+        },
+        "metric_key": "v3_rd_lifetime_years",
+        "measured_value": "17.85 yrs SiP-v3-Real (vs TLC 0.00 yr, SLC WB 4.64 yr)"
+      },
+      {
         "id": "REQ-GDS-001",
         "title": "ASAP7 7nm HBF Base Die & NPU Reference GDSII Closure",
         "category": "Physical",
@@ -4713,6 +5223,72 @@
         "measured_value": "G2 6.4 TB/s, G3 12.0 TB/s (4x 512 GB, 1024 planes)"
       },
       {
+        "id": "REQ-HBF-002",
+        "title": "OCP HBF v0.7.0 Base-Die Semantics, PEC CSR & Error Codes",
+        "category": "Protocol",
+        "status": "proposed",
+        "priority": "P0",
+        "source_spec_id": "REF-OCP-HBF",
+        "source_clause": "§5.4 4 KiB Seq Write, §9 MAXPEC/AVGPEC, Table 33",
+        "extraction_rationale": "Aligns hbf_base_die_top RTL with OCP v0.7.0 no-crossing read, sequential auto-erase write, endurance telemetry CSRs, and error reporting.",
+        "target": "64 B-4 KiB no-crossing read, 4 KiB seq write w/ Page-0 auto-erase, MAXPEC/AVGPEC CSR, Table 12/13 error codes",
+        "unit": "boolean",
+        "verification_method": "Verilator Co-Sim",
+        "verification_methods": {
+          "A": "na",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "verifiable_rule": null,
+        "metric_key": null,
+        "measured_value": null
+      },
+      {
+        "id": "REQ-HBF-003",
+        "title": "History-Aware Read-Class & Cohort-Gated DALS Scheduler (HBFound)",
+        "category": "RTL/Scheduling",
+        "status": "proposed",
+        "priority": "P0",
+        "source_spec_id": "REF-HBFOUND",
+        "source_clause": "§III-A 250ns/350ns/5us Read Classes & §IV-B DALS",
+        "extraction_rationale": "Exploits retained wordline precharge (250/350 ns vs 5 us cross-block) across 16 ch x 16 banks to recover up to 2.72x effective bandwidth over FIFO.",
+        "target": "Per-bank retained-WL/block state tracking + cohort-gated DALS reorder across 16 ch x 16 banks in hbf_tsv_scheduler",
+        "unit": "boolean / speedup",
+        "verification_method": "Verilator Co-Sim",
+        "verification_methods": {
+          "A": "na",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "verifiable_rule": null,
+        "metric_key": null,
+        "measured_value": null
+      },
+      {
+        "id": "REQ-HBF-004",
+        "title": "Program Suspend Preemption & Bounded Write Progress (HBF-DES)",
+        "category": "RTL/QoS",
+        "status": "proposed",
+        "priority": "P1",
+        "source_spec_id": "REF-HBF-DES",
+        "source_clause": "§IV 0.3% Write Interference & Program Suspend Progress",
+        "extraction_rationale": "Prevents 15x p99 KV read tail inflation during concurrent KV append or refresh writes without starving write completion.",
+        "target": "VC0 KV read preempts VC2/refresh program via Program Suspend with bounded max-suspend write-progress guarantee",
+        "unit": "boolean / latency",
+        "verification_method": "Verilator Co-Sim",
+        "verification_methods": {
+          "A": "na",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "verifiable_rule": null,
+        "metric_key": null,
+        "measured_value": null
+      },
+      {
         "id": "REQ-LAT-001",
         "title": "Zero Exposed KV Stall via MSA2 2-Layer Lookahead",
         "category": "Performance",
@@ -4763,6 +5339,84 @@
         },
         "metric_key": "minimax_m4_mem_fit_b16",
         "measured_value": "Batch=16 PASS (HBM 68.5/128 GB, HBF Wt 1509.3/1548 GB, KV 283.5/500 GB); Batch=32 KV overflow"
+      },
+      {
+        "id": "REQ-MEM-002",
+        "title": "4x HBM4 (JESD270-4) Capacity & Dual-Striping B=1 Acceleration",
+        "category": "Memory",
+        "status": "verified_sim",
+        "priority": "P0",
+        "source_spec_id": "REF-JEDEC-HBM4",
+        "source_clause": "JESD270-4: 2048b, 2 TB/s, 64 GB/stack & Dual-Striping",
+        "extraction_rationale": "Resolves RISK-001 bandwidth imbalance by upgrading to 4x HBM4 (256 GB, 6.8 TB/s eff) and striping non-routed FP8 weights across HBM4+HBF.",
+        "target": "Dual-striping B=1 gain >= 30% on 4x HBM4 (256 GB) + 6x HBF; SiP-v3-Real B=1 >= 500 tok/s",
+        "unit": "% / tok/s",
+        "verification_method": "Analytical Sim + v2/v3 DSE",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "v2_opt_dual_stripe_b1_gain_pct",
+          "op": ">=",
+          "threshold": 30.0
+        },
+        "metric_key": "v2_dual_stripe_b1_gain",
+        "measured_value": "+51.0% B=1 (448.9 -> 677.7 tok/s); SiP-v3-Real B=1 528.0 tok/s"
+      },
+      {
+        "id": "REQ-MEM-003",
+        "title": "L3 PCIe Gen5/Gen6 NVMe SSD Spill for Massive 1M-Ctx Concurrency",
+        "category": "Memory",
+        "status": "verified_sim",
+        "priority": "P0",
+        "source_spec_id": "REF-PCIE-NVME",
+        "source_clause": "PCIe Gen5/Gen6 x4 & NVMe 2.1/2.3 FDP",
+        "extraction_rationale": "Resolves RISK-002 KV zone overflow above ~28 sessions using FDP-friendly L3 NVMe cold-KV spill while keeping reticle <= 4.0x.",
+        "target": ">= 500 resident 1M-ctx sessions via L3 NVMe SSD spill; B=64 stall <= 0.05 ms; reticle <= 4.0x",
+        "unit": "sessions",
+        "verification_method": "Analytical Sim + v2 DSE",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "v2_opt_max_1m_sessions",
+          "op": ">=",
+          "threshold": 500
+        },
+        "metric_key": "v2_l3_ssd_sessions",
+        "measured_value": "917 sessions @ 2x Gen5 SSD (3547 @ 4x Gen6); B=64 stall 0.00 ms, reticle 3.54-3.57x"
+      },
+      {
+        "id": "REQ-MEM-004",
+        "title": "Zipf Hot-Expert HBM4 Caching Under Realistic HBF Power Budget",
+        "category": "Performance",
+        "status": "verified_sim",
+        "priority": "P0",
+        "source_spec_id": "REF-HBF-SUCKS",
+        "source_clause": "Hot/Cold Tiering & Zipf Expert Caching",
+        "extraction_rationale": "HBM4 reservation absorbs Zipf-skewed hot MoE experts (alpha=1.1, r=90 GB) to cut HBF read traffic and restore B=64 throughput inside 80 W/stack.",
+        "target": "SiP-v3-Real B=64 >= 2,000 tok/s with Zipf (alpha=1.1, r=90 GB) hot-expert hit >= 50% & 0.00 ms stall",
+        "unit": "tok/s / %",
+        "verification_method": "Analytical Sim + v3 DSE",
+        "verification_methods": {
+          "A": "pass",
+          "S": "na",
+          "I": "na",
+          "T": "na"
+        },
+        "verifiable_rule": {
+          "metric": "v3_flagship_b64_tps",
+          "op": ">=",
+          "threshold": 2000.0
+        },
+        "metric_key": "v3_zipf_b64_tps",
+        "measured_value": "2609.3 tok/s (B=64), hot hit 64.6%, $11,637 (224.2 tok/s/$k)"
       },
       {
         "id": "REQ-MOD-001",
@@ -4829,6 +5483,28 @@
         "extraction_rationale": "Routed MoE experts require 1D block-scaled FP4; attention/shared experts require FP8 E4M3 with FP32 accumulation.",
         "target": "FP4 E2M1 + 16-elem shared scale & FP8 E4M3 MAC match Python golden",
         "unit": "bit-exact / ULP",
+        "verification_method": "Verilator Co-Sim",
+        "verification_methods": {
+          "A": "na",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "verifiable_rule": null,
+        "metric_key": null,
+        "measured_value": null
+      },
+      {
+        "id": "REQ-NPU-001",
+        "title": "NPU Tile HW MSA2 Lookahead Indexer, Partial RoPE & SFU Pipeline",
+        "category": "RTL/Compute",
+        "status": "proposed",
+        "priority": "P0",
+        "source_spec_id": "REF-MSA2",
+        "source_clause": "§2.1 Eq.(3)-(6) Compressed Indexer & Partial RoPE (64/256)",
+        "extraction_rationale": "Realizes zero-CPU m=2 KV prefetch generation, rotary-free V pass-through, Online Softmax, SwiGLU, and MoE routing in parameterized npu_tile_top.",
+        "target": "Parameterized npu_tile_top (SYSTOLIC_N=8): HW m=2 Indexer (no exp), Top-K, Partial RoPE, Online Softmax, SwiGLU, Router",
+        "unit": "boolean / bit-exact",
         "verification_method": "Verilator Co-Sim",
         "verification_methods": {
           "A": "na",
@@ -4909,6 +5585,58 @@
         },
         "metric_key": "ppa_envelope_g2_g3",
         "measured_value": "NPU 390.6-400.8 mm2; HBF Base 32.9-38.4 mm2/ea; Pkg 211.5-270.8 W"
+      },
+      {
+        "id": "REQ-PWR-001",
+        "title": "Package Power Envelope <= 750 W at 6.5 pJ/bit Read + 40 pJ/bit Refresh",
+        "category": "Power/Thermal",
+        "status": "verified_sim",
+        "priority": "P0",
+        "source_spec_id": "REF-HBF-SUCKS",
+        "source_clause": "Read Energy & Thermal Ceiling (6.5 pJ/bit)",
+        "extraction_rationale": "Realistic NAND read/refresh energy dominates SiP power; package must stay within 750 W TDP at B=64 1M context.",
+        "target": "Total package power <= 750.0 W at B=64 1M under realistic 6.5 pJ/bit read + 40 pJ/bit refresh",
+        "unit": "W",
+        "verification_method": "v3 PPA Sim + Unit Test",
+        "verification_methods": {
+          "A": "pass",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "verifiable_rule": {
+          "metric": "v3_flagship_pkg_power_w",
+          "op": "<=",
+          "threshold": 750.0
+        },
+        "metric_key": "v3_pkg_power_w",
+        "measured_value": "717.7 W SiP-v3-Real (Cool G1 442.9 W)"
+      },
+      {
+        "id": "REQ-PWR-002",
+        "title": "Per-Stack HBF Thermal Ceiling <= 80.5 W (Closed-Loop Throttle)",
+        "category": "Power/Thermal",
+        "status": "verified_sim",
+        "priority": "P0",
+        "source_spec_id": "REF-OCP-HBF",
+        "source_clause": "Management: CSR/MMIO Thermal Throttling",
+        "extraction_rationale": "Prevents thermal runaway in 16-Hi stacked NAND by regulating sustained bandwidth via 3-iteration closed-loop thermal throttling (and offering cool G1 SKU).",
+        "target": "Steady-state HBF stack power <= 80.5 W/stack (closed-loop throttle); Cool G1 SKU unthrottled (<65 W/stk)",
+        "unit": "W/stack",
+        "verification_method": "v3 Thermal Convergence Sim",
+        "verification_methods": {
+          "A": "pass",
+          "S": "planned",
+          "I": "na",
+          "T": "planned"
+        },
+        "verifiable_rule": {
+          "metric": "v3_flagship_hbf_w_per_stack",
+          "op": "<=",
+          "threshold": 80.5
+        },
+        "metric_key": "v3_hbf_w_per_stack",
+        "measured_value": "80.13 W/stk @ 0.99x (Cool G1 46.9 W/stk unthrottled)"
       },
       {
         "id": "REQ-ROOF-001",
@@ -5067,7 +5795,7 @@
         "gate_type": "GovernanceGate",
         "status": "passing",
         "command_or_check": "python3 -m ontology.engine --validate && python3 -m unittest discover -s ontology/tests -v",
-        "result_summary": "10 Object Types, 13 ReferenceSpecs, 18 Requirements, VCRM margins, DAG & 4-file zero-drift checks active"
+        "result_summary": "10 Object Types, 18 ReferenceSpecs (16 active/2 excl), 28 Requirements, VCRM 17/17 PASS, DAG & 4-file zero-drift checks active"
       },
       {
         "id": "GATE-M0-ROOFLINE",
@@ -5661,6 +6389,11 @@
     {
       "type": "derived_from_spec",
       "from": "ADR-002",
+      "to": "REF-JEDEC-HBM4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "ADR-002",
       "to": "REF-OCP-HBF"
     },
     {
@@ -5696,7 +6429,17 @@
     {
       "type": "derived_from_spec",
       "from": "ADR-006",
-      "to": "REF-HBF-PHYSICS"
+      "to": "REF-HBF-SUCKS"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "ADR-006",
+      "to": "REF-HBFRESH"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "ADR-006",
+      "to": "REF-JEDEC-HBM4"
     },
     {
       "type": "derived_from_spec",
@@ -5705,8 +6448,13 @@
     },
     {
       "type": "derived_from_spec",
+      "from": "ADR-006",
+      "to": "REF-PCIE-NVME"
+    },
+    {
+      "type": "derived_from_spec",
       "from": "IFC-HBM4-2048B",
-      "to": "REF-OCP-HBF"
+      "to": "REF-JEDEC-HBM4"
     },
     {
       "type": "derived_from_spec",
@@ -5736,17 +6484,22 @@
     {
       "type": "derived_from_spec",
       "from": "REQ-END-001",
-      "to": "REF-HBF-PHYSICS"
-    },
-    {
-      "type": "derived_from_spec",
-      "from": "REQ-END-001",
       "to": "REF-OCP-HBF"
     },
     {
       "type": "derived_from_spec",
       "from": "REQ-END-001",
       "to": "REF-SKH-NAND"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-END-002",
+      "to": "REF-HBFRESH"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-END-002",
+      "to": "REF-OCP-HBF"
     },
     {
       "type": "derived_from_spec",
@@ -5770,6 +6523,21 @@
     },
     {
       "type": "derived_from_spec",
+      "from": "REQ-HBF-002",
+      "to": "REF-OCP-HBF"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-HBF-003",
+      "to": "REF-HBFOUND"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-HBF-004",
+      "to": "REF-HBF-DES"
+    },
+    {
+      "type": "derived_from_spec",
       "from": "REQ-LAT-001",
       "to": "REF-MFLASHKV"
     },
@@ -5790,6 +6558,36 @@
     },
     {
       "type": "derived_from_spec",
+      "from": "REQ-MEM-002",
+      "to": "REF-JEDEC-HBM4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-MEM-002",
+      "to": "REF-MSA2"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-MEM-003",
+      "to": "REF-MFLASHKV"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-MEM-003",
+      "to": "REF-PCIE-NVME"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-MEM-004",
+      "to": "REF-HBF-SUCKS"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-MEM-004",
+      "to": "REF-JEDEC-HBM4"
+    },
+    {
+      "type": "derived_from_spec",
       "from": "REQ-MOD-001",
       "to": "REF-MINIMAX-M4"
     },
@@ -5807,6 +6605,16 @@
       "type": "derived_from_spec",
       "from": "REQ-MOD-003",
       "to": "REF-MINIMAX-M4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-NPU-001",
+      "to": "REF-MINIMAX-M4"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-NPU-001",
+      "to": "REF-MSA2"
     },
     {
       "type": "derived_from_spec",
@@ -5832,6 +6640,16 @@
       "type": "derived_from_spec",
       "from": "REQ-PPA-001",
       "to": "REF-PDK-GT2N"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-PWR-001",
+      "to": "REF-HBF-SUCKS"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "REQ-PWR-002",
+      "to": "REF-OCP-HBF"
     },
     {
       "type": "derived_from_spec",
@@ -5885,6 +6703,11 @@
     },
     {
       "type": "derived_from_spec",
+      "from": "RISK-002",
+      "to": "REF-PCIE-NVME"
+    },
+    {
+      "type": "derived_from_spec",
       "from": "RISK-003",
       "to": "REF-PDK-GT2N"
     },
@@ -5896,7 +6719,22 @@
     {
       "type": "derived_from_spec",
       "from": "RISK-005",
-      "to": "REF-HBF-PHYSICS"
+      "to": "REF-HBF-DES"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "RISK-005",
+      "to": "REF-HBF-SUCKS"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "RISK-005",
+      "to": "REF-HBFOUND"
+    },
+    {
+      "type": "derived_from_spec",
+      "from": "RISK-005",
+      "to": "REF-HBFRESH"
     },
     {
       "type": "derived_from_spec",
@@ -6035,6 +6873,16 @@
     },
     {
       "type": "implements_requirement",
+      "from": "BLK-HBF-CACHE",
+      "to": "REQ-HBF-004"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "BLK-HBF-COAL",
+      "to": "REQ-HBF-003"
+    },
+    {
+      "type": "implements_requirement",
       "from": "BLK-HBF-COAL",
       "to": "REQ-LAT-001"
     },
@@ -6045,13 +6893,48 @@
     },
     {
       "type": "implements_requirement",
+      "from": "BLK-HBF-SCHED",
+      "to": "REQ-END-002"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "BLK-HBF-SCHED",
+      "to": "REQ-HBF-002"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "BLK-HBF-SCHED",
+      "to": "REQ-HBF-003"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "BLK-HBF-SCHED",
+      "to": "REQ-HBF-004"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "BLK-NPU-DMA",
+      "to": "REQ-NPU-001"
+    },
+    {
+      "type": "implements_requirement",
       "from": "BLK-NPU-IDX",
       "to": "REQ-LAT-001"
     },
     {
       "type": "implements_requirement",
+      "from": "BLK-NPU-IDX",
+      "to": "REQ-NPU-001"
+    },
+    {
+      "type": "implements_requirement",
       "from": "BLK-NPU-SA",
       "to": "REQ-MOD-003"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "BLK-NPU-VPU",
+      "to": "REQ-NPU-001"
     },
     {
       "type": "implements_requirement",
@@ -6146,12 +7029,42 @@
     {
       "type": "implements_requirement",
       "from": "WI-M1-02",
+      "to": "REQ-END-002"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-02",
       "to": "REQ-HBF-001"
     },
     {
       "type": "implements_requirement",
       "from": "WI-M1-02",
+      "to": "REQ-HBF-002"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-02",
+      "to": "REQ-HBF-003"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-02",
+      "to": "REQ-HBF-004"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-02",
       "to": "REQ-LAT-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-02",
+      "to": "REQ-PWR-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-02",
+      "to": "REQ-PWR-002"
     },
     {
       "type": "implements_requirement",
@@ -6162,6 +7075,11 @@
       "type": "implements_requirement",
       "from": "WI-M1-03",
       "to": "REQ-MOD-003"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-03",
+      "to": "REQ-NPU-001"
     },
     {
       "type": "implements_requirement",
@@ -6176,7 +7094,37 @@
     {
       "type": "implements_requirement",
       "from": "WI-M1-06",
+      "to": "REQ-END-002"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-06",
       "to": "REQ-MEM-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-06",
+      "to": "REQ-MEM-002"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-06",
+      "to": "REQ-MEM-003"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-06",
+      "to": "REQ-MEM-004"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-06",
+      "to": "REQ-PWR-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-06",
+      "to": "REQ-PWR-002"
     },
     {
       "type": "implements_requirement",
@@ -6575,6 +7523,11 @@
     },
     {
       "type": "verified_by_gate",
+      "from": "REQ-END-002",
+      "to": "GATE-M0-SIM-UNIT"
+    },
+    {
+      "type": "verified_by_gate",
       "from": "REQ-GDS-001",
       "to": "GATE-M2-ASAP7-GDS"
     },
@@ -6590,12 +7543,42 @@
     },
     {
       "type": "verified_by_gate",
+      "from": "REQ-HBF-002",
+      "to": "GATE-M1-COSIM"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-HBF-003",
+      "to": "GATE-M1-COSIM"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-HBF-004",
+      "to": "GATE-M1-COSIM"
+    },
+    {
+      "type": "verified_by_gate",
       "from": "REQ-LAT-001",
       "to": "GATE-M0-SIM-SUITE"
     },
     {
       "type": "verified_by_gate",
       "from": "REQ-MEM-001",
+      "to": "GATE-M0-SIM-UNIT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-MEM-002",
+      "to": "GATE-M0-SIM-SUITE"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-MEM-003",
+      "to": "GATE-M0-SIM-SUITE"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-MEM-004",
       "to": "GATE-M0-SIM-UNIT"
     },
     {
@@ -6615,6 +7598,11 @@
     },
     {
       "type": "verified_by_gate",
+      "from": "REQ-NPU-001",
+      "to": "GATE-M1-COSIM"
+    },
+    {
+      "type": "verified_by_gate",
       "from": "REQ-PHY-001",
       "to": "GATE-M2-ASAP7-GDS"
     },
@@ -6627,6 +7615,16 @@
       "type": "verified_by_gate",
       "from": "REQ-PPA-001",
       "to": "GATE-M0-SIM-SUITE"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-PWR-001",
+      "to": "GATE-M0-SIM-UNIT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-PWR-002",
+      "to": "GATE-M0-SIM-UNIT"
     },
     {
       "type": "verified_by_gate",

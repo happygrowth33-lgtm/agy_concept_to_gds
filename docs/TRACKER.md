@@ -8,11 +8,11 @@
 | 지표 | 현황 | 비고 |
 | :--- | :---: | :--- |
 | **전체 진척도 (WorkItems)** | **8 / 18 (44.4%)** | `[####------]` |
-| **참조 스펙 (ReferenceSpecs)** | **11 active / 2 excluded** | [SPEC_CATALOG.md](references/SPEC_CATALOG.md) |
-| **요구사항 / VCRM (M0)** | **11 / 11 PASS** (18 total, 7 pending) | Spec Coverage **100.0%** · [VCRM.md](VCRM.md) |
+| **참조 스펙 (ReferenceSpecs)** | **16 active / 2 excluded** | [SPEC_CATALOG.md](references/SPEC_CATALOG.md) |
+| **요구사항 / VCRM (M0)** | **17 / 17 PASS** (28 total, 11 pending) | Spec Coverage **100.0%** · [VCRM.md](VCRM.md) |
 | **검증 게이트 (Gates)** | **5 / 10** | CI 자동 검증 연동 |
 | **활성 리스크 / ADR** | **3 open** (high:1, medium:1, low:1) / 6 ADRs | `decisions_risks.json` |
-| **Ontology 그래프 규모** | **134 Objects / 280 Links** | 10 Types · 12 Link Types · 4 Actions |
+| **Ontology 그래프 규모** | **149 Objects / 334 Links** | 10 Types · 12 Link Types · 4 Actions |
 | **즉시 착수 가능 (Ready Queue)** | **2 items** | `WI-M1-02`, `WI-M1-03` |
 | **Live M0 기준치 (MiniMax-M4)** | **2.723T / 67.26B** | G2 b32 `650.2 tok/s` · Stall `0.0 ms` · pSLC `7.01 yrs` · NPU `400.8 mm2` |
 | **Roofline 핵심 지표** | **MSA2 OI `403.83`** (3.65× GLM) | MoE Prefill 32K OI `1349.3` · SFU `896 FLOP/exp` · [Roofline](reports/m0_roofline_report.md) |
@@ -116,11 +116,11 @@ flowchart TD
 | ID | Prio | Status | Title | Reqs | Gates | Deps | GitHub |
 | :--- | :---: | :---: | :--- | :--- | :--- | :--- | :---: |
 | `WI-M1-01` | P0 | `verified` | Implement Common SV Primitives & UCIe 4.0 D2D Adapter RTL | `REQ-UCI-001` | `GATE-M1-RTL-LINT` | `WI-M0-01` | [#1](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/1) |
-| `WI-M1-02` | P0 | `ready` | Implement 7nm HBF Base Logic Die RTL & SK hynix 16-Hi Behavioral NAND | `REQ-END-001, REQ-HBF-001, REQ-LAT-001` | `GATE-M1-RTL-LINT` | `WI-M1-01` | [#2](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/2) |
-| `WI-M1-03` | P0 | `ready` | Implement Parameterized 2nm NPU Tile RTL (FP4/FP8 SA, Indexer, SFU) | `REQ-MOD-001, REQ-MOD-003` | `GATE-M1-RTL-LINT` | `WI-M1-01` | [#3](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/3) |
+| `WI-M1-02` | P0 | `ready` | Implement 7nm HBF Base Logic Die RTL & SK hynix 16-Hi Behavioral NAND | `REQ-END-001, REQ-END-002, REQ-HBF-001, REQ-HBF-002, REQ-HBF-003, REQ-HBF-004, REQ-LAT-001, REQ-PWR-001, REQ-PWR-002` | `GATE-M1-RTL-LINT` | `WI-M1-01` | [#2](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/2) |
+| `WI-M1-03` | P0 | `ready` | Implement Parameterized 2nm NPU Tile RTL (FP4/FP8 SA, Indexer, SFU) | `REQ-MOD-001, REQ-MOD-003, REQ-NPU-001` | `GATE-M1-RTL-LINT` | `WI-M1-01` | [#3](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/3) |
 | `WI-M1-04` | P0 | `planned` | Build Verilator + Python Golden Chiplet Co-Sim Harness | `REQ-MOD-003, REQ-RTL-001` | `GATE-M1-COSIM` | `WI-M1-02, WI-M1-03` | [#4](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/4) |
 | `WI-M1-05` | P1 | `planned` | Enable Verilator Lint & Co-Sim Regression in GitHub Actions CI | `-` | `GATE-M1-COSIM` | `WI-M1-04` | [#5](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/5) |
-| `WI-M1-06` | P1 | `verified` | Evaluate Dual-Striped Non-Routed Weights & 4x HBM4 Option in Sim | `REQ-MEM-001` | `GATE-M0-SIM-SUITE` | `WI-M0-04` | [#6](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/6) |
+| `WI-M1-06` | P1 | `verified` | Evaluate Dual-Striped Non-Routed Weights & 4x HBM4 Option in Sim | `REQ-END-002, REQ-MEM-001, REQ-MEM-002, REQ-MEM-003, REQ-MEM-004, REQ-PWR-001, REQ-PWR-002` | `GATE-M0-SIM-SUITE` | `WI-M0-04` | [#6](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/6) |
 
 ### M2: Multi-PDK OpenROAD GDSII (ASAP7 + GT2N + Interposer)
 
@@ -159,17 +159,27 @@ flowchart TD
 | Req ID | Source Spec | Category | Verdict (Margin) | Target | Live M0 Measured | Implementing | Gate |
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- | :--- |
 | `REQ-END-001` | `REF-SKH-NAND` | Reliability | `PASS` (+133.7%) | >= 3.0 years lifetime (50k P/E, WAF 1.3, 500 GB pSLC) | 7.01 yrs pSLC (vs 0.22 yrs TLC direct) | `BLK-HBF-SCHED, WI-M0-03, WI-M1-02` | `GATE-M0-SIM-UNIT` |
+| `REQ-END-002` | `REF-HBFRESH` | Reliability | `PASS` (+257.0%) | >= 5.0 years realistic lifetime at B=64 1M (Full-SLC 100k P/E + HBFresh 4.2x vs TLC 0.00 yr) | 17.85 yrs SiP-v3-Real (vs TLC 0.00 yr, SLC WB 4.64 yr) | `BLK-HBF-SCHED, WI-M1-02, WI-M1-06` | `GATE-M0-SIM-UNIT` |
 | `REQ-GDS-001` | `REF-PDK-ASAP7` | Physical | `PENDING` (-) | ORFS Synthesize->CTS->Route complete + KLayout asap7.lydrc report | - | `WI-M2-01, WI-M2-02` | `GATE-M2-ASAP7-GDS` |
 | `REQ-GDS-002` | `REF-PDK-GT2N` | Physical | `PENDING` (-) | OpenROAD/LambdaPDK GT2N M0-M13 + BM1-BM4 flow complete | - | `WI-M2-03` | `GATE-M2-GT2N-GDS` |
 | `REQ-HBF-001` | `REF-OCP-HBF` | Memory | `PASS` (0.0%) | G2 >= 6.4 TB/s & G3 >= 12.0 TB/s aggregate sustained BW (4 stacks) | G2 6.4 TB/s, G3 12.0 TB/s (4x 512 GB, 1024 planes) | `WI-M0-02, WI-M1-02` | `GATE-M0-SIM-SUITE` |
+| `REQ-HBF-002` | `REF-OCP-HBF` | Protocol | `PENDING` (-) | 64 B-4 KiB no-crossing read, 4 KiB seq write w/ Page-0 auto-erase, MAXPEC/AVGPEC CSR, Table 12/13 error codes | - | `BLK-HBF-SCHED, WI-M1-02` | `GATE-M1-COSIM` |
+| `REQ-HBF-003` | `REF-HBFOUND` | RTL/Scheduling | `PENDING` (-) | Per-bank retained-WL/block state tracking + cohort-gated DALS reorder across 16 ch x 16 banks in hbf_tsv_scheduler | - | `BLK-HBF-COAL, BLK-HBF-SCHED, WI-M1-02` | `GATE-M1-COSIM` |
+| `REQ-HBF-004` | `REF-HBF-DES` | RTL/QoS | `PENDING` (-) | VC0 KV read preempts VC2/refresh program via Program Suspend with bounded max-suspend write-progress guarantee | - | `BLK-HBF-CACHE, BLK-HBF-SCHED, WI-M1-02` | `GATE-M1-COSIM` |
 | `REQ-LAT-001` | `REF-MFLASHKV` | Performance | `PASS` (+100.0%) | KV stall <= 0.05 ms at Batch=32, 1M ctx on HBF pSLC tR=12 us | G2/G3: 0.00 ms / 0.00 ms (vs NVMe-Ref 1.91 ms) | `BLK-HBF-COAL, BLK-NPU-IDX, WI-M0-03, WI-M0-04, WI-M1-02` | `GATE-M0-SIM-SUITE` |
 | `REQ-MEM-001` | `REF-OCP-HBF` | Memory | `PASS` (+100.0%) | Batch=16 fits HBM4 (<=128 GB), Weight Zone (<=1548 GB), KV Zone (<=500 GB) | Batch=16 PASS (HBM 68.5/128 GB, HBF Wt 1509.3/1548 GB, KV 283.5/500 GB); Batch=32 KV overflow | `WI-M0-03, WI-M1-06` | `GATE-M0-SIM-UNIT` |
+| `REQ-MEM-002` | `REF-JEDEC-HBM4` | Memory | `PASS` (+70.0%) | Dual-striping B=1 gain >= 30% on 4x HBM4 (256 GB) + 6x HBF; SiP-v3-Real B=1 >= 500 tok/s | +51.0% B=1 (448.9 -> 677.7 tok/s); SiP-v3-Real B=1 528.0 tok/s | `WI-M1-06` | `GATE-M0-SIM-SUITE` |
+| `REQ-MEM-003` | `REF-PCIE-NVME` | Memory | `PASS` (+83.4%) | >= 500 resident 1M-ctx sessions via L3 NVMe SSD spill; B=64 stall <= 0.05 ms; reticle <= 4.0x | 917 sessions @ 2x Gen5 SSD (3547 @ 4x Gen6); B=64 stall 0.00 ms, reticle 3.54-3.57x | `WI-M1-06` | `GATE-M0-SIM-SUITE` |
+| `REQ-MEM-004` | `REF-HBF-SUCKS` | Performance | `PASS` (+30.5%) | SiP-v3-Real B=64 >= 2,000 tok/s with Zipf (alpha=1.1, r=90 GB) hot-expert hit >= 50% & 0.00 ms stall | 2609.3 tok/s (B=64), hot hit 64.6%, $11,637 (224.2 tok/s/$k) | `WI-M1-06` | `GATE-M0-SIM-UNIT` |
 | `REQ-MOD-001` | `REF-MINIMAX-M4` | Model | `PASS` (+1.6%) | Total 2.68-2.78T, Active 64-68B, KV block = 4096 B, 1M KV = 17.0 GiB | 2.723T / 67.26B, 4096 B block, 17.00 GiB @ 1M | `WI-M0-01, WI-M0-02, WI-M1-03` | `GATE-M0-SIM-UNIT` |
 | `REQ-MOD-002` | `REF-GLM-5-3` | Model | `PASS` (+3.4%) | Total 0.72-0.77T, Active 38-43B | 0.745T / 40.50B | `WI-M0-02` | `GATE-M0-SIM-UNIT` |
 | `REQ-MOD-003` | `REF-MINIMAX-M4` | Model | `PENDING` (-) | FP4 E2M1 + 16-elem shared scale & FP8 E4M3 MAC match Python golden | - | `BLK-NPU-SA, WI-M1-03, WI-M1-04` | `GATE-M1-COSIM` |
+| `REQ-NPU-001` | `REF-MSA2` | RTL/Compute | `PENDING` (-) | Parameterized npu_tile_top (SYSTOLIC_N=8): HW m=2 Indexer (no exp), Top-K, Partial RoPE, Online Softmax, SwiGLU, Router | - | `BLK-NPU-DMA, BLK-NPU-IDX, BLK-NPU-VPU, WI-M1-03` | `GATE-M1-COSIM` |
 | `REQ-PHY-001` | `REF-PDK-ASAP7` | Physical | `PENDING` (-) | Avoid one-site filler gaps or document waived markers in M2 DRC report | - | `WI-M2-01` | `GATE-M2-ASAP7-GDS` |
 | `REQ-PKG-001` | `REF-PDK-INTERPOSER` | Package | `PENDING` (-) | Unified NPU + 4x HBF + 2x HBM4 GDSII + updated M3 PPA report | - | `WI-M2-04, WI-M3-02` | `GATE-M2-INTERPOSER` |
 | `REQ-PPA-001` | `REF-PDK-GT2N` | Physical | `PASS` (+53.3%) | NPU <= 858 mm2 (2nm GT2N); HBF Base Die <= 154 mm2; Pkg <= 750 W | NPU 390.6-400.8 mm2; HBF Base 32.9-38.4 mm2/ea; Pkg 211.5-270.8 W | `WI-M0-03, WI-M3-01` | `GATE-M0-SIM-SUITE` |
+| `REQ-PWR-001` | `REF-HBF-SUCKS` | Power/Thermal | `PASS` (+4.3%) | Total package power <= 750.0 W at B=64 1M under realistic 6.5 pJ/bit read + 40 pJ/bit refresh | 717.7 W SiP-v3-Real (Cool G1 442.9 W) | `WI-M1-02, WI-M1-06` | `GATE-M0-SIM-UNIT` |
+| `REQ-PWR-002` | `REF-OCP-HBF` | Power/Thermal | `PASS` (+0.5%) | Steady-state HBF stack power <= 80.5 W/stack (closed-loop throttle); Cool G1 SKU unthrottled (<65 W/stk) | 80.13 W/stk @ 0.99x (Cool G1 46.9 W/stk unthrottled) | `WI-M1-02, WI-M1-06` | `GATE-M0-SIM-UNIT` |
 | `REQ-ROOF-001` | `REF-MSA2` | Roofline | `PASS` (+5.6%) | OI >= 382.4 FLOP/B (>= 3.5x GLM-5.3 MLA_DSA_Core OI) | 403.83 FLOP/B vs GLM 110.70 (3.65x), HBM4 ridge 382.35 | `WI-M0-03` | `GATE-M0-ROOFLINE` |
 | `REQ-ROOF-002` | `REF-MSA2` | Roofline | `PASS` (+522.7%) | Prefill 32K OI >= 216.7 FLOP/B (G3 FP4 ridge) | Prefill 32K OI=1349.27 FLOP/B (2600 TFLOPS); Decode B=32 G3 82.2 vs NVMe 0.31 TFLOPS (261.3x) | `WI-M0-03` | `GATE-M0-ROOFLINE` |
 | `REQ-ROOF-003` | `REF-MSA2` | Roofline | `PASS` (0.0%) | >= 896 FLOP/exp | 896 FLOP/exp (vs GLM-5.3 1024 FLOP/exp) | `BLK-NPU-VPU, WI-M0-03` | `GATE-M0-ROOFLINE` |
