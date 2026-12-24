@@ -1,0 +1,200 @@
+[
+  {
+    "id": "WI-M0-01",
+    "title": "Freeze OpenHBF-NPU System, UCIe 4.0, HBF, NPU & Multi-PDK Specs",
+    "milestone_id": "MS-M0",
+    "priority": "P0",
+    "status": "verified",
+    "owner_domain": "architecture",
+    "acceptance_criteria": "All 5 spec documents under docs/architecture/ committed and aligned with MiniMax-M4, GLM-5.3, SK hynix HBF, ASAP7, and GT2N.",
+    "github_issue_number": null,
+    "github_issue_url": null
+  },
+  {
+    "id": "WI-M0-02",
+    "title": "Define MiniMax-M4, GLM-5.3 & Hardware SKU JSON Configs",
+    "milestone_id": "MS-M0",
+    "priority": "P0",
+    "status": "verified",
+    "owner_domain": "architecture",
+    "acceptance_criteria": "Model and hardware JSON configs parse cleanly with parameter error < 3% vs published specs.",
+    "github_issue_number": null,
+    "github_issue_url": null
+  },
+  {
+    "id": "WI-M0-03",
+    "title": "Implement Pure-Python HBF/UCIe/Endurance/PPA Simulator & Tests",
+    "milestone_id": "MS-M0",
+    "priority": "P0",
+    "status": "verified",
+    "owner_domain": "modeling",
+    "acceptance_criteria": "sim/arch_model/ runs with zero pip deps and passes 8/8 unittest assertions.",
+    "github_issue_number": null,
+    "github_issue_url": null
+  },
+  {
+    "id": "WI-M0-04",
+    "title": "Generate M0 Baseline Report & Enable GitHub Actions CI",
+    "milestone_id": "MS-M0",
+    "priority": "P0",
+    "status": "verified",
+    "owner_domain": "ci_infra",
+    "acceptance_criteria": "m0_baseline_sim_report.{md,json} committed and CI workflow succeeds on origin/main.",
+    "github_issue_number": null,
+    "github_issue_url": null
+  },
+  {
+    "id": "WI-M0-05",
+    "title": "Implement Palantir-Style Concept-to-GDS Ontology Engine & Board",
+    "milestone_id": "MS-M0",
+    "priority": "P0",
+    "status": "verified",
+    "owner_domain": "governance",
+    "acceptance_criteria": "ontology/schema.json, data registries, engine validator, deterministic docs/TRACKER.md renderer, and unit tests pass with 0 errors.",
+    "github_issue_number": null,
+    "github_issue_url": null
+  },
+  {
+    "id": "WI-M0-06",
+    "title": "Sync M0-M3 Milestones & M1-M3 WorkItems to GitHub Issues",
+    "milestone_id": "MS-M0",
+    "priority": "P1",
+    "status": "verified",
+    "owner_domain": "governance",
+    "acceptance_criteria": "Idempotent gh sync populates 4 GitHub Milestones (M0 closed) and 12 M1-M3 Issues with labels and links back into ontology/data.",
+    "github_issue_number": null,
+    "github_issue_url": null
+  },
+  {
+    "id": "WI-M1-01",
+    "title": "Implement Common SV Primitives & UCIe 4.0 D2D Adapter RTL",
+    "milestone_id": "MS-M1",
+    "priority": "P0",
+    "status": "ready",
+    "owner_domain": "ucie_link",
+    "acceptance_criteria": "rtl/common/ (FP4/FP8 units, FIFO, CRC-32C, Arbiter) and rtl/ucie/ucie_d2d_adapter.sv (256B Flit, Retry Buffer, VC FSM, RDI boundary) pass Verilator lint.",
+    "github_issue_number": 1,
+    "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/1"
+  },
+  {
+    "id": "WI-M1-02",
+    "title": "Implement 7nm HBF Base Logic Die RTL & SK hynix 16-Hi Behavioral NAND",
+    "milestone_id": "MS-M1",
+    "priority": "P0",
+    "status": "planned",
+    "owner_domain": "hbf_ctrl",
+    "acceptance_criteria": "rtl/hbf_base_die/hbf_base_die_top.sv integrates UCIe endpoint, MFlashKV coalescer, SRAM page cache, ECC-lite, 16-ch TSV scheduler, and behavioral 16-Hi NAND latency model.",
+    "github_issue_number": 2,
+    "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/2"
+  },
+  {
+    "id": "WI-M1-03",
+    "title": "Implement Parameterized 2nm NPU Tile RTL (FP4/FP8 SA, Indexer, SFU)",
+    "milestone_id": "MS-M1",
+    "priority": "P0",
+    "status": "planned",
+    "owner_domain": "npu_compute",
+    "acceptance_criteria": "rtl/npu_tile/npu_tile_top.sv (SYSTOLIC_N=8 default) implements FP4/FP8 MAC array, HW MSA2 Lookahead Indexer/Top-K, Vector/SFU, and DMA/NoC bridge.",
+    "github_issue_number": 3,
+    "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/3"
+  },
+  {
+    "id": "WI-M1-04",
+    "title": "Build Verilator + Python Golden Chiplet Co-Sim Harness",
+    "milestone_id": "MS-M1",
+    "priority": "P0",
+    "status": "planned",
+    "owner_domain": "verification",
+    "acceptance_criteria": "verif/tb_sip_top.cpp executes full NPU <-> UCIe <-> HBF <-> NAND transactions with 100% golden match on 4 KiB KV prefetch and FP4 expert bursts.",
+    "github_issue_number": 4,
+    "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/4"
+  },
+  {
+    "id": "WI-M1-05",
+    "title": "Enable Verilator Lint & Co-Sim Regression in GitHub Actions CI",
+    "milestone_id": "MS-M1",
+    "priority": "P1",
+    "status": "planned",
+    "owner_domain": "ci_infra",
+    "acceptance_criteria": "CI workflow runs Verilator lint + co-sim tests on every push/PR to main and gates GATE-M1-COSIM.",
+    "github_issue_number": 5,
+    "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/5"
+  },
+  {
+    "id": "WI-M1-06",
+    "title": "Evaluate Dual-Striped Non-Routed Weights & 4x HBM4 Option in Sim",
+    "milestone_id": "MS-M1",
+    "priority": "P1",
+    "status": "ready",
+    "owner_domain": "modeling",
+    "acceptance_criteria": "Resolve RISK-001 by adding 4x HBM4 and dual-striped FP8 weight configs to sim/arch_model and documenting trade-offs for M2 floorplan.",
+    "github_issue_number": 6,
+    "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/6"
+  },
+  {
+    "id": "WI-M2-01",
+    "title": "Harden HBF Base Logic Die Macro on ASAP7 (7nm FinFET) + KLayout DRC",
+    "milestone_id": "MS-M2",
+    "priority": "P0",
+    "status": "planned",
+    "owner_domain": "phys_asap7",
+    "acceptance_criteria": "ORFS flow completes Syn->Floorplan->CTS->Route on hbf_base_die_top macro with GDS/LEF and asap7.lydrc report generated.",
+    "github_issue_number": 7,
+    "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/7"
+  },
+  {
+    "id": "WI-M2-02",
+    "title": "Validate NPU Tile Macro End-to-End Flow on ASAP7 (7nm FinFET)",
+    "milestone_id": "MS-M2",
+    "priority": "P1",
+    "status": "planned",
+    "owner_domain": "phys_asap7",
+    "acceptance_criteria": "npu_tile_top macro completes OpenROAD ASAP7 reference GDSII for baseline area/timing comparison vs GT2N.",
+    "github_issue_number": 8,
+    "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/8"
+  },
+  {
+    "id": "WI-M2-03",
+    "title": "Harden NPU Tile Macro on GT2N (2nm GAAFET Nanosheet + BSPDN)",
+    "milestone_id": "MS-M2",
+    "priority": "P0",
+    "status": "planned",
+    "owner_domain": "phys_gt2n",
+    "acceptance_criteria": "OpenROAD/LambdaPDK GT2N flow completes M0-M13 + BM1-BM4 BSPDN implementation producing npu_tile_gt2n.gds and PPA metrics.",
+    "github_issue_number": 9,
+    "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/9"
+  },
+  {
+    "id": "WI-M2-04",
+    "title": "Assemble 2.5D Silicon Interposer SiP GDSII & Visual Floorplan PNG",
+    "milestone_id": "MS-M2",
+    "priority": "P0",
+    "status": "planned",
+    "owner_domain": "packaging",
+    "acceptance_criteria": "KLayout Python script places NPU Chiplet + 4x HBF Base Die + 2x HBM4 + UCIe-A micro-bump channels into openhbf_sip_interposer.gds with PNG snapshot.",
+    "github_issue_number": 10,
+    "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/10"
+  },
+  {
+    "id": "WI-M3-01",
+    "title": "Back-Annotate ASAP7/GT2N Physical PPA into sim/arch_model",
+    "milestone_id": "MS-M3",
+    "priority": "P0",
+    "status": "planned",
+    "owner_domain": "modeling",
+    "acceptance_criteria": "Replace predictive constants in ppa_model.py with extracted macro area/delay/power from M2 reports and regenerate PPA summary.",
+    "github_issue_number": 11,
+    "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/11"
+  },
+  {
+    "id": "WI-M3-02",
+    "title": "Close Timing/Power Signoff Reports & Publish v1.0 Release Bundle",
+    "milestone_id": "MS-M3",
+    "priority": "P0",
+    "status": "planned",
+    "owner_domain": "governance",
+    "acceptance_criteria": "All verification gates passing, final STA/IR/DRC summaries archived, and GitHub v1.0 release tagged.",
+    "github_issue_number": 12,
+    "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/12"
+  }
+]

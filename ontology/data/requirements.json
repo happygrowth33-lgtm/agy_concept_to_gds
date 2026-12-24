@@ -1,0 +1,112 @@
+[
+  {
+    "id": "REQ-MOD-001",
+    "title": "MiniMax-M4 Parameter & 4 KiB KV Block Alignment",
+    "category": "Model",
+    "status": "verified_sim",
+    "target": "Total 2.68-2.78T, Active 64-68B, KV block = 4096 B, 1M KV = 17.0 GiB",
+    "unit": "params / bytes",
+    "verification_method": "Analytical Sim + Unit Test",
+    "metric_key": "minimax_m4_params_kv",
+    "measured_value": null
+  },
+  {
+    "id": "REQ-MEM-001",
+    "title": "Tiered Memory Capacity Fit (1M Context, Batch=16)",
+    "category": "Memory",
+    "status": "verified_sim",
+    "target": "2x HBM4 (128 GB) fits fixed weights+index; 4x HBF (2048 GB) fits FP4 experts & 16x 1M KV",
+    "unit": "GB",
+    "verification_method": "Analytical Sim + Unit Test",
+    "metric_key": "minimax_m4_mem_fit_b16",
+    "measured_value": null
+  },
+  {
+    "id": "REQ-LAT-001",
+    "title": "Zero Exposed KV Stall via MSA2 2-Layer Lookahead",
+    "category": "Performance",
+    "status": "verified_sim",
+    "target": "KV stall < 0.05 ms at Batch=16/32, 1M ctx on HBF pSLC tR=12 us",
+    "unit": "ms",
+    "verification_method": "Analytical Sim + tR Sweep",
+    "metric_key": "minimax_m4_kv_stall_b32",
+    "measured_value": null
+  },
+  {
+    "id": "REQ-END-001",
+    "title": "HBF pSLC KV Zone Endurance >= 3 Years @ 5,000 tok/s",
+    "category": "Reliability",
+    "status": "verified_sim",
+    "target": ">= 3.0 years lifetime (50k P/E, WAF 1.3, 500 GB pSLC)",
+    "unit": "years",
+    "verification_method": "Endurance Model",
+    "metric_key": "pslc_lifetime_years",
+    "measured_value": null
+  },
+  {
+    "id": "REQ-PPA-001",
+    "title": "Reticle & Base-Die Footprint Envelope",
+    "category": "Physical",
+    "status": "verified_sim",
+    "target": "NPU < 858 mm2 (2nm GT2N); HBF Base Die < 154 mm2 (7nm ASAP7); Package < 750 W",
+    "unit": "mm2 / W",
+    "verification_method": "PPA Model + M2 OpenROAD",
+    "metric_key": "ppa_envelope_g2_g3",
+    "measured_value": null
+  },
+  {
+    "id": "REQ-UCI-001",
+    "title": "UCIe 4.0 UCIe.mem 256B Flit & Retry Protocol Compliance",
+    "category": "Interconnect",
+    "status": "proposed",
+    "target": "256B Flit pack/unpack, CRC-32, VC0>VC1>VC2>VC3 arbitration, lossless retry",
+    "unit": "boolean",
+    "verification_method": "Verilator Unit TB",
+    "metric_key": null,
+    "measured_value": null
+  },
+  {
+    "id": "REQ-RTL-001",
+    "title": "Bit-Exact Chiplet Co-Sim (KV Prefetch + FP4 Expert Burst)",
+    "category": "RTL",
+    "status": "proposed",
+    "target": "100% golden match across npu_tile <-> ucie_adapter <-> hbf_base_die <-> NAND model",
+    "unit": "pass rate",
+    "verification_method": "Verilator Co-Sim",
+    "metric_key": null,
+    "measured_value": null
+  },
+  {
+    "id": "REQ-GDS-001",
+    "title": "ASAP7 7nm HBF Base Die & NPU Reference GDSII Closure",
+    "category": "Physical",
+    "status": "proposed",
+    "target": "ORFS Synthesize->CTS->Route complete + KLayout asap7.lydrc report",
+    "unit": "GDS / DRC",
+    "verification_method": "OpenROAD + KLayout",
+    "metric_key": null,
+    "measured_value": null
+  },
+  {
+    "id": "REQ-GDS-002",
+    "title": "GT2N 2nm GAAFET + BSPDN NPU Tile GDSII Closure",
+    "category": "Physical",
+    "status": "proposed",
+    "target": "OpenROAD/LambdaPDK GT2N M0-M13 + BM1-BM4 flow complete",
+    "unit": "GDS",
+    "verification_method": "OpenROAD GT2N",
+    "metric_key": null,
+    "measured_value": null
+  },
+  {
+    "id": "REQ-PKG-001",
+    "title": "2.5D Interposer SiP Assembly & Final Back-Annotated Signoff",
+    "category": "Package",
+    "status": "proposed",
+    "target": "Unified NPU + 4x HBF + 2x HBM4 GDSII + updated M3 PPA report",
+    "unit": "GDS / Report",
+    "verification_method": "KLayout Assembly + Sim Back-Annotation",
+    "metric_key": null,
+    "measured_value": null
+  }
+]

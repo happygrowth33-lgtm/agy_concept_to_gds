@@ -28,3 +28,26 @@ jobs:
             --out-json /tmp/m0_report.json
           test -s /tmp/m0_report.md
           test -s /tmp/m0_report.json
+
+  ontology-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run ontology unit tests
+        run: python3 -m unittest discover -s ontology/tests -v
+
+      - name: Validate ontology integrity and M0 metrics
+        run: python3 -m ontology.engine --validate --summary
+
+      - name: Check docs/TRACKER.md and ontology/snapshot.json drift
+        run: |
+          python3 -m ontology.render --out-md /tmp/TRACKER.md --out-snapshot /tmp/snapshot.json
+          diff -u docs/TRACKER.md /tmp/TRACKER.md
+          diff -u ontology/snapshot.json /tmp/snapshot.json

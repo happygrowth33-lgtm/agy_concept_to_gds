@@ -1,0 +1,83 @@
+[
+  {
+    "id": "ADR-001",
+    "kind": "ADR",
+    "title": "Select MiniMax-M4 as Primary Workload (GLM-5.3 Secondary)",
+    "status": "accepted",
+    "severity": "info",
+    "summary": "Target MiniMax-M4 (2.74T/66B, MSA2 4 KiB blocks, 2-layer lookahead m=2) over GLM-5.3 (m=0) to exploit flash/HBF latency hiding.",
+    "mitigation_or_rationale": "M0 simulation confirms 0.00 ms KV stall on MiniMax-M4 vs 0.96-1.01 ms exposed stall on GLM-5.3 on identical HBF hardware."
+  },
+  {
+    "id": "ADR-002",
+    "kind": "ADR",
+    "title": "Adopt Tiered Memory (SRAM + 2x HBM4 + 4x SK hynix HBF 16-Hi)",
+    "status": "accepted",
+    "severity": "info",
+    "summary": "Combine 256 MB SRAM, 128 GB HBM4, and 2,048 GB HBF instead of Pure-HBF or HBM-only.",
+    "mitigation_or_rationale": "HBM4 absorbs hot weights, index cache, layer 0-1 pinned KV, and LRU hot KV pool; HBF holds 1.5 TB FP4 MoE experts and cold 1M KV."
+  },
+  {
+    "id": "ADR-003",
+    "kind": "ADR",
+    "title": "Heterogeneous Open PDKs: ASAP7 (7nm) + GT2N (2nm GAA/BSPDN)",
+    "status": "accepted",
+    "severity": "info",
+    "summary": "Exclude 3nm FreePDK3 (no std cells) and PROBE3.0 (commercial tool pathfinding); use ASAP7 for HBF Base Die and GT2N for NPU Tile.",
+    "mitigation_or_rationale": "Both ASAP7 and GT2N have open BSD-3-Clause standard cell libraries usable in OpenROAD."
+  },
+  {
+    "id": "ADR-004",
+    "kind": "ADR",
+    "title": "Dual-Zone NAND Partition (TLC Weight Zone + pSLC 4 KiB KV Zone)",
+    "status": "accepted",
+    "severity": "info",
+    "summary": "Dedicate ~500 GB (24.4%) of 2,048 GB HBF as pSLC append-only KV ring (50k P/E, WAF 1.3).",
+    "mitigation_or_rationale": "Extends sustained 5,000 tok/s lifetime from 0.22 yr (TLC direct, WAF 2.5) to 7.01 yr."
+  },
+  {
+    "id": "ADR-005",
+    "kind": "ADR",
+    "title": "UCIe 4.0 UCIe.mem 256B Flit with Custom HBF Opcodes",
+    "status": "accepted",
+    "severity": "info",
+    "summary": "Standardize 4 virtual channels (VC0 KV > VC1 Expert > VC2 Write > VC3 Mgmt) with 16x 4 KiB prefetch batching.",
+    "mitigation_or_rationale": "Aligns 16 beats x 256B = 4,096 B exact MSA2 KV block size and prevents head-of-line blocking."
+  },
+  {
+    "id": "RISK-001",
+    "kind": "RISK",
+    "title": "2x HBM4 (4 TB/s) Bandwidth Imbalance vs 4x HBF Grade-3 (12 TB/s)",
+    "status": "open",
+    "severity": "high",
+    "summary": "M0 revealed Pure-HBF Grade-3 achieves 330.8 tok/s vs SiP-v1-G3 246.4 tok/s at batch=1 because 37.9 GB non-routed FP8 weights stream faster on 12 TB/s HBF than 4 TB/s HBM4.",
+    "mitigation_or_rationale": "Assigned to WI-M1-06: evaluate dual-striping non-routed FP8 weights across HBM4+HBF or upgrading package to 4x HBM4."
+  },
+  {
+    "id": "RISK-002",
+    "kind": "RISK",
+    "title": "1M-Context KV Zone Overflow Above ~28 Concurrent Sessions",
+    "status": "mitigating",
+    "severity": "medium",
+    "summary": "At batch=32 x 1M context, MiniMax-M4 requires 566.9 GB KV vs 500 GB pSLC KV zone (OVERFLOW); batch=16 (283.5 GB) passes cleanly.",
+    "mitigation_or_rationale": "Cap 1M-ctx concurrency at <=24 sessions, apply dynamic KV eviction/compression, or scale HBF to 6-8 stacks in v2."
+  },
+  {
+    "id": "RISK-003",
+    "kind": "RISK",
+    "title": "GT2N 2nm PDK Has 72 Std Cells & Single TT Corner (No Full SRAM Macro)",
+    "status": "mitigating",
+    "severity": "medium",
+    "summary": "GT2N is an academic ISCAS 2026 PDK with fewer std cells and single TT 0.7V 25C corner, risking routing congestion on complex macros.",
+    "mitigation_or_rationale": "Validate npu_tile_macro on mature ASAP7 first (WI-M2-02) and keep GT2N tapeout macro parameterized (SYSTOLIC_N=8)."
+  },
+  {
+    "id": "RISK-004",
+    "kind": "RISK",
+    "title": "MiniMax-M4 Exact Open-Weight MoE Dimensions Not Yet Published",
+    "status": "open",
+    "severity": "low",
+    "summary": "Total/active params (2.74T/66B), 68L, and MSA2 dims are paper-verified; hidden_size=7168, 512 experts, top_k=6 are analytically derived (<2% delta).",
+    "mitigation_or_rationale": "Keep model dimensions isolated in configs/models/minimax_m4.json for single-file update once safetensors config.json ships."
+  }
+]

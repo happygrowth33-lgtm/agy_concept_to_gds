@@ -1,0 +1,38 @@
+[
+  {
+    "id": "MS-M0",
+    "title": "M0: Architecture Spec & HBF/PPA Simulator",
+    "phase": "M0",
+    "status": "completed",
+    "objective": "Freeze MiniMax-M4/GLM-5.3 system specs, UCIe 4.0 & SK hynix HBF contracts, pure-Python analytical simulator, baseline report, Palantir ontology tracker, and CI.",
+    "exit_criteria": "All M0 unit tests passing, M0 metrics within spec, ontology validation 0 errors, GitHub Actions CI green.",
+    "github_milestone_number": 1
+  },
+  {
+    "id": "MS-M1",
+    "title": "M1: Parameterized SV RTL & Verilator Co-Sim",
+    "phase": "M1",
+    "status": "in_progress",
+    "objective": "Implement synthesizable parameterized SystemVerilog RTL for UCIe 4.0 D2D Adapter, 7nm HBF Base Logic Die, and 2nm NPU Tile, verified with Verilator + Python golden co-sim.",
+    "exit_criteria": "Verilator lint clean, bit-exact 4 KiB KV prefetch & FP4 expert burst co-sim pass in CI.",
+    "github_milestone_number": 2
+  },
+  {
+    "id": "MS-M2",
+    "title": "M2: Multi-PDK OpenROAD GDSII (ASAP7 + GT2N + Interposer)",
+    "phase": "M2",
+    "status": "planned",
+    "objective": "Run OpenROAD RTL-to-GDSII on ASAP7 (7nm HBF Base Die + NPU ref), GT2N (2nm GAAFET/BSPDN NPU Tile), and assemble unified 2.5D SiP Interposer GDSII with KLayout.",
+    "exit_criteria": "All three Open PDK flows complete P&R with GDS/LEF outputs and DRC reports archived.",
+    "github_milestone_number": 3
+  },
+  {
+    "id": "MS-M3",
+    "title": "M3: STA/Power Signoff & v1.0 Release",
+    "phase": "M3",
+    "status": "planned",
+    "objective": "Back-annotate physical area, delay, and power from ASAP7/GT2N runs into sim/arch_model, close timing/IR reports, and publish v1.0 release bundle.",
+    "exit_criteria": "Updated PPA report verified, final docs and release artifacts tagged on GitHub.",
+    "github_milestone_number": 4
+  }
+]

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "CHIP-NPU-2NM",
+    "title": "NPU Compute Chiplet (64 Tiles, 256 MB SRAM)",
+    "node_pdk": "GT2N (2nm GAAFET + BSPDN)",
+    "role": "Primary AI compute die: 2.0 PF FP8 / 4.0 PF FP4 @ 1.8 GHz, HW MSA2 Lookahead Indexer",
+    "status": "spec_frozen",
+    "target_area_mm2": 572.0,
+    "die_limit_mm2": 858.0,
+    "measured_area_mm2": null,
+    "measured_power_w": null
+  },
+  {
+    "id": "CHIP-HBF-BASE-7NM",
+    "title": "HBF Base Logic Die (x4 stacks)",
+    "node_pdk": "ASAP7 (7nm FinFET)",
+    "role": "Smart NAND controller: UCIe endpoint, MFlashKV coalescer, 16 MB SRAM cache, ECC, 16-ch TSV scheduler",
+    "status": "spec_frozen",
+    "target_area_mm2": 154.0,
+    "die_limit_mm2": 154.0,
+    "measured_area_mm2": null,
+    "measured_power_w": null
+  },
+  {
+    "id": "CHIP-HBF-NAND-16HI",
+    "title": "SK hynix 16-Hi HBF Core Die Stack (x4 stacks)",
+    "node_pdk": "SK hynix V9 321L / V10 375L 4D NAND CBA",
+    "role": "2,048 GB total (512 GB/stack, 1,024 concurrent planes): TLC Weight Zone + pSLC 4 KiB KV Zone",
+    "status": "spec_frozen",
+    "target_area_mm2": 154.0,
+    "die_limit_mm2": 154.0,
+    "measured_area_mm2": null,
+    "measured_power_w": null
+  },
+  {
+    "id": "CHIP-HBM4",
+    "title": "HBM4 DRAM Stacks (x2 stacks, 128 GB)",
+    "node_pdk": "External 2048b HBM4 IP / Footprint",
+    "role": "4.0 TB/s ultra-low-latency tier: Non-routed FP8 weights, DSpark draft, FP4 compressed index, hot KV pool",
+    "status": "spec_frozen",
+    "target_area_mm2": 121.0,
+    "die_limit_mm2": 154.0,
+    "measured_area_mm2": null,
+    "measured_power_w": null
+  },
+  {
+    "id": "CHIP-INTERPOSER-2P5D",
+    "title": "2.5D Silicon Interposer Substrate",
+    "node_pdk": "ZeroASIC Interposer PDK / KLayout",
+    "role": "Hosts 1x NPU + 4x HBF + 2x HBM4 with 25-38 um UCIe-A micro-bump D2D routing channels",
+    "status": "spec_frozen",
+    "target_area_mm2": 2720.0,
+    "die_limit_mm2": 3600.0,
+    "measured_area_mm2": null,
+    "measured_power_w": null
+  }
+]

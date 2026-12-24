@@ -1,0 +1,42 @@
+[
+  {
+    "id": "IFC-UCIE-MEM",
+    "title": "UCIe 4.0 UCIe.mem HBF Extension Protocol",
+    "protocol": "UCIe-A 4.0 / 64 GT/s / x64 / 256B Flit",
+    "status": "frozen",
+    "spec_path": "docs/architecture/02_ucie_protocol_spec.md",
+    "key_params": "4 VC (KV Prefetch > Expert Stream > KV Write > Mgmt), CRC-32C, 800 MT/s Sideband, ~450 GB/s eff/x64"
+  },
+  {
+    "id": "IFC-RDI-256B",
+    "title": "Raw Die-to-Die Interface (RDI) RTL Boundary",
+    "protocol": "UCIe RDI 256-bit Stream",
+    "status": "frozen",
+    "spec_path": "docs/architecture/02_ucie_protocol_spec.md",
+    "key_params": "lp_irdy/valid/data[255:0], pl_trdy/valid/data[255:0]/error, 64-flit retry buffer"
+  },
+  {
+    "id": "IFC-TSV-16CH",
+    "title": "16-Channel Vertical TSV Multi-Plane NAND Bus",
+    "protocol": "SK hynix 16-Hi HBF Core Die TSV",
+    "status": "frozen",
+    "spec_path": "docs/architecture/03_hbf_base_die_spec.md",
+    "key_params": "256 planes/stack, 4 KiB sub-page (tR=12 us pSLC), 16 KiB page (tR=20 us TLC), 1.6-3.0 TB/s"
+  },
+  {
+    "id": "IFC-HBM4-2048B",
+    "title": "HBM4 2048-bit Memory Channel",
+    "protocol": "JEDEC HBM4",
+    "status": "frozen",
+    "spec_path": "docs/architecture/01_system_architecture.md",
+    "key_params": "2x stacks, 128 GB total, 2.0 TB/s/stack (4.0 TB/s aggregate), 0.12 us latency"
+  },
+  {
+    "id": "IFC-TILE-NOC",
+    "title": "2D Mesh On-Die NoC & Tile Command Interface",
+    "protocol": "Internal AXI/Stream Tile Fabric",
+    "status": "frozen",
+    "spec_path": "docs/architecture/04_npu_tile_spec.md",
+    "key_params": "64 tiles (16x4), 4 MB local SRAM/tile, async descriptor queue + m=2 prefetch trigger"
+  }
+]

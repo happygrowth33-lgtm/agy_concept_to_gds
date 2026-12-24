@@ -1,0 +1,83 @@
+[
+  {
+    "id": "GATE-M0-SIM-UNIT",
+    "title": "M0 Simulator Unit Tests (8/8)",
+    "milestone_id": "MS-M0",
+    "gate_type": "CI_UnitTest",
+    "status": "passing",
+    "command_or_check": "python3 -m unittest discover -s sim/arch_model/tests -v",
+    "result_summary": "8/8 OK in 0.194s (GitHub Actions run #51656369656)"
+  },
+  {
+    "id": "GATE-M0-SIM-SUITE",
+    "title": "M0 Baseline Suite Report & Thresholds",
+    "milestone_id": "MS-M0",
+    "gate_type": "AnalyticalReport",
+    "status": "passing",
+    "command_or_check": "python3 -m sim.arch_model.run_sim --suite --out-md docs/reports/m0_baseline_sim_report.md --out-json docs/reports/m0_baseline_sim_report.json",
+    "result_summary": "MiniMax-M4 2.723T/67.26B, 4096 B block, 0.00 ms KV stall, 7.01 yr pSLC, 390.6-400.8 mm2 NPU"
+  },
+  {
+    "id": "GATE-M0-ONTOLOGY",
+    "title": "Ontology Integrity, DAG, Disk & Drift Check",
+    "milestone_id": "MS-M0",
+    "gate_type": "GovernanceGate",
+    "status": "passing",
+    "command_or_check": "python3 -m ontology.engine --validate && python3 -m unittest discover -s ontology/tests -v",
+    "result_summary": "Schema, referential integrity, DAG acyclicity, disk artifacts, and M0 live-metric checks active"
+  },
+  {
+    "id": "GATE-M1-RTL-LINT",
+    "title": "Verilator RTL Lint Clean",
+    "milestone_id": "MS-M1",
+    "gate_type": "Lint",
+    "status": "pending",
+    "command_or_check": "verilator --lint-only -Wall rtl/...",
+    "result_summary": "Pending M1 RTL implementation"
+  },
+  {
+    "id": "GATE-M1-COSIM",
+    "title": "Verilator + Python Golden Chiplet Co-Sim",
+    "milestone_id": "MS-M1",
+    "gate_type": "CoSim",
+    "status": "pending",
+    "command_or_check": "make -C verif run_sip_cosim",
+    "result_summary": "Pending M1 verification harness"
+  },
+  {
+    "id": "GATE-M2-ASAP7-GDS",
+    "title": "ASAP7 7nm OpenROAD P&R + KLayout DRC",
+    "milestone_id": "MS-M2",
+    "gate_type": "PhysicalSignoff",
+    "status": "pending",
+    "command_or_check": "make -C phys/asap7 all drc",
+    "result_summary": "Pending M2 ASAP7 hardening"
+  },
+  {
+    "id": "GATE-M2-GT2N-GDS",
+    "title": "GT2N 2nm GAAFET + BSPDN OpenROAD Flow",
+    "milestone_id": "MS-M2",
+    "gate_type": "PhysicalSignoff",
+    "status": "pending",
+    "command_or_check": "make -C phys/gt2n all",
+    "result_summary": "Pending M2 GT2N hardening"
+  },
+  {
+    "id": "GATE-M2-INTERPOSER",
+    "title": "2.5D Interposer SiP GDSII Assembly",
+    "milestone_id": "MS-M2",
+    "gate_type": "PackageAssembly",
+    "status": "pending",
+    "command_or_check": "python3 phys/interposer/build_interposer.py",
+    "result_summary": "Pending hardened chiplet macros"
+  },
+  {
+    "id": "GATE-M3-SIGNOFF",
+    "title": "Final Back-Annotated PPA & v1.0 Release Gate",
+    "milestone_id": "MS-M3",
+    "gate_type": "ReleaseGate",
+    "status": "pending",
+    "command_or_check": "python3 -m sim.arch_model.run_sim --suite && python3 -m ontology.engine --validate",
+    "result_summary": "Pending M2 physical back-annotation"
+  }
+]

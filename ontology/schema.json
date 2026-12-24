@@ -1,0 +1,146 @@
+{
+  "ontology_name": "OpenHBF-NPU Concept-to-GDS Ontology",
+  "version": "1.0.0",
+  "methodology": "Palantir Foundry-inspired Semantic + Kinetic + Operational Digital Twin",
+  "object_types": {
+    "ProgramMilestone": {
+      "prefix": "MS-",
+      "file": "milestones.json",
+      "layer": "Governance",
+      "required_fields": ["id", "title", "phase", "status", "objective", "exit_criteria"],
+      "status_enum": ["planned", "in_progress", "completed"]
+    },
+    "Requirement": {
+      "prefix": "REQ-",
+      "file": "requirements.json",
+      "layer": "Specification",
+      "required_fields": ["id", "title", "category", "status", "target", "unit", "verification_method"],
+      "status_enum": ["proposed", "verified_sim", "verified_rtl", "verified_gds", "waived"]
+    },
+    "Chiplet": {
+      "prefix": "CHIP-",
+      "file": "chiplets.json",
+      "layer": "Physical",
+      "required_fields": ["id", "title", "node_pdk", "role", "status", "target_area_mm2"],
+      "status_enum": ["spec_frozen", "rtl_dev", "verifying", "hardened_asap7", "hardened_gt2n", "signoff"]
+    },
+    "HardwareBlock": {
+      "prefix": "BLK-",
+      "file": "blocks.json",
+      "layer": "Physical",
+      "required_fields": ["id", "title", "chiplet_id", "owner_domain", "stage_spec", "stage_rtl", "stage_verif", "stage_asap7", "stage_gt2n", "stage_signoff"],
+      "status_enum": ["not_started", "in_progress", "done", "na"]
+    },
+    "InterfaceContract": {
+      "prefix": "IFC-",
+      "file": "interfaces.json",
+      "layer": "Specification",
+      "required_fields": ["id", "title", "protocol", "status", "spec_path", "key_params"],
+      "status_enum": ["draft", "frozen", "rtl_verified", "signoff"]
+    },
+    "WorkItem": {
+      "prefix": "WI-",
+      "file": "work_items.json",
+      "layer": "Execution",
+      "required_fields": ["id", "title", "milestone_id", "priority", "status", "owner_domain", "acceptance_criteria"],
+      "status_enum": ["planned", "ready", "in_progress", "blocked", "verified"]
+    },
+    "VerificationGate": {
+      "prefix": "GATE-",
+      "file": "gates.json",
+      "layer": "Assurance",
+      "required_fields": ["id", "title", "milestone_id", "gate_type", "status", "command_or_check"],
+      "status_enum": ["pending", "passing", "failing", "waived"]
+    },
+    "Artifact": {
+      "prefix": "ART-",
+      "file": "artifacts.json",
+      "layer": "Evidence",
+      "required_fields": ["id", "title", "artifact_type", "status", "repo_path"],
+      "status_enum": ["planned", "exists", "verified"]
+    },
+    "DecisionOrRisk": {
+      "prefix": "ADR-|RISK-",
+      "prefixes": ["ADR-", "RISK-"],
+      "file": "decisions_risks.json",
+      "layer": "Governance",
+      "required_fields": ["id", "kind", "title", "status", "severity", "summary", "mitigation_or_rationale"],
+      "status_enum": ["accepted", "superseded", "open", "mitigating", "closed"]
+    }
+  },
+  "link_types": {
+    "belongs_to_milestone": {
+      "description": "Assigns a WorkItem or VerificationGate to a ProgramMilestone.",
+      "from_types": ["WorkItem", "VerificationGate"],
+      "to_types": ["ProgramMilestone"]
+    },
+    "implements_requirement": {
+      "description": "Traces a WorkItem or HardwareBlock to the Requirement it satisfies.",
+      "from_types": ["WorkItem", "HardwareBlock"],
+      "to_types": ["Requirement"]
+    },
+    "verified_by_gate": {
+      "description": "Connects a Requirement or WorkItem to its VerificationGate evidence.",
+      "from_types": ["Requirement", "WorkItem"],
+      "to_types": ["VerificationGate"]
+    },
+    "targets_chiplet": {
+      "description": "Associates a WorkItem with the target Chiplet die or package substrate.",
+      "from_types": ["WorkItem"],
+      "to_types": ["Chiplet"]
+    },
+    "targets_block": {
+      "description": "Associates a WorkItem with a specific HardwareBlock.",
+      "from_types": ["WorkItem"],
+      "to_types": ["HardwareBlock"]
+    },
+    "part_of_chiplet": {
+      "description": "Composes a HardwareBlock into its parent Chiplet.",
+      "from_types": ["HardwareBlock"],
+      "to_types": ["Chiplet"]
+    },
+    "connects_via": {
+      "description": "Captures Chiplet/Block connectivity over an InterfaceContract.",
+      "from_types": ["Chiplet", "HardwareBlock"],
+      "to_types": ["InterfaceContract"]
+    },
+    "produces_artifact": {
+      "description": "Tracks concrete files or GDS/report outputs produced by a WorkItem.",
+      "from_types": ["WorkItem"],
+      "to_types": ["Artifact"]
+    },
+    "depends_on": {
+      "description": "Directed acyclic execution dependency between WorkItems or ProgramMilestones.",
+      "from_types": ["WorkItem", "ProgramMilestone"],
+      "to_types": ["WorkItem", "ProgramMilestone"]
+    },
+    "impacts_object": {
+      "description": "Links an ADR or Risk to the Chiplets, Blocks, Requirements, or WorkItems it affects.",
+      "from_types": ["DecisionOrRisk"],
+      "to_types": ["Chiplet", "HardwareBlock", "Requirement", "WorkItem"]
+    },
+    "governed_by_contract": {
+      "description": "Binds a HardwareBlock implementation to a frozen InterfaceContract.",
+      "from_types": ["HardwareBlock"],
+      "to_types": ["InterfaceContract"]
+    }
+  },
+  "action_types": {
+    "TransitionWorkItem": {
+      "description": "Transitions a WorkItem status while enforcing DAG dependency, gate pass, and artifact disk existence guardrails.",
+      "parameters": ["work_item_id", "new_status", "reason"]
+    },
+    "RecordGateResult": {
+      "description": "Updates a VerificationGate status and attaches the latest verification summary/evidence.",
+      "parameters": ["gate_id", "new_status", "result_summary"]
+    },
+    "SyncGithubTracker": {
+      "description": "Idempotently syncs ProgramMilestones and M1-M3 WorkItems to GitHub Milestones, Labels, and Issues via gh CLI.",
+      "parameters": ["dry_run", "apply"]
+    },
+    "IngestSimMetrics": {
+      "description": "Reads docs/reports/m0_baseline_sim_report.json and attaches live-verified telemetry to Requirements and Chiplets.",
+      "parameters": ["report_path"]
+    }
+  }
+}

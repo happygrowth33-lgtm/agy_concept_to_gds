@@ -1,0 +1,2127 @@
+{
+  "meta": {
+    "ontology_name": "OpenHBF-NPU Concept-to-GDS Ontology",
+    "version": "1.0.0",
+    "methodology": "Palantir Foundry-inspired Semantic + Kinetic + Operational Digital Twin",
+    "repo_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds"
+  },
+  "schema_summary": {
+    "object_types": [
+      "Artifact",
+      "Chiplet",
+      "DecisionOrRisk",
+      "HardwareBlock",
+      "InterfaceContract",
+      "ProgramMilestone",
+      "Requirement",
+      "VerificationGate",
+      "WorkItem"
+    ],
+    "link_types": [
+      "belongs_to_milestone",
+      "connects_via",
+      "depends_on",
+      "governed_by_contract",
+      "impacts_object",
+      "implements_requirement",
+      "part_of_chiplet",
+      "produces_artifact",
+      "targets_block",
+      "targets_chiplet",
+      "verified_by_gate"
+    ],
+    "action_types": [
+      "IngestSimMetrics",
+      "RecordGateResult",
+      "SyncGithubTracker",
+      "TransitionWorkItem"
+    ]
+  },
+  "live_metrics": {
+    "g2_b1_tps": 190.2,
+    "g2_b32_fits_kv_zone": false,
+    "g2_b32_fits_weights": true,
+    "g2_b32_kv_stall_ms": 0.0,
+    "g2_b32_power_w": 211.5,
+    "g2_b32_tps": 650.2,
+    "g3_b1_tps": 246.4,
+    "g3_b32_kv_stall_ms": 0.0,
+    "g3_b32_power_w": 270.8,
+    "g3_b32_tps": 1151.6,
+    "glm_5_3_active_params_b": 40.5,
+    "glm_5_3_total_params_t": 0.745,
+    "hbf_base_g2_mm2": 32.9,
+    "hbf_base_g3_mm2": 38.4,
+    "interposer_g2_mm2": 2684.0,
+    "minimax_m4_active_params_b": 67.26,
+    "minimax_m4_kv_1m_gib": 17.0,
+    "minimax_m4_kv_block_bytes": 4096,
+    "minimax_m4_total_params_t": 2.723,
+    "npu_g2_mm2": 390.6,
+    "npu_g3_mm2": 400.8,
+    "nvme_b32_kv_stall_ms": 1.91,
+    "nvme_b32_tps": 5.1,
+    "pslc_lifetime_years": 7.01,
+    "pure_hbf_b1_kv_stall_ms": 0.127,
+    "pure_hbf_b1_tps": 330.8,
+    "tlc_lifetime_years": 0.22
+  },
+  "rollups": {
+    "total_objects": 100,
+    "total_links": 192,
+    "overall_work_items_total": 18,
+    "overall_work_items_verified": 6,
+    "overall_completion_pct": 33.3,
+    "requirements_total": 10,
+    "requirements_verified": 5,
+    "gates_total": 9,
+    "gates_passing": 3,
+    "open_risks_total": 4,
+    "open_risks_by_severity": {
+      "high": 1,
+      "medium": 2,
+      "low": 1
+    },
+    "adrs_accepted": 5,
+    "milestone_progress": [
+      {
+        "id": "MS-M0",
+        "phase": "M0",
+        "title": "M0: Architecture Spec & HBF/PPA Simulator",
+        "status": "completed",
+        "github_milestone_number": 1,
+        "total": 6,
+        "verified": 6,
+        "in_progress": 0,
+        "ready": 0,
+        "blocked": 0,
+        "planned": 0,
+        "completion_pct": 100.0
+      },
+      {
+        "id": "MS-M1",
+        "phase": "M1",
+        "title": "M1: Parameterized SV RTL & Verilator Co-Sim",
+        "status": "in_progress",
+        "github_milestone_number": 2,
+        "total": 6,
+        "verified": 0,
+        "in_progress": 0,
+        "ready": 2,
+        "blocked": 0,
+        "planned": 4,
+        "completion_pct": 0.0
+      },
+      {
+        "id": "MS-M2",
+        "phase": "M2",
+        "title": "M2: Multi-PDK OpenROAD GDSII (ASAP7 + GT2N + Interposer)",
+        "status": "planned",
+        "github_milestone_number": 3,
+        "total": 4,
+        "verified": 0,
+        "in_progress": 0,
+        "ready": 0,
+        "blocked": 0,
+        "planned": 4,
+        "completion_pct": 0.0
+      },
+      {
+        "id": "MS-M3",
+        "phase": "M3",
+        "title": "M3: STA/Power Signoff & v1.0 Release",
+        "status": "planned",
+        "github_milestone_number": 4,
+        "total": 2,
+        "verified": 0,
+        "in_progress": 0,
+        "ready": 0,
+        "blocked": 0,
+        "planned": 2,
+        "completion_pct": 0.0
+      }
+    ],
+    "ready_queue": [
+      {
+        "id": "WI-M1-01",
+        "title": "Implement Common SV Primitives & UCIe 4.0 D2D Adapter RTL",
+        "milestone_id": "MS-M1",
+        "priority": "P0",
+        "status": "ready",
+        "owner_domain": "ucie_link",
+        "github_issue_number": 1,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/1",
+        "dependencies": [
+          "WI-M0-01"
+        ]
+      },
+      {
+        "id": "WI-M1-06",
+        "title": "Evaluate Dual-Striped Non-Routed Weights & 4x HBM4 Option in Sim",
+        "milestone_id": "MS-M1",
+        "priority": "P1",
+        "status": "ready",
+        "owner_domain": "modeling",
+        "github_issue_number": 6,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/6",
+        "dependencies": [
+          "WI-M0-04"
+        ]
+      }
+    ],
+    "critical_path": [
+      "WI-M1-01",
+      "WI-M1-02",
+      "WI-M1-04",
+      "WI-M2-02",
+      "WI-M2-03",
+      "WI-M2-04",
+      "WI-M3-01",
+      "WI-M3-02"
+    ],
+    "block_stage_readiness": {
+      "stage_spec": {
+        "done": 11,
+        "applicable": 11
+      },
+      "stage_rtl": {
+        "done": 0,
+        "applicable": 10
+      },
+      "stage_verif": {
+        "done": 0,
+        "applicable": 10
+      },
+      "stage_asap7": {
+        "done": 0,
+        "applicable": 10
+      },
+      "stage_gt2n": {
+        "done": 0,
+        "applicable": 5
+      },
+      "stage_signoff": {
+        "done": 0,
+        "applicable": 11
+      }
+    }
+  },
+  "objects": {
+    "Artifact": [
+      {
+        "id": "ART-CFG-G2",
+        "title": "SiP v1 Grade-2 Hardware Config",
+        "artifact_type": "config_json",
+        "status": "verified",
+        "repo_path": "configs/hardware/openhbf_sip_v1_grade2.json"
+      },
+      {
+        "id": "ART-CFG-G3",
+        "title": "SiP v1 Grade-3 Hardware Config",
+        "artifact_type": "config_json",
+        "status": "verified",
+        "repo_path": "configs/hardware/openhbf_sip_v1_grade3.json"
+      },
+      {
+        "id": "ART-CFG-GLM",
+        "title": "GLM-5.3 Model Config",
+        "artifact_type": "config_json",
+        "status": "verified",
+        "repo_path": "configs/models/glm_5_3.json"
+      },
+      {
+        "id": "ART-CFG-M4",
+        "title": "MiniMax-M4 Model Config",
+        "artifact_type": "config_json",
+        "status": "verified",
+        "repo_path": "configs/models/minimax_m4.json"
+      },
+      {
+        "id": "ART-CFG-NVME",
+        "title": "NVMe SSD Offload Ref Config",
+        "artifact_type": "config_json",
+        "status": "verified",
+        "repo_path": "configs/hardware/nvme_ssd_offload_ref.json"
+      },
+      {
+        "id": "ART-CFG-PURE",
+        "title": "Pure-HBF Hardware Config",
+        "artifact_type": "config_json",
+        "status": "verified",
+        "repo_path": "configs/hardware/openhbf_sip_v1_pure_hbf.json"
+      },
+      {
+        "id": "ART-CI-YML",
+        "title": "GitHub Actions CI Workflow",
+        "artifact_type": "ci_config",
+        "status": "verified",
+        "repo_path": ".github/workflows/ci.yml"
+      },
+      {
+        "id": "ART-GDS-HBF",
+        "title": "ASAP7 7nm HBF Base Die GDSII",
+        "artifact_type": "gdsii",
+        "status": "planned",
+        "repo_path": "phys/releases/hbf_base_die_asap7.gds"
+      },
+      {
+        "id": "ART-GDS-INT",
+        "title": "2.5D Interposer SiP GDSII",
+        "artifact_type": "gdsii",
+        "status": "planned",
+        "repo_path": "phys/releases/openhbf_sip_interposer.gds"
+      },
+      {
+        "id": "ART-GDS-NPU-2NM",
+        "title": "GT2N 2nm NPU Tile GDSII",
+        "artifact_type": "gdsii",
+        "status": "planned",
+        "repo_path": "phys/releases/npu_tile_gt2n.gds"
+      },
+      {
+        "id": "ART-GDS-NPU-7NM",
+        "title": "ASAP7 7nm NPU Reference GDSII",
+        "artifact_type": "gdsii",
+        "status": "planned",
+        "repo_path": "phys/releases/npu_tile_asap7.gds"
+      },
+      {
+        "id": "ART-ONT-ENGINE",
+        "title": "Ontology Engine & Validator",
+        "artifact_type": "python_pkg",
+        "status": "verified",
+        "repo_path": "ontology/engine.py"
+      },
+      {
+        "id": "ART-ONT-SCHEMA",
+        "title": "Ontology Metamodel Schema",
+        "artifact_type": "ontology_json",
+        "status": "verified",
+        "repo_path": "ontology/schema.json"
+      },
+      {
+        "id": "ART-ONT-SYNC",
+        "title": "GitHub Milestone/Issue Sync CLI",
+        "artifact_type": "python_pkg",
+        "status": "verified",
+        "repo_path": "ontology/sync_github.py"
+      },
+      {
+        "id": "ART-RPT-M0-JSON",
+        "title": "M0 Baseline Sim Report (JSON)",
+        "artifact_type": "report_json",
+        "status": "verified",
+        "repo_path": "docs/reports/m0_baseline_sim_report.json"
+      },
+      {
+        "id": "ART-RPT-M0-MD",
+        "title": "M0 Baseline Sim Report (MD)",
+        "artifact_type": "report_md",
+        "status": "verified",
+        "repo_path": "docs/reports/m0_baseline_sim_report.md"
+      },
+      {
+        "id": "ART-RPT-M3",
+        "title": "M3 Final Back-Annotated Signoff Report",
+        "artifact_type": "report_md",
+        "status": "planned",
+        "repo_path": "docs/reports/m3_final_signoff_report.md"
+      },
+      {
+        "id": "ART-RTL-HBF",
+        "title": "HBF Base Logic Die Top RTL",
+        "artifact_type": "rtl_sv",
+        "status": "planned",
+        "repo_path": "rtl/hbf_base_die/hbf_base_die_top.sv"
+      },
+      {
+        "id": "ART-RTL-NPU",
+        "title": "NPU Compute Tile Top RTL",
+        "artifact_type": "rtl_sv",
+        "status": "planned",
+        "repo_path": "rtl/npu_tile/npu_tile_top.sv"
+      },
+      {
+        "id": "ART-RTL-UCIE",
+        "title": "UCIe 4.0 D2D Adapter RTL",
+        "artifact_type": "rtl_sv",
+        "status": "planned",
+        "repo_path": "rtl/ucie/ucie_d2d_adapter.sv"
+      },
+      {
+        "id": "ART-SIM-MOD",
+        "title": "Architecture Simulator Package",
+        "artifact_type": "python_pkg",
+        "status": "verified",
+        "repo_path": "sim/arch_model/workload_sim.py"
+      },
+      {
+        "id": "ART-SIM-TEST",
+        "title": "Architecture Simulator Unit Tests",
+        "artifact_type": "test_suite",
+        "status": "verified",
+        "repo_path": "sim/arch_model/tests/test_arch_model.py"
+      },
+      {
+        "id": "ART-SPEC-01",
+        "title": "System Architecture Spec",
+        "artifact_type": "spec_md",
+        "status": "verified",
+        "repo_path": "docs/architecture/01_system_architecture.md"
+      },
+      {
+        "id": "ART-SPEC-02",
+        "title": "UCIe 4.0 Protocol Spec",
+        "artifact_type": "spec_md",
+        "status": "verified",
+        "repo_path": "docs/architecture/02_ucie_protocol_spec.md"
+      },
+      {
+        "id": "ART-SPEC-03",
+        "title": "SK hynix HBF Base Die Spec",
+        "artifact_type": "spec_md",
+        "status": "verified",
+        "repo_path": "docs/architecture/03_hbf_base_die_spec.md"
+      },
+      {
+        "id": "ART-SPEC-04",
+        "title": "2nm GT2N NPU Tile Spec",
+        "artifact_type": "spec_md",
+        "status": "verified",
+        "repo_path": "docs/architecture/04_npu_tile_spec.md"
+      },
+      {
+        "id": "ART-SPEC-05",
+        "title": "Multi-PDK & GDS Strategy Spec",
+        "artifact_type": "spec_md",
+        "status": "verified",
+        "repo_path": "docs/architecture/05_pdk_and_gds_strategy.md"
+      },
+      {
+        "id": "ART-TRACKER-MD",
+        "title": "Auto-Generated Progress Board",
+        "artifact_type": "report_md",
+        "status": "verified",
+        "repo_path": "docs/TRACKER.md"
+      },
+      {
+        "id": "ART-VERIF-TB",
+        "title": "Verilator SiP Co-Sim Testbench",
+        "artifact_type": "verif_cpp",
+        "status": "planned",
+        "repo_path": "verif/tb_sip_top.cpp"
+      }
+    ],
+    "Chiplet": [
+      {
+        "id": "CHIP-HBF-BASE-7NM",
+        "title": "HBF Base Logic Die (x4 stacks)",
+        "node_pdk": "ASAP7 (7nm FinFET)",
+        "role": "Smart NAND controller: UCIe endpoint, MFlashKV coalescer, 16 MB SRAM cache, ECC, 16-ch TSV scheduler",
+        "status": "spec_frozen",
+        "target_area_mm2": 154.0,
+        "die_limit_mm2": 154.0,
+        "measured_area_mm2": 38.4,
+        "measured_power_w": 39.7
+      },
+      {
+        "id": "CHIP-HBF-NAND-16HI",
+        "title": "SK hynix 16-Hi HBF Core Die Stack (x4 stacks)",
+        "node_pdk": "SK hynix V9 321L / V10 375L 4D NAND CBA",
+        "role": "2,048 GB total (512 GB/stack, 1,024 concurrent planes): TLC Weight Zone + pSLC 4 KiB KV Zone",
+        "status": "spec_frozen",
+        "target_area_mm2": 154.0,
+        "die_limit_mm2": 154.0,
+        "measured_area_mm2": 154.0,
+        "measured_power_w": 93.6
+      },
+      {
+        "id": "CHIP-HBM4",
+        "title": "HBM4 DRAM Stacks (x2 stacks, 128 GB)",
+        "node_pdk": "External 2048b HBM4 IP / Footprint",
+        "role": "4.0 TB/s ultra-low-latency tier: Non-routed FP8 weights, DSpark draft, FP4 compressed index, hot KV pool",
+        "status": "spec_frozen",
+        "target_area_mm2": 121.0,
+        "die_limit_mm2": 154.0,
+        "measured_area_mm2": 121.0,
+        "measured_power_w": 43.1
+      },
+      {
+        "id": "CHIP-INTERPOSER-2P5D",
+        "title": "2.5D Silicon Interposer Substrate",
+        "node_pdk": "ZeroASIC Interposer PDK / KLayout",
+        "role": "Hosts 1x NPU + 4x HBF + 2x HBM4 with 25-38 um UCIe-A micro-bump D2D routing channels",
+        "status": "spec_frozen",
+        "target_area_mm2": 2720.0,
+        "die_limit_mm2": 3600.0,
+        "measured_area_mm2": 2684.0,
+        "measured_power_w": null
+      },
+      {
+        "id": "CHIP-NPU-2NM",
+        "title": "NPU Compute Chiplet (64 Tiles, 256 MB SRAM)",
+        "node_pdk": "GT2N (2nm GAAFET + BSPDN)",
+        "role": "Primary AI compute die: 2.0 PF FP8 / 4.0 PF FP4 @ 1.8 GHz, HW MSA2 Lookahead Indexer",
+        "status": "spec_frozen",
+        "target_area_mm2": 572.0,
+        "die_limit_mm2": 858.0,
+        "measured_area_mm2": 400.8,
+        "measured_power_w": 64.8
+      }
+    ],
+    "DecisionOrRisk": [
+      {
+        "id": "ADR-001",
+        "kind": "ADR",
+        "title": "Select MiniMax-M4 as Primary Workload (GLM-5.3 Secondary)",
+        "status": "accepted",
+        "severity": "info",
+        "summary": "Target MiniMax-M4 (2.74T/66B, MSA2 4 KiB blocks, 2-layer lookahead m=2) over GLM-5.3 (m=0) to exploit flash/HBF latency hiding.",
+        "mitigation_or_rationale": "M0 simulation confirms 0.00 ms KV stall on MiniMax-M4 vs 0.96-1.01 ms exposed stall on GLM-5.3 on identical HBF hardware."
+      },
+      {
+        "id": "ADR-002",
+        "kind": "ADR",
+        "title": "Adopt Tiered Memory (SRAM + 2x HBM4 + 4x SK hynix HBF 16-Hi)",
+        "status": "accepted",
+        "severity": "info",
+        "summary": "Combine 256 MB SRAM, 128 GB HBM4, and 2,048 GB HBF instead of Pure-HBF or HBM-only.",
+        "mitigation_or_rationale": "HBM4 absorbs hot weights, index cache, layer 0-1 pinned KV, and LRU hot KV pool; HBF holds 1.5 TB FP4 MoE experts and cold 1M KV."
+      },
+      {
+        "id": "ADR-003",
+        "kind": "ADR",
+        "title": "Heterogeneous Open PDKs: ASAP7 (7nm) + GT2N (2nm GAA/BSPDN)",
+        "status": "accepted",
+        "severity": "info",
+        "summary": "Exclude 3nm FreePDK3 (no std cells) and PROBE3.0 (commercial tool pathfinding); use ASAP7 for HBF Base Die and GT2N for NPU Tile.",
+        "mitigation_or_rationale": "Both ASAP7 and GT2N have open BSD-3-Clause standard cell libraries usable in OpenROAD."
+      },
+      {
+        "id": "ADR-004",
+        "kind": "ADR",
+        "title": "Dual-Zone NAND Partition (TLC Weight Zone + pSLC 4 KiB KV Zone)",
+        "status": "accepted",
+        "severity": "info",
+        "summary": "Dedicate ~500 GB (24.4%) of 2,048 GB HBF as pSLC append-only KV ring (50k P/E, WAF 1.3).",
+        "mitigation_or_rationale": "Extends sustained 5,000 tok/s lifetime from 0.22 yr (TLC direct, WAF 2.5) to 7.01 yr."
+      },
+      {
+        "id": "ADR-005",
+        "kind": "ADR",
+        "title": "UCIe 4.0 UCIe.mem 256B Flit with Custom HBF Opcodes",
+        "status": "accepted",
+        "severity": "info",
+        "summary": "Standardize 4 virtual channels (VC0 KV > VC1 Expert > VC2 Write > VC3 Mgmt) with 16x 4 KiB prefetch batching.",
+        "mitigation_or_rationale": "Aligns 16 beats x 256B = 4,096 B exact MSA2 KV block size and prevents head-of-line blocking."
+      },
+      {
+        "id": "RISK-001",
+        "kind": "RISK",
+        "title": "2x HBM4 (4 TB/s) Bandwidth Imbalance vs 4x HBF Grade-3 (12 TB/s)",
+        "status": "open",
+        "severity": "high",
+        "summary": "M0 revealed Pure-HBF Grade-3 achieves 330.8 tok/s vs SiP-v1-G3 246.4 tok/s at batch=1 because 37.9 GB non-routed FP8 weights stream faster on 12 TB/s HBF than 4 TB/s HBM4.",
+        "mitigation_or_rationale": "Assigned to WI-M1-06: evaluate dual-striping non-routed FP8 weights across HBM4+HBF or upgrading package to 4x HBM4."
+      },
+      {
+        "id": "RISK-002",
+        "kind": "RISK",
+        "title": "1M-Context KV Zone Overflow Above ~28 Concurrent Sessions",
+        "status": "mitigating",
+        "severity": "medium",
+        "summary": "At batch=32 x 1M context, MiniMax-M4 requires 566.9 GB KV vs 500 GB pSLC KV zone (OVERFLOW); batch=16 (283.5 GB) passes cleanly.",
+        "mitigation_or_rationale": "Cap 1M-ctx concurrency at <=24 sessions, apply dynamic KV eviction/compression, or scale HBF to 6-8 stacks in v2."
+      },
+      {
+        "id": "RISK-003",
+        "kind": "RISK",
+        "title": "GT2N 2nm PDK Has 72 Std Cells & Single TT Corner (No Full SRAM Macro)",
+        "status": "mitigating",
+        "severity": "medium",
+        "summary": "GT2N is an academic ISCAS 2026 PDK with fewer std cells and single TT 0.7V 25C corner, risking routing congestion on complex macros.",
+        "mitigation_or_rationale": "Validate npu_tile_macro on mature ASAP7 first (WI-M2-02) and keep GT2N tapeout macro parameterized (SYSTOLIC_N=8)."
+      },
+      {
+        "id": "RISK-004",
+        "kind": "RISK",
+        "title": "MiniMax-M4 Exact Open-Weight MoE Dimensions Not Yet Published",
+        "status": "open",
+        "severity": "low",
+        "summary": "Total/active params (2.74T/66B), 68L, and MSA2 dims are paper-verified; hidden_size=7168, 512 experts, top_k=6 are analytically derived (<2% delta).",
+        "mitigation_or_rationale": "Keep model dimensions isolated in configs/models/minimax_m4.json for single-file update once safetensors config.json ships."
+      }
+    ],
+    "HardwareBlock": [
+      {
+        "id": "BLK-HBF-CACHE",
+        "title": "Base-Die SRAM Page Cache (16 MB Arch)",
+        "chiplet_id": "CHIP-HBF-BASE-7NM",
+        "owner_domain": "hbf_ctrl",
+        "stage_spec": "done",
+        "stage_rtl": "not_started",
+        "stage_verif": "not_started",
+        "stage_asap7": "not_started",
+        "stage_gt2n": "na",
+        "stage_signoff": "not_started"
+      },
+      {
+        "id": "BLK-HBF-COAL",
+        "title": "MFlashKV Lookahead Prefetch Coalescer",
+        "chiplet_id": "CHIP-HBF-BASE-7NM",
+        "owner_domain": "hbf_ctrl",
+        "stage_spec": "done",
+        "stage_rtl": "not_started",
+        "stage_verif": "not_started",
+        "stage_asap7": "not_started",
+        "stage_gt2n": "na",
+        "stage_signoff": "not_started"
+      },
+      {
+        "id": "BLK-HBF-ECC",
+        "title": "Pipelined BCH/LDPC-Lite ECC Engine (4 KiB)",
+        "chiplet_id": "CHIP-HBF-BASE-7NM",
+        "owner_domain": "hbf_ctrl",
+        "stage_spec": "done",
+        "stage_rtl": "not_started",
+        "stage_verif": "not_started",
+        "stage_asap7": "not_started",
+        "stage_gt2n": "na",
+        "stage_signoff": "not_started"
+      },
+      {
+        "id": "BLK-HBF-SCHED",
+        "title": "16-Channel TSV Multi-Plane Scheduler & FTL-Lite",
+        "chiplet_id": "CHIP-HBF-BASE-7NM",
+        "owner_domain": "hbf_ctrl",
+        "stage_spec": "done",
+        "stage_rtl": "not_started",
+        "stage_verif": "not_started",
+        "stage_asap7": "not_started",
+        "stage_gt2n": "na",
+        "stage_signoff": "not_started"
+      },
+      {
+        "id": "BLK-INT-BUMP",
+        "title": "2.5D Interposer UCIe-A Micro-Bump & D2D Channels",
+        "chiplet_id": "CHIP-INTERPOSER-2P5D",
+        "owner_domain": "packaging",
+        "stage_spec": "done",
+        "stage_rtl": "na",
+        "stage_verif": "na",
+        "stage_asap7": "na",
+        "stage_gt2n": "na",
+        "stage_signoff": "not_started"
+      },
+      {
+        "id": "BLK-NPU-DMA",
+        "title": "Async DMA, Scratchpad SRAM & NoC Bridge",
+        "chiplet_id": "CHIP-NPU-2NM",
+        "owner_domain": "npu_noc",
+        "stage_spec": "done",
+        "stage_rtl": "not_started",
+        "stage_verif": "not_started",
+        "stage_asap7": "not_started",
+        "stage_gt2n": "not_started",
+        "stage_signoff": "not_started"
+      },
+      {
+        "id": "BLK-NPU-IDX",
+        "title": "HW MSA2 Lookahead Indexer & Top-K",
+        "chiplet_id": "CHIP-NPU-2NM",
+        "owner_domain": "npu_compute",
+        "stage_spec": "done",
+        "stage_rtl": "not_started",
+        "stage_verif": "not_started",
+        "stage_asap7": "not_started",
+        "stage_gt2n": "not_started",
+        "stage_signoff": "not_started"
+      },
+      {
+        "id": "BLK-NPU-SA",
+        "title": "Mixed-Precision FP4/FP8 Systolic Array",
+        "chiplet_id": "CHIP-NPU-2NM",
+        "owner_domain": "npu_compute",
+        "stage_spec": "done",
+        "stage_rtl": "not_started",
+        "stage_verif": "not_started",
+        "stage_asap7": "not_started",
+        "stage_gt2n": "not_started",
+        "stage_signoff": "not_started"
+      },
+      {
+        "id": "BLK-NPU-VPU",
+        "title": "Vector / SFU (RMSNorm, Partial RoPE, Softmax, SwiGLU, Router)",
+        "chiplet_id": "CHIP-NPU-2NM",
+        "owner_domain": "npu_compute",
+        "stage_spec": "done",
+        "stage_rtl": "not_started",
+        "stage_verif": "not_started",
+        "stage_asap7": "not_started",
+        "stage_gt2n": "not_started",
+        "stage_signoff": "not_started"
+      },
+      {
+        "id": "BLK-UCIE-ADAPT",
+        "title": "UCIe 4.0 D2D Adapter (256B Flit, Retry, Credit FSM)",
+        "chiplet_id": "CHIP-NPU-2NM",
+        "owner_domain": "ucie_link",
+        "stage_spec": "done",
+        "stage_rtl": "not_started",
+        "stage_verif": "not_started",
+        "stage_asap7": "not_started",
+        "stage_gt2n": "not_started",
+        "stage_signoff": "not_started"
+      },
+      {
+        "id": "BLK-UCIE-EP",
+        "title": "HBF UCIe 4.0 Endpoint & VC Demux",
+        "chiplet_id": "CHIP-HBF-BASE-7NM",
+        "owner_domain": "ucie_link",
+        "stage_spec": "done",
+        "stage_rtl": "not_started",
+        "stage_verif": "not_started",
+        "stage_asap7": "not_started",
+        "stage_gt2n": "na",
+        "stage_signoff": "not_started"
+      }
+    ],
+    "InterfaceContract": [
+      {
+        "id": "IFC-HBM4-2048B",
+        "title": "HBM4 2048-bit Memory Channel",
+        "protocol": "JEDEC HBM4",
+        "status": "frozen",
+        "spec_path": "docs/architecture/01_system_architecture.md",
+        "key_params": "2x stacks, 128 GB total, 2.0 TB/s/stack (4.0 TB/s aggregate), 0.12 us latency"
+      },
+      {
+        "id": "IFC-RDI-256B",
+        "title": "Raw Die-to-Die Interface (RDI) RTL Boundary",
+        "protocol": "UCIe RDI 256-bit Stream",
+        "status": "frozen",
+        "spec_path": "docs/architecture/02_ucie_protocol_spec.md",
+        "key_params": "lp_irdy/valid/data[255:0], pl_trdy/valid/data[255:0]/error, 64-flit retry buffer"
+      },
+      {
+        "id": "IFC-TILE-NOC",
+        "title": "2D Mesh On-Die NoC & Tile Command Interface",
+        "protocol": "Internal AXI/Stream Tile Fabric",
+        "status": "frozen",
+        "spec_path": "docs/architecture/04_npu_tile_spec.md",
+        "key_params": "64 tiles (16x4), 4 MB local SRAM/tile, async descriptor queue + m=2 prefetch trigger"
+      },
+      {
+        "id": "IFC-TSV-16CH",
+        "title": "16-Channel Vertical TSV Multi-Plane NAND Bus",
+        "protocol": "SK hynix 16-Hi HBF Core Die TSV",
+        "status": "frozen",
+        "spec_path": "docs/architecture/03_hbf_base_die_spec.md",
+        "key_params": "256 planes/stack, 4 KiB sub-page (tR=12 us pSLC), 16 KiB page (tR=20 us TLC), 1.6-3.0 TB/s"
+      },
+      {
+        "id": "IFC-UCIE-MEM",
+        "title": "UCIe 4.0 UCIe.mem HBF Extension Protocol",
+        "protocol": "UCIe-A 4.0 / 64 GT/s / x64 / 256B Flit",
+        "status": "frozen",
+        "spec_path": "docs/architecture/02_ucie_protocol_spec.md",
+        "key_params": "4 VC (KV Prefetch > Expert Stream > KV Write > Mgmt), CRC-32C, 800 MT/s Sideband, ~450 GB/s eff/x64"
+      }
+    ],
+    "ProgramMilestone": [
+      {
+        "id": "MS-M0",
+        "title": "M0: Architecture Spec & HBF/PPA Simulator",
+        "phase": "M0",
+        "status": "completed",
+        "objective": "Freeze MiniMax-M4/GLM-5.3 system specs, UCIe 4.0 & SK hynix HBF contracts, pure-Python analytical simulator, baseline report, Palantir ontology tracker, and CI.",
+        "exit_criteria": "All M0 unit tests passing, M0 metrics within spec, ontology validation 0 errors, GitHub Actions CI green.",
+        "github_milestone_number": 1
+      },
+      {
+        "id": "MS-M1",
+        "title": "M1: Parameterized SV RTL & Verilator Co-Sim",
+        "phase": "M1",
+        "status": "in_progress",
+        "objective": "Implement synthesizable parameterized SystemVerilog RTL for UCIe 4.0 D2D Adapter, 7nm HBF Base Logic Die, and 2nm NPU Tile, verified with Verilator + Python golden co-sim.",
+        "exit_criteria": "Verilator lint clean, bit-exact 4 KiB KV prefetch & FP4 expert burst co-sim pass in CI.",
+        "github_milestone_number": 2
+      },
+      {
+        "id": "MS-M2",
+        "title": "M2: Multi-PDK OpenROAD GDSII (ASAP7 + GT2N + Interposer)",
+        "phase": "M2",
+        "status": "planned",
+        "objective": "Run OpenROAD RTL-to-GDSII on ASAP7 (7nm HBF Base Die + NPU ref), GT2N (2nm GAAFET/BSPDN NPU Tile), and assemble unified 2.5D SiP Interposer GDSII with KLayout.",
+        "exit_criteria": "All three Open PDK flows complete P&R with GDS/LEF outputs and DRC reports archived.",
+        "github_milestone_number": 3
+      },
+      {
+        "id": "MS-M3",
+        "title": "M3: STA/Power Signoff & v1.0 Release",
+        "phase": "M3",
+        "status": "planned",
+        "objective": "Back-annotate physical area, delay, and power from ASAP7/GT2N runs into sim/arch_model, close timing/IR reports, and publish v1.0 release bundle.",
+        "exit_criteria": "Updated PPA report verified, final docs and release artifacts tagged on GitHub.",
+        "github_milestone_number": 4
+      }
+    ],
+    "Requirement": [
+      {
+        "id": "REQ-END-001",
+        "title": "HBF pSLC KV Zone Endurance >= 3 Years @ 5,000 tok/s",
+        "category": "Reliability",
+        "status": "verified_sim",
+        "target": ">= 3.0 years lifetime (50k P/E, WAF 1.3, 500 GB pSLC)",
+        "unit": "years",
+        "verification_method": "Endurance Model",
+        "metric_key": "pslc_lifetime_years",
+        "measured_value": "7.01 yrs pSLC (vs 0.22 yrs TLC direct)"
+      },
+      {
+        "id": "REQ-GDS-001",
+        "title": "ASAP7 7nm HBF Base Die & NPU Reference GDSII Closure",
+        "category": "Physical",
+        "status": "proposed",
+        "target": "ORFS Synthesize->CTS->Route complete + KLayout asap7.lydrc report",
+        "unit": "GDS / DRC",
+        "verification_method": "OpenROAD + KLayout",
+        "metric_key": null,
+        "measured_value": null
+      },
+      {
+        "id": "REQ-GDS-002",
+        "title": "GT2N 2nm GAAFET + BSPDN NPU Tile GDSII Closure",
+        "category": "Physical",
+        "status": "proposed",
+        "target": "OpenROAD/LambdaPDK GT2N M0-M13 + BM1-BM4 flow complete",
+        "unit": "GDS",
+        "verification_method": "OpenROAD GT2N",
+        "metric_key": null,
+        "measured_value": null
+      },
+      {
+        "id": "REQ-LAT-001",
+        "title": "Zero Exposed KV Stall via MSA2 2-Layer Lookahead",
+        "category": "Performance",
+        "status": "verified_sim",
+        "target": "KV stall < 0.05 ms at Batch=16/32, 1M ctx on HBF pSLC tR=12 us",
+        "unit": "ms",
+        "verification_method": "Analytical Sim + tR Sweep",
+        "metric_key": "minimax_m4_kv_stall_b32",
+        "measured_value": "G2/G3: 0.00 ms / 0.00 ms (vs NVMe-Ref 1.91 ms)"
+      },
+      {
+        "id": "REQ-MEM-001",
+        "title": "Tiered Memory Capacity Fit (1M Context, Batch=16)",
+        "category": "Memory",
+        "status": "verified_sim",
+        "target": "2x HBM4 (128 GB) fits fixed weights+index; 4x HBF (2048 GB) fits FP4 experts & 16x 1M KV",
+        "unit": "GB",
+        "verification_method": "Analytical Sim + Unit Test",
+        "metric_key": "minimax_m4_mem_fit_b16",
+        "measured_value": "Batch=16 PASS (HBM 68.5/128 GB, HBF Wt 1509.3/1548 GB, KV 283.5/500 GB); Batch=32 KV overflow"
+      },
+      {
+        "id": "REQ-MOD-001",
+        "title": "MiniMax-M4 Parameter & 4 KiB KV Block Alignment",
+        "category": "Model",
+        "status": "verified_sim",
+        "target": "Total 2.68-2.78T, Active 64-68B, KV block = 4096 B, 1M KV = 17.0 GiB",
+        "unit": "params / bytes",
+        "verification_method": "Analytical Sim + Unit Test",
+        "metric_key": "minimax_m4_params_kv",
+        "measured_value": "2.723T / 67.26B, 4096 B block, 17.00 GiB @ 1M"
+      },
+      {
+        "id": "REQ-PKG-001",
+        "title": "2.5D Interposer SiP Assembly & Final Back-Annotated Signoff",
+        "category": "Package",
+        "status": "proposed",
+        "target": "Unified NPU + 4x HBF + 2x HBM4 GDSII + updated M3 PPA report",
+        "unit": "GDS / Report",
+        "verification_method": "KLayout Assembly + Sim Back-Annotation",
+        "metric_key": null,
+        "measured_value": null
+      },
+      {
+        "id": "REQ-PPA-001",
+        "title": "Reticle & Base-Die Footprint Envelope",
+        "category": "Physical",
+        "status": "verified_sim",
+        "target": "NPU < 858 mm2 (2nm GT2N); HBF Base Die < 154 mm2 (7nm ASAP7); Package < 750 W",
+        "unit": "mm2 / W",
+        "verification_method": "PPA Model + M2 OpenROAD",
+        "metric_key": "ppa_envelope_g2_g3",
+        "measured_value": "NPU 390.6-400.8 mm2; HBF Base 32.9-38.4 mm2/ea; Pkg 211.5-270.8 W"
+      },
+      {
+        "id": "REQ-RTL-001",
+        "title": "Bit-Exact Chiplet Co-Sim (KV Prefetch + FP4 Expert Burst)",
+        "category": "RTL",
+        "status": "proposed",
+        "target": "100% golden match across npu_tile <-> ucie_adapter <-> hbf_base_die <-> NAND model",
+        "unit": "pass rate",
+        "verification_method": "Verilator Co-Sim",
+        "metric_key": null,
+        "measured_value": null
+      },
+      {
+        "id": "REQ-UCI-001",
+        "title": "UCIe 4.0 UCIe.mem 256B Flit & Retry Protocol Compliance",
+        "category": "Interconnect",
+        "status": "proposed",
+        "target": "256B Flit pack/unpack, CRC-32, VC0>VC1>VC2>VC3 arbitration, lossless retry",
+        "unit": "boolean",
+        "verification_method": "Verilator Unit TB",
+        "metric_key": null,
+        "measured_value": null
+      }
+    ],
+    "VerificationGate": [
+      {
+        "id": "GATE-M0-ONTOLOGY",
+        "title": "Ontology Integrity, DAG, Disk & Drift Check",
+        "milestone_id": "MS-M0",
+        "gate_type": "GovernanceGate",
+        "status": "passing",
+        "command_or_check": "python3 -m ontology.engine --validate && python3 -m unittest discover -s ontology/tests -v",
+        "result_summary": "Schema, referential integrity, DAG acyclicity, disk artifacts, and M0 live-metric checks active"
+      },
+      {
+        "id": "GATE-M0-SIM-SUITE",
+        "title": "M0 Baseline Suite Report & Thresholds",
+        "milestone_id": "MS-M0",
+        "gate_type": "AnalyticalReport",
+        "status": "passing",
+        "command_or_check": "python3 -m sim.arch_model.run_sim --suite --out-md docs/reports/m0_baseline_sim_report.md --out-json docs/reports/m0_baseline_sim_report.json",
+        "result_summary": "MiniMax-M4 2.723T/67.26B, 4096 B block, 0.00 ms KV stall, 7.01 yr pSLC, 390.6-400.8 mm2 NPU"
+      },
+      {
+        "id": "GATE-M0-SIM-UNIT",
+        "title": "M0 Simulator Unit Tests (8/8)",
+        "milestone_id": "MS-M0",
+        "gate_type": "CI_UnitTest",
+        "status": "passing",
+        "command_or_check": "python3 -m unittest discover -s sim/arch_model/tests -v",
+        "result_summary": "8/8 OK in 0.194s (GitHub Actions run #51656369656)"
+      },
+      {
+        "id": "GATE-M1-COSIM",
+        "title": "Verilator + Python Golden Chiplet Co-Sim",
+        "milestone_id": "MS-M1",
+        "gate_type": "CoSim",
+        "status": "pending",
+        "command_or_check": "make -C verif run_sip_cosim",
+        "result_summary": "Pending M1 verification harness"
+      },
+      {
+        "id": "GATE-M1-RTL-LINT",
+        "title": "Verilator RTL Lint Clean",
+        "milestone_id": "MS-M1",
+        "gate_type": "Lint",
+        "status": "pending",
+        "command_or_check": "verilator --lint-only -Wall rtl/...",
+        "result_summary": "Pending M1 RTL implementation"
+      },
+      {
+        "id": "GATE-M2-ASAP7-GDS",
+        "title": "ASAP7 7nm OpenROAD P&R + KLayout DRC",
+        "milestone_id": "MS-M2",
+        "gate_type": "PhysicalSignoff",
+        "status": "pending",
+        "command_or_check": "make -C phys/asap7 all drc",
+        "result_summary": "Pending M2 ASAP7 hardening"
+      },
+      {
+        "id": "GATE-M2-GT2N-GDS",
+        "title": "GT2N 2nm GAAFET + BSPDN OpenROAD Flow",
+        "milestone_id": "MS-M2",
+        "gate_type": "PhysicalSignoff",
+        "status": "pending",
+        "command_or_check": "make -C phys/gt2n all",
+        "result_summary": "Pending M2 GT2N hardening"
+      },
+      {
+        "id": "GATE-M2-INTERPOSER",
+        "title": "2.5D Interposer SiP GDSII Assembly",
+        "milestone_id": "MS-M2",
+        "gate_type": "PackageAssembly",
+        "status": "pending",
+        "command_or_check": "python3 phys/interposer/build_interposer.py",
+        "result_summary": "Pending hardened chiplet macros"
+      },
+      {
+        "id": "GATE-M3-SIGNOFF",
+        "title": "Final Back-Annotated PPA & v1.0 Release Gate",
+        "milestone_id": "MS-M3",
+        "gate_type": "ReleaseGate",
+        "status": "pending",
+        "command_or_check": "python3 -m sim.arch_model.run_sim --suite && python3 -m ontology.engine --validate",
+        "result_summary": "Pending M2 physical back-annotation"
+      }
+    ],
+    "WorkItem": [
+      {
+        "id": "WI-M0-01",
+        "title": "Freeze OpenHBF-NPU System, UCIe 4.0, HBF, NPU & Multi-PDK Specs",
+        "milestone_id": "MS-M0",
+        "priority": "P0",
+        "status": "verified",
+        "owner_domain": "architecture",
+        "acceptance_criteria": "All 5 spec documents under docs/architecture/ committed and aligned with MiniMax-M4, GLM-5.3, SK hynix HBF, ASAP7, and GT2N.",
+        "github_issue_number": null,
+        "github_issue_url": null
+      },
+      {
+        "id": "WI-M0-02",
+        "title": "Define MiniMax-M4, GLM-5.3 & Hardware SKU JSON Configs",
+        "milestone_id": "MS-M0",
+        "priority": "P0",
+        "status": "verified",
+        "owner_domain": "architecture",
+        "acceptance_criteria": "Model and hardware JSON configs parse cleanly with parameter error < 3% vs published specs.",
+        "github_issue_number": null,
+        "github_issue_url": null
+      },
+      {
+        "id": "WI-M0-03",
+        "title": "Implement Pure-Python HBF/UCIe/Endurance/PPA Simulator & Tests",
+        "milestone_id": "MS-M0",
+        "priority": "P0",
+        "status": "verified",
+        "owner_domain": "modeling",
+        "acceptance_criteria": "sim/arch_model/ runs with zero pip deps and passes 8/8 unittest assertions.",
+        "github_issue_number": null,
+        "github_issue_url": null
+      },
+      {
+        "id": "WI-M0-04",
+        "title": "Generate M0 Baseline Report & Enable GitHub Actions CI",
+        "milestone_id": "MS-M0",
+        "priority": "P0",
+        "status": "verified",
+        "owner_domain": "ci_infra",
+        "acceptance_criteria": "m0_baseline_sim_report.{md,json} committed and CI workflow succeeds on origin/main.",
+        "github_issue_number": null,
+        "github_issue_url": null
+      },
+      {
+        "id": "WI-M0-05",
+        "title": "Implement Palantir-Style Concept-to-GDS Ontology Engine & Board",
+        "milestone_id": "MS-M0",
+        "priority": "P0",
+        "status": "verified",
+        "owner_domain": "governance",
+        "acceptance_criteria": "ontology/schema.json, data registries, engine validator, deterministic docs/TRACKER.md renderer, and unit tests pass with 0 errors.",
+        "github_issue_number": null,
+        "github_issue_url": null
+      },
+      {
+        "id": "WI-M0-06",
+        "title": "Sync M0-M3 Milestones & M1-M3 WorkItems to GitHub Issues",
+        "milestone_id": "MS-M0",
+        "priority": "P1",
+        "status": "verified",
+        "owner_domain": "governance",
+        "acceptance_criteria": "Idempotent gh sync populates 4 GitHub Milestones (M0 closed) and 12 M1-M3 Issues with labels and links back into ontology/data.",
+        "github_issue_number": null,
+        "github_issue_url": null
+      },
+      {
+        "id": "WI-M1-01",
+        "title": "Implement Common SV Primitives & UCIe 4.0 D2D Adapter RTL",
+        "milestone_id": "MS-M1",
+        "priority": "P0",
+        "status": "ready",
+        "owner_domain": "ucie_link",
+        "acceptance_criteria": "rtl/common/ (FP4/FP8 units, FIFO, CRC-32C, Arbiter) and rtl/ucie/ucie_d2d_adapter.sv (256B Flit, Retry Buffer, VC FSM, RDI boundary) pass Verilator lint.",
+        "github_issue_number": 1,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/1"
+      },
+      {
+        "id": "WI-M1-02",
+        "title": "Implement 7nm HBF Base Logic Die RTL & SK hynix 16-Hi Behavioral NAND",
+        "milestone_id": "MS-M1",
+        "priority": "P0",
+        "status": "planned",
+        "owner_domain": "hbf_ctrl",
+        "acceptance_criteria": "rtl/hbf_base_die/hbf_base_die_top.sv integrates UCIe endpoint, MFlashKV coalescer, SRAM page cache, ECC-lite, 16-ch TSV scheduler, and behavioral 16-Hi NAND latency model.",
+        "github_issue_number": 2,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/2"
+      },
+      {
+        "id": "WI-M1-03",
+        "title": "Implement Parameterized 2nm NPU Tile RTL (FP4/FP8 SA, Indexer, SFU)",
+        "milestone_id": "MS-M1",
+        "priority": "P0",
+        "status": "planned",
+        "owner_domain": "npu_compute",
+        "acceptance_criteria": "rtl/npu_tile/npu_tile_top.sv (SYSTOLIC_N=8 default) implements FP4/FP8 MAC array, HW MSA2 Lookahead Indexer/Top-K, Vector/SFU, and DMA/NoC bridge.",
+        "github_issue_number": 3,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/3"
+      },
+      {
+        "id": "WI-M1-04",
+        "title": "Build Verilator + Python Golden Chiplet Co-Sim Harness",
+        "milestone_id": "MS-M1",
+        "priority": "P0",
+        "status": "planned",
+        "owner_domain": "verification",
+        "acceptance_criteria": "verif/tb_sip_top.cpp executes full NPU <-> UCIe <-> HBF <-> NAND transactions with 100% golden match on 4 KiB KV prefetch and FP4 expert bursts.",
+        "github_issue_number": 4,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/4"
+      },
+      {
+        "id": "WI-M1-05",
+        "title": "Enable Verilator Lint & Co-Sim Regression in GitHub Actions CI",
+        "milestone_id": "MS-M1",
+        "priority": "P1",
+        "status": "planned",
+        "owner_domain": "ci_infra",
+        "acceptance_criteria": "CI workflow runs Verilator lint + co-sim tests on every push/PR to main and gates GATE-M1-COSIM.",
+        "github_issue_number": 5,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/5"
+      },
+      {
+        "id": "WI-M1-06",
+        "title": "Evaluate Dual-Striped Non-Routed Weights & 4x HBM4 Option in Sim",
+        "milestone_id": "MS-M1",
+        "priority": "P1",
+        "status": "ready",
+        "owner_domain": "modeling",
+        "acceptance_criteria": "Resolve RISK-001 by adding 4x HBM4 and dual-striped FP8 weight configs to sim/arch_model and documenting trade-offs for M2 floorplan.",
+        "github_issue_number": 6,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/6"
+      },
+      {
+        "id": "WI-M2-01",
+        "title": "Harden HBF Base Logic Die Macro on ASAP7 (7nm FinFET) + KLayout DRC",
+        "milestone_id": "MS-M2",
+        "priority": "P0",
+        "status": "planned",
+        "owner_domain": "phys_asap7",
+        "acceptance_criteria": "ORFS flow completes Syn->Floorplan->CTS->Route on hbf_base_die_top macro with GDS/LEF and asap7.lydrc report generated.",
+        "github_issue_number": 7,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/7"
+      },
+      {
+        "id": "WI-M2-02",
+        "title": "Validate NPU Tile Macro End-to-End Flow on ASAP7 (7nm FinFET)",
+        "milestone_id": "MS-M2",
+        "priority": "P1",
+        "status": "planned",
+        "owner_domain": "phys_asap7",
+        "acceptance_criteria": "npu_tile_top macro completes OpenROAD ASAP7 reference GDSII for baseline area/timing comparison vs GT2N.",
+        "github_issue_number": 8,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/8"
+      },
+      {
+        "id": "WI-M2-03",
+        "title": "Harden NPU Tile Macro on GT2N (2nm GAAFET Nanosheet + BSPDN)",
+        "milestone_id": "MS-M2",
+        "priority": "P0",
+        "status": "planned",
+        "owner_domain": "phys_gt2n",
+        "acceptance_criteria": "OpenROAD/LambdaPDK GT2N flow completes M0-M13 + BM1-BM4 BSPDN implementation producing npu_tile_gt2n.gds and PPA metrics.",
+        "github_issue_number": 9,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/9"
+      },
+      {
+        "id": "WI-M2-04",
+        "title": "Assemble 2.5D Silicon Interposer SiP GDSII & Visual Floorplan PNG",
+        "milestone_id": "MS-M2",
+        "priority": "P0",
+        "status": "planned",
+        "owner_domain": "packaging",
+        "acceptance_criteria": "KLayout Python script places NPU Chiplet + 4x HBF Base Die + 2x HBM4 + UCIe-A micro-bump channels into openhbf_sip_interposer.gds with PNG snapshot.",
+        "github_issue_number": 10,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/10"
+      },
+      {
+        "id": "WI-M3-01",
+        "title": "Back-Annotate ASAP7/GT2N Physical PPA into sim/arch_model",
+        "milestone_id": "MS-M3",
+        "priority": "P0",
+        "status": "planned",
+        "owner_domain": "modeling",
+        "acceptance_criteria": "Replace predictive constants in ppa_model.py with extracted macro area/delay/power from M2 reports and regenerate PPA summary.",
+        "github_issue_number": 11,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/11"
+      },
+      {
+        "id": "WI-M3-02",
+        "title": "Close Timing/Power Signoff Reports & Publish v1.0 Release Bundle",
+        "milestone_id": "MS-M3",
+        "priority": "P0",
+        "status": "planned",
+        "owner_domain": "governance",
+        "acceptance_criteria": "All verification gates passing, final STA/IR/DRC summaries archived, and GitHub v1.0 release tagged.",
+        "github_issue_number": 12,
+        "github_issue_url": "https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues/12"
+      }
+    ]
+  },
+  "links": [
+    {
+      "type": "belongs_to_milestone",
+      "from": "GATE-M0-ONTOLOGY",
+      "to": "MS-M0"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "GATE-M0-SIM-SUITE",
+      "to": "MS-M0"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "GATE-M0-SIM-UNIT",
+      "to": "MS-M0"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "GATE-M1-COSIM",
+      "to": "MS-M1"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "GATE-M1-RTL-LINT",
+      "to": "MS-M1"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "GATE-M2-ASAP7-GDS",
+      "to": "MS-M2"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "GATE-M2-GT2N-GDS",
+      "to": "MS-M2"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "GATE-M2-INTERPOSER",
+      "to": "MS-M2"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "GATE-M3-SIGNOFF",
+      "to": "MS-M3"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M0-01",
+      "to": "MS-M0"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M0-02",
+      "to": "MS-M0"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M0-03",
+      "to": "MS-M0"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M0-04",
+      "to": "MS-M0"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M0-05",
+      "to": "MS-M0"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M0-06",
+      "to": "MS-M0"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M1-01",
+      "to": "MS-M1"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M1-02",
+      "to": "MS-M1"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M1-03",
+      "to": "MS-M1"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M1-04",
+      "to": "MS-M1"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M1-05",
+      "to": "MS-M1"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M1-06",
+      "to": "MS-M1"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M2-01",
+      "to": "MS-M2"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M2-02",
+      "to": "MS-M2"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M2-03",
+      "to": "MS-M2"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M2-04",
+      "to": "MS-M2"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M3-01",
+      "to": "MS-M3"
+    },
+    {
+      "type": "belongs_to_milestone",
+      "from": "WI-M3-02",
+      "to": "MS-M3"
+    },
+    {
+      "type": "connects_via",
+      "from": "CHIP-HBF-BASE-7NM",
+      "to": "IFC-TSV-16CH"
+    },
+    {
+      "type": "connects_via",
+      "from": "CHIP-HBF-BASE-7NM",
+      "to": "IFC-UCIE-MEM"
+    },
+    {
+      "type": "connects_via",
+      "from": "CHIP-HBF-NAND-16HI",
+      "to": "IFC-TSV-16CH"
+    },
+    {
+      "type": "connects_via",
+      "from": "CHIP-HBM4",
+      "to": "IFC-HBM4-2048B"
+    },
+    {
+      "type": "connects_via",
+      "from": "CHIP-INTERPOSER-2P5D",
+      "to": "IFC-UCIE-MEM"
+    },
+    {
+      "type": "connects_via",
+      "from": "CHIP-NPU-2NM",
+      "to": "IFC-HBM4-2048B"
+    },
+    {
+      "type": "connects_via",
+      "from": "CHIP-NPU-2NM",
+      "to": "IFC-UCIE-MEM"
+    },
+    {
+      "type": "depends_on",
+      "from": "MS-M1",
+      "to": "MS-M0"
+    },
+    {
+      "type": "depends_on",
+      "from": "MS-M2",
+      "to": "MS-M1"
+    },
+    {
+      "type": "depends_on",
+      "from": "MS-M3",
+      "to": "MS-M2"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M0-02",
+      "to": "WI-M0-01"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M0-03",
+      "to": "WI-M0-02"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M0-04",
+      "to": "WI-M0-03"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M0-05",
+      "to": "WI-M0-04"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M0-06",
+      "to": "WI-M0-05"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M1-01",
+      "to": "WI-M0-01"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M1-02",
+      "to": "WI-M1-01"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M1-03",
+      "to": "WI-M1-01"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M1-04",
+      "to": "WI-M1-02"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M1-04",
+      "to": "WI-M1-03"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M1-05",
+      "to": "WI-M1-04"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M1-06",
+      "to": "WI-M0-04"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M2-01",
+      "to": "WI-M1-04"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M2-02",
+      "to": "WI-M1-04"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M2-03",
+      "to": "WI-M2-02"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M2-04",
+      "to": "WI-M2-01"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M2-04",
+      "to": "WI-M2-03"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M3-01",
+      "to": "WI-M1-06"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M3-01",
+      "to": "WI-M2-04"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M3-02",
+      "to": "WI-M1-05"
+    },
+    {
+      "type": "depends_on",
+      "from": "WI-M3-02",
+      "to": "WI-M3-01"
+    },
+    {
+      "type": "governed_by_contract",
+      "from": "BLK-HBF-SCHED",
+      "to": "IFC-TSV-16CH"
+    },
+    {
+      "type": "governed_by_contract",
+      "from": "BLK-NPU-DMA",
+      "to": "IFC-TILE-NOC"
+    },
+    {
+      "type": "governed_by_contract",
+      "from": "BLK-UCIE-ADAPT",
+      "to": "IFC-RDI-256B"
+    },
+    {
+      "type": "governed_by_contract",
+      "from": "BLK-UCIE-ADAPT",
+      "to": "IFC-UCIE-MEM"
+    },
+    {
+      "type": "governed_by_contract",
+      "from": "BLK-UCIE-EP",
+      "to": "IFC-RDI-256B"
+    },
+    {
+      "type": "governed_by_contract",
+      "from": "BLK-UCIE-EP",
+      "to": "IFC-UCIE-MEM"
+    },
+    {
+      "type": "impacts_object",
+      "from": "ADR-001",
+      "to": "BLK-NPU-IDX"
+    },
+    {
+      "type": "impacts_object",
+      "from": "ADR-001",
+      "to": "REQ-LAT-001"
+    },
+    {
+      "type": "impacts_object",
+      "from": "ADR-002",
+      "to": "CHIP-HBF-NAND-16HI"
+    },
+    {
+      "type": "impacts_object",
+      "from": "ADR-002",
+      "to": "CHIP-HBM4"
+    },
+    {
+      "type": "impacts_object",
+      "from": "ADR-003",
+      "to": "CHIP-HBF-BASE-7NM"
+    },
+    {
+      "type": "impacts_object",
+      "from": "ADR-003",
+      "to": "CHIP-NPU-2NM"
+    },
+    {
+      "type": "impacts_object",
+      "from": "ADR-004",
+      "to": "REQ-END-001"
+    },
+    {
+      "type": "impacts_object",
+      "from": "ADR-005",
+      "to": "REQ-UCI-001"
+    },
+    {
+      "type": "impacts_object",
+      "from": "RISK-001",
+      "to": "CHIP-HBM4"
+    },
+    {
+      "type": "impacts_object",
+      "from": "RISK-001",
+      "to": "WI-M1-06"
+    },
+    {
+      "type": "impacts_object",
+      "from": "RISK-002",
+      "to": "CHIP-HBF-NAND-16HI"
+    },
+    {
+      "type": "impacts_object",
+      "from": "RISK-002",
+      "to": "REQ-MEM-001"
+    },
+    {
+      "type": "impacts_object",
+      "from": "RISK-003",
+      "to": "CHIP-NPU-2NM"
+    },
+    {
+      "type": "impacts_object",
+      "from": "RISK-003",
+      "to": "WI-M2-03"
+    },
+    {
+      "type": "impacts_object",
+      "from": "RISK-004",
+      "to": "REQ-MOD-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "BLK-HBF-COAL",
+      "to": "REQ-LAT-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "BLK-HBF-SCHED",
+      "to": "REQ-END-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "BLK-NPU-IDX",
+      "to": "REQ-LAT-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "BLK-UCIE-ADAPT",
+      "to": "REQ-UCI-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "BLK-UCIE-EP",
+      "to": "REQ-UCI-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M0-01",
+      "to": "REQ-MOD-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M0-02",
+      "to": "REQ-MOD-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M0-03",
+      "to": "REQ-END-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M0-03",
+      "to": "REQ-LAT-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M0-03",
+      "to": "REQ-MEM-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M0-03",
+      "to": "REQ-PPA-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M0-04",
+      "to": "REQ-LAT-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-01",
+      "to": "REQ-UCI-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-02",
+      "to": "REQ-END-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-02",
+      "to": "REQ-LAT-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-03",
+      "to": "REQ-MOD-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-04",
+      "to": "REQ-RTL-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M1-06",
+      "to": "REQ-MEM-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M2-01",
+      "to": "REQ-GDS-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M2-02",
+      "to": "REQ-GDS-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M2-03",
+      "to": "REQ-GDS-002"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M2-04",
+      "to": "REQ-PKG-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M3-01",
+      "to": "REQ-PPA-001"
+    },
+    {
+      "type": "implements_requirement",
+      "from": "WI-M3-02",
+      "to": "REQ-PKG-001"
+    },
+    {
+      "type": "part_of_chiplet",
+      "from": "BLK-HBF-CACHE",
+      "to": "CHIP-HBF-BASE-7NM"
+    },
+    {
+      "type": "part_of_chiplet",
+      "from": "BLK-HBF-COAL",
+      "to": "CHIP-HBF-BASE-7NM"
+    },
+    {
+      "type": "part_of_chiplet",
+      "from": "BLK-HBF-ECC",
+      "to": "CHIP-HBF-BASE-7NM"
+    },
+    {
+      "type": "part_of_chiplet",
+      "from": "BLK-HBF-SCHED",
+      "to": "CHIP-HBF-BASE-7NM"
+    },
+    {
+      "type": "part_of_chiplet",
+      "from": "BLK-INT-BUMP",
+      "to": "CHIP-INTERPOSER-2P5D"
+    },
+    {
+      "type": "part_of_chiplet",
+      "from": "BLK-NPU-DMA",
+      "to": "CHIP-NPU-2NM"
+    },
+    {
+      "type": "part_of_chiplet",
+      "from": "BLK-NPU-IDX",
+      "to": "CHIP-NPU-2NM"
+    },
+    {
+      "type": "part_of_chiplet",
+      "from": "BLK-NPU-SA",
+      "to": "CHIP-NPU-2NM"
+    },
+    {
+      "type": "part_of_chiplet",
+      "from": "BLK-NPU-VPU",
+      "to": "CHIP-NPU-2NM"
+    },
+    {
+      "type": "part_of_chiplet",
+      "from": "BLK-UCIE-ADAPT",
+      "to": "CHIP-NPU-2NM"
+    },
+    {
+      "type": "part_of_chiplet",
+      "from": "BLK-UCIE-EP",
+      "to": "CHIP-HBF-BASE-7NM"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-01",
+      "to": "ART-SPEC-01"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-01",
+      "to": "ART-SPEC-02"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-01",
+      "to": "ART-SPEC-03"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-01",
+      "to": "ART-SPEC-04"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-01",
+      "to": "ART-SPEC-05"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-02",
+      "to": "ART-CFG-G2"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-02",
+      "to": "ART-CFG-G3"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-02",
+      "to": "ART-CFG-GLM"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-02",
+      "to": "ART-CFG-M4"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-02",
+      "to": "ART-CFG-NVME"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-02",
+      "to": "ART-CFG-PURE"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-03",
+      "to": "ART-SIM-MOD"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-03",
+      "to": "ART-SIM-TEST"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-04",
+      "to": "ART-CI-YML"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-04",
+      "to": "ART-RPT-M0-JSON"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-04",
+      "to": "ART-RPT-M0-MD"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-05",
+      "to": "ART-ONT-ENGINE"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-05",
+      "to": "ART-ONT-SCHEMA"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-05",
+      "to": "ART-TRACKER-MD"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M0-06",
+      "to": "ART-ONT-SYNC"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M1-01",
+      "to": "ART-RTL-UCIE"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M1-02",
+      "to": "ART-RTL-HBF"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M1-03",
+      "to": "ART-RTL-NPU"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M1-04",
+      "to": "ART-VERIF-TB"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M2-01",
+      "to": "ART-GDS-HBF"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M2-02",
+      "to": "ART-GDS-NPU-7NM"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M2-03",
+      "to": "ART-GDS-NPU-2NM"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M2-04",
+      "to": "ART-GDS-INT"
+    },
+    {
+      "type": "produces_artifact",
+      "from": "WI-M3-02",
+      "to": "ART-RPT-M3"
+    },
+    {
+      "type": "targets_block",
+      "from": "WI-M1-01",
+      "to": "BLK-UCIE-ADAPT"
+    },
+    {
+      "type": "targets_block",
+      "from": "WI-M1-01",
+      "to": "BLK-UCIE-EP"
+    },
+    {
+      "type": "targets_block",
+      "from": "WI-M1-02",
+      "to": "BLK-HBF-CACHE"
+    },
+    {
+      "type": "targets_block",
+      "from": "WI-M1-02",
+      "to": "BLK-HBF-COAL"
+    },
+    {
+      "type": "targets_block",
+      "from": "WI-M1-02",
+      "to": "BLK-HBF-ECC"
+    },
+    {
+      "type": "targets_block",
+      "from": "WI-M1-02",
+      "to": "BLK-HBF-SCHED"
+    },
+    {
+      "type": "targets_block",
+      "from": "WI-M1-03",
+      "to": "BLK-NPU-DMA"
+    },
+    {
+      "type": "targets_block",
+      "from": "WI-M1-03",
+      "to": "BLK-NPU-IDX"
+    },
+    {
+      "type": "targets_block",
+      "from": "WI-M1-03",
+      "to": "BLK-NPU-SA"
+    },
+    {
+      "type": "targets_block",
+      "from": "WI-M1-03",
+      "to": "BLK-NPU-VPU"
+    },
+    {
+      "type": "targets_block",
+      "from": "WI-M2-04",
+      "to": "BLK-INT-BUMP"
+    },
+    {
+      "type": "targets_chiplet",
+      "from": "WI-M1-01",
+      "to": "CHIP-HBF-BASE-7NM"
+    },
+    {
+      "type": "targets_chiplet",
+      "from": "WI-M1-01",
+      "to": "CHIP-NPU-2NM"
+    },
+    {
+      "type": "targets_chiplet",
+      "from": "WI-M1-02",
+      "to": "CHIP-HBF-BASE-7NM"
+    },
+    {
+      "type": "targets_chiplet",
+      "from": "WI-M1-02",
+      "to": "CHIP-HBF-NAND-16HI"
+    },
+    {
+      "type": "targets_chiplet",
+      "from": "WI-M1-03",
+      "to": "CHIP-NPU-2NM"
+    },
+    {
+      "type": "targets_chiplet",
+      "from": "WI-M1-06",
+      "to": "CHIP-HBM4"
+    },
+    {
+      "type": "targets_chiplet",
+      "from": "WI-M2-01",
+      "to": "CHIP-HBF-BASE-7NM"
+    },
+    {
+      "type": "targets_chiplet",
+      "from": "WI-M2-02",
+      "to": "CHIP-NPU-2NM"
+    },
+    {
+      "type": "targets_chiplet",
+      "from": "WI-M2-03",
+      "to": "CHIP-NPU-2NM"
+    },
+    {
+      "type": "targets_chiplet",
+      "from": "WI-M2-04",
+      "to": "CHIP-INTERPOSER-2P5D"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-END-001",
+      "to": "GATE-M0-SIM-UNIT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-GDS-001",
+      "to": "GATE-M2-ASAP7-GDS"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-GDS-002",
+      "to": "GATE-M2-GT2N-GDS"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-LAT-001",
+      "to": "GATE-M0-SIM-SUITE"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-MEM-001",
+      "to": "GATE-M0-SIM-UNIT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-MOD-001",
+      "to": "GATE-M0-SIM-UNIT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-PKG-001",
+      "to": "GATE-M2-INTERPOSER"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-PPA-001",
+      "to": "GATE-M0-SIM-SUITE"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-RTL-001",
+      "to": "GATE-M1-COSIM"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "REQ-UCI-001",
+      "to": "GATE-M1-RTL-LINT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M0-01",
+      "to": "GATE-M0-ONTOLOGY"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M0-02",
+      "to": "GATE-M0-SIM-UNIT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M0-03",
+      "to": "GATE-M0-SIM-UNIT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M0-04",
+      "to": "GATE-M0-SIM-SUITE"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M0-05",
+      "to": "GATE-M0-ONTOLOGY"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M0-06",
+      "to": "GATE-M0-ONTOLOGY"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M1-01",
+      "to": "GATE-M1-RTL-LINT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M1-02",
+      "to": "GATE-M1-RTL-LINT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M1-03",
+      "to": "GATE-M1-RTL-LINT"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M1-04",
+      "to": "GATE-M1-COSIM"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M1-05",
+      "to": "GATE-M1-COSIM"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M1-06",
+      "to": "GATE-M0-SIM-SUITE"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M2-01",
+      "to": "GATE-M2-ASAP7-GDS"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M2-02",
+      "to": "GATE-M2-ASAP7-GDS"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M2-03",
+      "to": "GATE-M2-GT2N-GDS"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M2-04",
+      "to": "GATE-M2-INTERPOSER"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M3-01",
+      "to": "GATE-M3-SIGNOFF"
+    },
+    {
+      "type": "verified_by_gate",
+      "from": "WI-M3-02",
+      "to": "GATE-M3-SIGNOFF"
+    }
+  ]
+}

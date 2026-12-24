@@ -62,14 +62,22 @@ flowchart LR
 
 ```text
 .
-├── .github/workflows/ci.yml      # 자동 유닛 테스트 및 리포트 회귀 검증 CI
+├── .github/workflows/ci.yml      # 시뮬레이터 + Ontology 무결성/드리프트 검증 CI
 ├── configs/
 │   ├── models/                   # minimax_m4.json, glm_5_3.json
 │   └── hardware/                 # openhbf_sip_v1_{grade2,grade3,pure_hbf}.json, nvme_ssd_offload_ref.json
 ├── docs/
 │   ├── ROADMAP.md                # M0 → M3 단계별 개발 로드맵
+│   ├── TRACKER.md                # [자동 생성] Palantir-style Ontology 진행 현황 보드
 │   ├── architecture/             # 01_system ~ 05_pdk_and_gds_strategy 스펙 문서
 │   └── reports/                  # M0 베이스라인 시뮬레이션 리포트 (Markdown + JSON)
+├── ontology/
+│   ├── schema.json               # 9 Object Types · 11 Link Types · 4 Kinetic Actions
+│   ├── data/                     # Milestones, Requirements, Chiplets, Blocks, Interfaces, WorkItems, Gates, Artifacts, ADR/Risks, Links
+│   ├── engine.py                 # 그래프/DAG/디스크/M0지표 검증, Rollup, Critical Path, Kinetic Action CLI
+│   ├── render.py                 # 결정론적 docs/TRACKER.md & ontology/snapshot.json 생성기
+│   ├── sync_github.py            # GitHub Milestones / Labels / Issues 멱등(idempotent) 동기화
+│   └── tests/                    # Ontology 무결성·가드레일 unittest
 ├── sim/arch_model/               # 순수 Python 3.12 표준 라이브러리 시뮬레이터 및 unittest
 ├── rtl/                          # [M1 예정] Parameterized SystemVerilog RTL
 ├── verif/                        # [M1 예정] Verilator + Python Golden Co-Sim
@@ -78,11 +86,36 @@ flowchart LR
 
 ---
 
+## Palantir-Style Ontology 진척 관리
+
+단순 체크리스트 대신 **Semantic Layer(9 Object Types · 11 Typed Links) + Kinetic Layer(가드레일 Action) + Operational Board** 구조로 Concept-to-GDS 전체 추적성을 관리합니다.
+
+- **진행 현황 보드**: [docs/TRACKER.md](docs/TRACKER.md) (CI에서 드리프트 자동 검증)
+- **GitHub 추적**: [Milestones](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/milestones) & [Issues](https://github.com/happygrowth33-lgtm/agy_concept_to_gds/issues) (`WI-M1-01` .. `WI-M3-02` 자동 동기화)
+- **주요 명령어**:
+  ```bash
+  # Ontology 무결성·DAG·M0 지표 검증 및 KPI 요약
+  python3 -m ontology.engine --validate --summary
+
+  # docs/TRACKER.md 및 ontology/snapshot.json 결정론적 재생성
+  python3 -m ontology.render --out-md docs/TRACKER.md --out-snapshot ontology/snapshot.json
+
+  # GitHub Milestones / Labels / Issues 멱등 동기화 (미리보기 / 반영)
+  python3 -m ontology.sync_github --dry-run
+  python3 -m ontology.sync_github --apply
+
+  # Kinetic Action 예시 (의존성/게이트 가드레일 통과 시에만 상태 전환)
+  python3 -m ontology.engine --action transition --id WI-M1-01 --status in_progress --note "start RTL" --save
+  ```
+
+---
+
 ## 빠른 실행 (외부 pip 의존성 없음)
 
 ```bash
-# 단위 테스트 실행
+# 전체 단위 테스트 실행 (시뮬레이터 + Ontology)
 python3 -m unittest discover -s sim/arch_model/tests -v
+python3 -m unittest discover -s ontology/tests -v
 
 # 전체 M0 벤치마크 스위트 및 리포트 생성
 python3 -m sim.arch_model.run_sim --suite \
